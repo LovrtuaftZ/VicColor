@@ -1,0 +1,69 @@
+#version 430
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+struct RefreshTemplate {
+    vec3 local;
+    float sizeScale;
+    vec4 rgba;
+};
+
+layout(std430, binding = 0) readonly buffer Templates {
+    RefreshTemplate templates[];
+};
+
+/** 与 {@link VicGpuInstanceBuffer#INSTANCE_STRIDE} 一致：40 字节/实例，无 struct 尾填充。 */
+layout(std430, binding = 1) buffer InstancesOut {
+    uint instanceWords[];
+};
+
+uniform uint uPointCount;
+uniform uint uOutputBaseIndex;
+uniform uint uStride;
+uniform uint uTemplateCount;
+uniform vec3 uOrigin;
+uniform float uCosAngleY;
+uniform float uSinAngleY;
+uniform vec3 uCamera;
+uniform float uBaseQuadSize;
+uniform uvec2 uPackedLight;
+
+void writeInstance(uint outIndex, vec3 camRel, float quadSize, vec4 rgba) {
+    uint base = outIndex * 10u;
+    instanceWords[base + 0u] = floatBitsToUint(camRel.x);
+    instanceWords[base + 1u] = floatBitsToUint(camRel.y);
+    instanceWords[base + 2u] = floatBitsToUint(camRel.z);
+    instanceWords[base + 3u] = floatBitsToUint(quadSize);
+    instanceWords[base + 4u] = floatBitsToUint(rgba.r);
+    instanceWords[base + 5u] = floatBitsToUint(rgba.g);
+    instanceWords[base + 6u] = floatBitsToUint(rgba.b);
+    instanceWords[base + 7u] = floatBitsToUint(rgba.a);
+    instanceWords[base + 8u] = uPackedLight.x;
+    instanceWords[base + 9u] = uPackedLight.y;
+}
+
+void main() {
+    uint idx = gl_GlobalInvocationID.x;
+    if (idx >= uPointCount) {
+        return;
+    }
+
+    uint srcIdx = idx * max(uStride, 1u);
+    if (srcIdx >= uTemplateCount) {
+        return;
+    }
+
+    RefreshTemplate t = templates[srcIdx];
+    if (t.rgba.a <= 0.0) {
+        return;
+    }
+
+    vec3 local = t.local;
+    float xRot = local.x * uCosAngleY - local.z * uSinAngleY;
+    float zRot = local.x * uSinAngleY + local.z * uCosAngleY;
+    vec3 world = uOrigin + vec3(xRot, local.y, zRot);
+
+    vec3 camRel = world - uCamera;
+    float quadSize = max(uBaseQuadSize * max(t.sizeScale, 0.001), 0.001);
+    writeInstance(uOutputBaseIndex + idx, camRel, quadSize, t.rgba);
+}

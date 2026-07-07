@@ -1,0 +1,5 @@
+tasks.register('buildAll') {
+    group = 'viccolor'
+    description = 'Build MC 26.1.2 Fabric (root-managed modules).'
+    dependsOn ':fabric:mc-26.1.2:build'
+}

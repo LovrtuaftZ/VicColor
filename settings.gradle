@@ -1,0 +1,22 @@
+pluginManagement {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'viccolor'
+
+// Root Gradle targets MC 26.1.2 (Gradle 9.x + Loom 1.16).
+// MC 1.20.1 Fabric / Forge modules use their own gradlew in fabric/mc-1.20.1/ and forge/mc-1.20.1/.
+
+include 'common'
+include 'fabric:mc-26.1.2'
+
+project(':fabric:mc-26.1.2').projectDir = file('fabric/mc-26.1.2')
+
+// fabric/mc-1.21.10 is reserved — add when the port is started

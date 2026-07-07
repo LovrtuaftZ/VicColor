@@ -1,0 +1,34 @@
+#version 430
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+layout(std430, binding = 0) readonly buffer SourceInstanceBuffer {
+    uint sourceData[];
+};
+
+layout(std430, binding = 1) readonly buffer DrawIndexBuffer {
+    uint drawIndices[];
+};
+
+layout(std430, binding = 2) readonly buffer VisibleCounterBuffer {
+    uint visibleCount;
+};
+
+layout(std430, binding = 3) buffer DestInstanceBuffer {
+    uint destData[];
+};
+
+void main() {
+    uint outIdx = gl_GlobalInvocationID.x;
+    uint visible = visibleCount;
+    if (outIdx >= visible) {
+        return;
+    }
+
+    uint srcIdx = drawIndices[outIdx];
+    uint srcBase = srcIdx * 10u;
+    uint destBase = outIdx * 10u;
+    for (uint i = 0u; i < 10u; i++) {
+        destData[destBase + i] = sourceData[srcBase + i];
+    }
+}

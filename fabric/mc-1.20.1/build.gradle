@@ -1,0 +1,157 @@
+plugins {
+    id 'fabric-loom' version '1.6-SNAPSHOT'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = "${project.mod_jar_name}-${project.minecraft_version}-${project.mod_loader}"
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://raw.githubusercontent.com/graalvm/graalvm-ce-builds/master/maven' }
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mixin {
+        defaultRefmapName = "${project.archives_base_name}.refmap.json"
+    }
+
+    runs {
+        client {
+            client()
+            setConfigName('Fabric Client')
+            ideConfigGenerated(true)
+            runDir('run')
+        }
+        server {
+            server()
+            setConfigName('Fabric Server')
+            ideConfigGenerated(true)
+            runDir('run')
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    implementation 'net.objecthunter:exp4j:0.4.8'
+    include 'net.objecthunter:exp4j:0.4.8'
+
+    // GraalPy + Truffle 会显著增大模组体积（通常约 80–100 MB）。仅嵌入运行时必需组件。
+    def graalVersion = '24.1.2'
+    def bouncyVersion = '1.78.1'
+    implementation "org.graalvm.polyglot:polyglot:${graalVersion}"
+    implementation "org.graalvm.polyglot:python:${graalVersion}"
+    implementation "org.bouncycastle:bcprov-jdk18on:${bouncyVersion}"
+    implementation "org.bouncycastle:bcpkix-jdk18on:${bouncyVersion}"
+    implementation "org.bouncycastle:bcutil-jdk18on:${bouncyVersion}"
+
+    [
+            'org.graalvm.polyglot:polyglot',
+            'org.graalvm.polyglot:python',
+            'org.graalvm.python:python-language',
+            'org.graalvm.python:python-resources',
+            'org.graalvm.truffle:truffle-api',
+            'org.graalvm.truffle:truffle-runtime',
+            'org.graalvm.truffle:truffle-compiler',
+            'org.graalvm.regex:regex',
+            'org.graalvm.sdk:collections',
+            'org.graalvm.sdk:nativeimage',
+            'org.graalvm.sdk:word',
+            'org.graalvm.sdk:jniutils',
+            'org.graalvm.sdk:nativebridge',
+            'org.graalvm.shadowed:json',
+            'org.graalvm.shadowed:icu4j',
+            'org.graalvm.shadowed:xz',
+    ].each { artifact -> include "${artifact}:${graalVersion}" }
+
+    [
+            'org.bouncycastle:bcprov-jdk18on',
+            'org.bouncycastle:bcpkix-jdk18on',
+            'org.bouncycastle:bcutil-jdk18on',
+    ].each { artifact -> include "${artifact}:${bouncyVersion}" }
+}
+
+tasks.register('mergeMixinRefmaps') {
+    dependsOn tasks.named('compileJava'), tasks.named('compileClientJava')
+    doLast {
+        def slurper = new groovy.json.JsonSlurper()
+        def mainRefmap = file("${layout.buildDirectory.get()}/classes/java/main/viccolor.refmap.json")
+        def clientRefmap = file("${layout.buildDirectory.get()}/classes/java/client/client-viccolor.refmap.json")
+        def outRefmap = file("${layout.buildDirectory.get()}/classes/java/client/client-viccolor.refmap.json")
+
+        if (!mainRefmap.exists() && !clientRefmap.exists()) {
+            return
+        }
+
+        def mergeSection = { left, right ->
+            if (left == null) {
+                return right == null ? [:] : new LinkedHashMap(right)
+            }
+            if (right == null) {
+                return new LinkedHashMap(left)
+            }
+            def merged = new LinkedHashMap(left)
+            right.each { key, value ->
+                if (merged[key] instanceof Map && value instanceof Map) {
+                    def nested = new LinkedHashMap(merged[key])
+                    nested.putAll(value)
+                    merged[key] = nested
+                } else {
+                    merged[key] = value
+                }
+            }
+            return merged
+        }
+
+        def mainJson = mainRefmap.exists() ? slurper.parse(mainRefmap) : [:]
+        def clientJson = clientRefmap.exists() ? slurper.parse(clientRefmap) : [:]
+        def merged = [
+                mappings: mergeSection(mainJson.mappings, clientJson.mappings),
+                data    : mergeSection(mainJson.data, clientJson.data)
+        ]
+
+        outRefmap.parentFile.mkdirs()
+        outRefmap.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(merged))
+
+        // Avoid duplicate refmap entries in the final jar; mixins.json uses client-viccolor only.
+        if (mainRefmap.exists()) {
+            mainRefmap.delete()
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+    withSourcesJar()
+}
+
+tasks.named('jar').configure {
+    dependsOn tasks.named('mergeMixinRefmaps')
+}

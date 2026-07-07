@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "color=green": { "model": "viccolor:block/chroma_block" },
+    "color=blue": { "model": "viccolor:block/chroma_block" },
+    "color=red": { "model": "viccolor:block/chroma_block" },
+    "color=custom": { "model": "viccolor:block/chroma_block" }
+  }
+}

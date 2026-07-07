@@ -1,0 +1,9 @@
+{
+  "name": "正弦动画",
+  "command": "/particlevic shape minecraft:end_rod ~ ~1 ~ 400 1 0 6.2831853 64 t_sample sin(t_sample) 0 default drawDuration:10 - - ~ ~ ~ 0 0 0 0 0 0 ~ ~ ~ 0 0 0 0 0 0 1 0 0 0 0 0 0",
+  "blockType": "pulse",
+  "icon": "minecraft:end_rod",
+  "tag": "shape",
+  "conditional": false,
+  "alwaysActive": false
+}

@@ -1,0 +1,19 @@
+package com.viccolor.viccolor.mixin;
+
+import java.util.List;
+import net.minecraft.client.gui.components.MultilineTextField;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+
+@Mixin(MultilineTextField.class)
+public interface MultilineTextFieldAccessor {
+
+    @Accessor("displayLines")
+    List<?> viccolor$getDisplayLines();
+
+    @Accessor("cursor")
+    int viccolor$getCursor();
+
+    @Accessor("selectCursor")
+    int viccolor$getSelectCursor();
+}

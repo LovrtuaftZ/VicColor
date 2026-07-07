@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.viccolor.viccolor.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ParticleEngineMixin",
+    "MultilineTextFieldAccessor",
+    "MultilineTextFieldStringViewAccessor",
+    "ParticleAccessor",
+    "SingleQuadParticleAccessor",
+    "TextureSheetParticleAccessor",
+    "ParticleMixin",
+    "ParticleRenderMixin",
+    "ChromaBlockPickItemMixin",
+    "ChromaBlockLevelRendererMixin",
+    "ChromaBlockParticleEngineMixin"
+  ],
+  "mixins": [
+    "TheEndGatewayBlockEntityMixin",
+    "EndGatewayBlockMixin",
+    "EndGatewayBlockBehaviourMixin",
+    "ChromaBlockAoMixin",
+    "ChromaBlockLivingEntityMixin"
+  ]
+}

@@ -1,0 +1,37 @@
+package com.viccolor.viccolor.block;
+
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+public interface DecorativeEndGatewayAccess {
+
+    boolean viccolor$isDecorative();
+
+    void viccolor$setDecorative(boolean decorative);
+
+    boolean viccolor$isSolid();
+
+    void viccolor$setSolid(boolean solid);
+
+    static void mark(BlockEntity blockEntity) {
+        if (blockEntity instanceof DecorativeEndGatewayAccess access) {
+            access.viccolor$setDecorative(true);
+        }
+    }
+
+    static void markSolid(BlockEntity blockEntity) {
+        if (blockEntity instanceof DecorativeEndGatewayAccess access) {
+            access.viccolor$setDecorative(true);
+            access.viccolor$setSolid(true);
+        }
+    }
+
+    static boolean isDecorative(BlockEntity blockEntity) {
+        return blockEntity instanceof DecorativeEndGatewayAccess access && access.viccolor$isDecorative();
+    }
+
+    static boolean isSolid(BlockEntity blockEntity) {
+        return blockEntity instanceof DecorativeEndGatewayAccess access
+                && access.viccolor$isDecorative()
+                && access.viccolor$isSolid();
+    }
+}

@@ -1,0 +1,47 @@
+#version 430
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+layout(std430, binding = 0) readonly buffer WorldPositionBuffer {
+    vec4 worldPosRadius[];
+};
+
+layout(std430, binding = 1) buffer DrawIndexBuffer {
+    uint drawIndices[];
+};
+
+layout(std430, binding = 2) buffer VisibleCounterBuffer {
+    uint visibleCount;
+};
+
+uniform uint uActiveCount;
+/** 与 VS {@code ProjMat * ModelViewMat} 一致；center 为相机相对坐标。 */
+uniform mat4 uClipMat;
+
+bool centerVisibleInClip(vec3 center) {
+    vec4 clip = uClipMat * vec4(center, 1.0);
+    if (clip.w <= 0.0001) {
+        return false;
+    }
+    return clip.x >= -clip.w && clip.x <= clip.w
+        && clip.y >= -clip.w && clip.y <= clip.w
+        && clip.z >= -clip.w && clip.z <= clip.w;
+}
+
+void main() {
+    uint idx = gl_GlobalInvocationID.x;
+    if (idx >= uActiveCount) {
+        return;
+    }
+
+    vec4 posRadius = worldPosRadius[idx];
+    if (posRadius.w <= 0.0) {
+        return;
+    }
+    if (!centerVisibleInClip(posRadius.xyz)) {
+        return;
+    }
+
+    uint outIdx = atomicAdd(visibleCount, 1u);
+    drawIndices[outIdx] = idx;
+}

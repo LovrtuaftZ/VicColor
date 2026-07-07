@@ -1,0 +1,20 @@
+{
+
+  "model": {
+
+    "type": "minecraft:special",
+
+    "base": "viccolor:item/decorative_end_gateway",
+
+    "model": {
+
+      "type": "minecraft:end_cube",
+
+      "effect": "gateway"
+
+    }
+
+  }
+
+}
+

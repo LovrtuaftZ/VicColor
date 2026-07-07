@@ -1,0 +1,108 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = "${project.mod_jar_name}-${project.minecraft_version}-${project.mod_loader}"
+}
+
+configurations {
+    implementation.extendsFrom lib
+    api.extendsFrom lib
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://raw.githubusercontent.com/graalvm/graalvm-ce-builds/master/maven' }
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        viccolor {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+
+    runs {
+        client {
+            client()
+            setConfigName('Fabric Client')
+            ideConfigGenerated(true)
+            runDir('run')
+        }
+        server {
+            server()
+            setConfigName('Fabric Server')
+            ideConfigGenerated(true)
+            runDir('run')
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    def graalVersion = '24.1.2'
+    def bouncyVersion = '1.78.1'
+
+    lib 'net.objecthunter:exp4j:0.4.8'
+    lib "org.graalvm.polyglot:polyglot:${graalVersion}"
+    lib "org.graalvm.python:python-language:${graalVersion}"
+    lib "org.graalvm.python:python-resources:${graalVersion}"
+    lib "org.graalvm.truffle:truffle-api:${graalVersion}"
+    lib "org.graalvm.truffle:truffle-runtime:${graalVersion}"
+    lib "org.graalvm.truffle:truffle-compiler:${graalVersion}"
+    lib "org.graalvm.regex:regex:${graalVersion}"
+    lib "org.graalvm.sdk:collections:${graalVersion}"
+    lib "org.graalvm.sdk:nativeimage:${graalVersion}"
+    lib "org.graalvm.sdk:word:${graalVersion}"
+    lib "org.graalvm.sdk:jniutils:${graalVersion}"
+    lib "org.graalvm.sdk:nativebridge:${graalVersion}"
+    lib "org.graalvm.shadowed:json:${graalVersion}"
+    lib "org.graalvm.shadowed:icu4j:${graalVersion}"
+    lib "org.graalvm.shadowed:xz:${graalVersion}"
+    lib "org.bouncycastle:bcprov-jdk18on:${bouncyVersion}"
+    lib "org.bouncycastle:bcpkix-jdk18on:${bouncyVersion}"
+    lib "org.bouncycastle:bcutil-jdk18on:${bouncyVersion}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+    dependsOn configurations.lib
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.lib.collect {
+            zipTree(it)
+        }
+    }
+    // 嵌入 BouncyCastle 等已签名 JAR 时必须剔除签名元数据，否则运行时读取
+    // viccolor.mixins.json 等资源会触发 Invalid signature file digest。
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC'
+}

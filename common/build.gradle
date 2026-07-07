@@ -1,0 +1,15 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'com.viccolor.viccolor'
+version = '0.0.0-placeholder'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+// Placeholder module — loader-independent code will be extracted here incrementally.
+// See docs/architecture/repository-overview.md

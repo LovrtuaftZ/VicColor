@@ -1,0 +1,46 @@
+# Gradle
+.gradle/
+build/
+out/
+run/
+run-data/
+bin/
+dist/
+
+# IDE (use ../粒子模组-local/workspace/ for personal settings)
+.idea/
+*.iml
+.vscode/
+eclipse/
+*.code-workspace
+*.code-workspace.bak
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Minecraft / mod dev
+*.log
+*.cache
+
+# Python / tools (sources live in 粒子模组-local)
+.venv/
+__pycache__/
+*.pyc
+
+# Temporary / generated
+tmp/
+temp/
+backup/
+*.bak
+*.old
+*.orig
+*.tmp
+build-client-errors.txt
+
+# Local machine overrides — never commit personal JDK paths
+gradle-local.properties
+**/gradle-local.properties
+
+# Sibling local workspace is outside this repo — do not copy in
+# ../粒子模组-local/

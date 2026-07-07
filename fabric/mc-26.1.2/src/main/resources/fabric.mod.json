@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "viccolor",
+  "version": "${version}",
+  "name": "VicColor",
+  "description": "Client-side scripted motion and tint for vanilla simple particles (exp4j + Mixin). Server dispatches via /particlevic.",
+  "authors": ["ZhuHongMing"],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.viccolor.viccolor.VicColorFabric"],
+    "client": ["com.viccolor.viccolor.VicColorFabricClient"]
+  },
+  "mixins": ["viccolor.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
