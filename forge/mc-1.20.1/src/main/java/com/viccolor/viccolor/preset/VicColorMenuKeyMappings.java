@@ -1,6 +1,5 @@
 package com.viccolor.viccolor.preset;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.viccolor.viccolor.VicColorMod;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -13,11 +12,8 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = VicColorMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class VicColorMenuKeyMappings {
 
-    public static final KeyMapping OPEN_PRESET_MENU = new KeyMapping(
-            "key.viccolor.open_particle_menu",
-            InputConstants.Type.KEYSYM,
-            InputConstants.KEY_BACKSLASH,
-            "key.categories.viccolor");
+    public static final KeyMapping OPEN_PRESET_MENU = VicColorClientKeys.PRESETS;
+    public static final KeyMapping OPEN_STUDIO = VicColorClientKeys.STUDIO;
 
     private VicColorMenuKeyMappings() {
     }
@@ -25,6 +21,7 @@ public final class VicColorMenuKeyMappings {
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(OPEN_PRESET_MENU);
+        event.register(OPEN_STUDIO);
     }
 
     @Mod.EventBusSubscriber(modid = VicColorMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -37,15 +34,7 @@ public final class VicColorMenuKeyMappings {
             if (event.phase != TickEvent.Phase.END) {
                 return;
             }
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.player == null) {
-                return;
-            }
-            while (OPEN_PRESET_MENU.consumeClick()) {
-                if (minecraft.screen == null) {
-                    minecraft.setScreen(new VicColorParticleMenuScreen());
-                }
-            }
+            VicColorClientKeys.tick(Minecraft.getInstance());
         }
     }
 }

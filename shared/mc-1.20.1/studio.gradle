@@ -12,7 +12,7 @@ sourceSets.main.resources.srcDir(new File(shared, 'src/main/resources'))
 // to the authoring build. Ship only these files, never a second loader manifest.
 def studioResources = { spec ->
     spec.from(catalogue) {
-        include 'assets/viccolor/icon.png'
+        include 'assets/viccolor/icon.png', 'assets/viccolor/sequences/**'
         include 'assets/viccolor/textures/gui/projects/**'
         include 'assets/viccolor/shaders/core/field.vsh', 'assets/viccolor/shaders/core/field.fsh'
         include 'data/viccolor/projects/**'

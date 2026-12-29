@@ -1,18 +1,9 @@
 {
-
   "name": "VicColor文本",
-
-  "command": "/particlevic text minecraft:end_rod ~ ~2 ~ \"VicColor\" default 600 1 0.0625 1 11 1 _|_|_|_|_|_|_|_ drawDuration:1",
-
+  "command": "/particlevic legacy text minecraft:end_rod ~ ~2 ~ \"VicColor\" default 600 1 0.0625 1 11 1 default drawDuration:1",
   "blockType": "pulse",
-
   "icon": "minecraft:oak_sign",
-
   "tag": "text",
-
   "conditional": false,
-
   "alwaysActive": false
-
 }
-

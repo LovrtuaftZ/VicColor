@@ -24,6 +24,10 @@ final class FxPreviewCommands {
 
     static int open(String input) {
         if (input.isBlank()) { pending = new FxStudioScreen(null); return 1; }
+        if (input.strip().equals("menu")) {
+            pending = new com.viccolor.viccolor.preset.VicColorParticleMenuScreen();
+            return 1;
+        }
         Feedback source = new Feedback();
         String[] pieces = input.strip().split("\\s+", 2);
         String name = pieces[0];

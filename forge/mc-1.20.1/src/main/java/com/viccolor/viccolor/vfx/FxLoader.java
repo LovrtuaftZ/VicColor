@@ -1,7 +1,11 @@
 package com.viccolor.viccolor.vfx;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.viccolor.viccolor.scriptengine.ScriptEngineClientSetup;
+import com.viccolor.viccolor.scriptengine.VicColorScriptConfig;
 import com.viccolor.viccolor.vicparticle.VicParticleManager;
+import com.viccolor.viccolor.vicparticle.debug.VicParticlePerfHud;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
 import net.minecraftforge.api.distmarker.Dist;
@@ -23,6 +27,8 @@ public final class FxLoader {
     static void register() {
         MinecraftForge.EVENT_BUS.addListener(FxLoader::commands);
         MinecraftForge.EVENT_BUS.addListener(FxLoader::tick);
+        MinecraftForge.EVENT_BUS.addListener(FxLoader::hud);
+        VicColorScriptConfig.loadFromDisk();
     }
 
     private static void commands(RegisterClientCommandsEvent event) {
@@ -34,10 +40,18 @@ public final class FxLoader {
     }
 
     private static void tick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) FxPreviewCommands.tick(Minecraft.getInstance());
+        Minecraft client = Minecraft.getInstance();
+        if (event.phase == TickEvent.Phase.START) {
+            VicParticleManager.onClientTickStart(client);
+        } else {
+            VicParticleManager.onClientTickEnd(client);
+            ScriptEngineClientSetup.onClientTickEnd(client);
+            FxPreviewCommands.tick(client);
+        }
     }
 
-    static void releaseParticles(boolean leaving) {
-        VicParticleManager.clearAll();
+    private static void hud(RenderGuiEvent.Post event) {
+        VicParticlePerfHud.onHudRender(event.getGuiGraphics(), event.getPartialTick());
     }
+
 }

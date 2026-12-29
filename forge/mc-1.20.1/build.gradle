@@ -86,6 +86,39 @@ dependencies {
     jarJar(group: 'net.objecthunter', name: 'exp4j', version: '[0.4.8,0.5)') {
         jarJar.pin(it, '0.4.8')
     }
+    // The Python aggregate is a POM. Embed its explicit runtime jars, each once.
+    [
+        'org.graalvm.polyglot:polyglot',
+        'org.graalvm.python:python-language',
+        'org.graalvm.python:python-resources',
+        'org.graalvm.llvm:llvm-api',
+        'org.graalvm.tools:profiler-tool',
+        'org.graalvm.truffle:truffle-nfi',
+        'org.graalvm.truffle:truffle-nfi-libffi',
+        'org.graalvm.truffle:truffle-api',
+        'org.graalvm.truffle:truffle-runtime',
+        'org.graalvm.truffle:truffle-compiler',
+        'org.graalvm.regex:regex',
+        'org.graalvm.sdk:collections',
+        'org.graalvm.sdk:nativeimage',
+        'org.graalvm.sdk:word',
+        'org.graalvm.sdk:jniutils',
+        'org.graalvm.sdk:nativebridge',
+        'org.graalvm.shadowed:json',
+        'org.graalvm.shadowed:icu4j',
+        'org.graalvm.shadowed:xz',
+        'org.bouncycastle:bcprov-jdk18on',
+        'org.bouncycastle:bcpkix-jdk18on',
+        'org.bouncycastle:bcutil-jdk18on',
+    ].each { id ->
+        def (org, artifact) = id.split(':')
+        def v = org == 'org.bouncycastle' ? '1.78.1' : '24.1.2'
+        implementation(id + ':' + v) { transitive = false }
+        jarJar(group: org, name: artifact, version: '[' + v + ']') {
+            transitive = false
+            jarJar.pin(it, v)
+        }
+    }
 }
 
 tasks.named('processResources', ProcessResources).configure {

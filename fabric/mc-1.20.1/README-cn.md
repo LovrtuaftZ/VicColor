@@ -1309,7 +1309,7 @@ colorR = clamp(spatialR \times globalR),\quad \text{G/B/A 同理}
 **减速上浮并停住（`exprWholeOffsetY` 三次缓动 + 同步淡入）：**
 
 ```mcfunction
-/particlevic text minecraft:end_rod ~ ~1 ~ "上浮停住" default 400 1 0.0625 1 0 1 _|_|_|_|_|_|_|1-pow(1-groupT/(groupT+60),3) drawDuration:1 - - ~ ~ ~ 0 0 0 0 0 0 ~ ~ ~ 0 0 0 0 0 0 1 0 0 0 0 0 0 - - 1.5*(1-pow(1-groupT/(groupT+60),3)) - - - - -
+/particlevic text minecraft:end_rod ~ ~1 ~ "上浮停住" default 400 1 0.0625 1 0 1 _|_|_|_|_|_|_|1-pow(1-groupT/(groupT+60),3) drawDuration:1 - - ~ ~ ~ 0 0 0 0 0 0 ~ ~ ~ 0 0 0 0 0 0 1 0 0 0 0 0 0 - 1.5*(1-pow(1-groupT/(groupT+60),3)) - - - -
 ```
 
 **中文 + `pathProgress` 渐变：**

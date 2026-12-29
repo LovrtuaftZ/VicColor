@@ -1,8 +1,6 @@
 package com.viccolor.viccolor.vfx;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.viccolor.viccolor.scriptengine.ScriptEngineClientSetup;
-import com.viccolor.viccolor.vicparticle.VicParticleManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -30,8 +28,4 @@ final class FxLoader {
         ClientTickEvents.END_CLIENT_TICK.register(FxPreviewCommands::tick);
     }
 
-    static void releaseParticles(boolean leaving) {
-        VicParticleManager.clearAll();
-        if (leaving) ScriptEngineClientSetup.disconnect();
-    }
 }

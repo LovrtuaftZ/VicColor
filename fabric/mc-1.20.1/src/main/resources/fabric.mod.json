@@ -23,11 +23,15 @@
     ]
   },
   "mixins": [
-    "viccolor.mixins.json"
+    "viccolor.mixins.json",
+    {
+      "config": "viccolor.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
     "fabricloader": ">=0.15.0",
-    "minecraft": "~1.20.1",
+    "minecraft": "1.20.1",
     "java": ">=17",
     "fabric-api": "*"
   },

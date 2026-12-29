@@ -8,6 +8,7 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -35,10 +36,22 @@ public final class VicParticleNetworking {
     public static final int STATS_REQUEST = 11;
     /** 服务端 {@code /viccolor gpu_audit} → 客户端打印 GPU sim 审计。 */
     public static final int GPU_AUDIT_REQUEST = 12;
+    public static final int SEQUENCE_SPAWN = 13;
+    public static final int PRESET_APPEND = 14;
 
     private VicParticleNetworking() {}
 
+    static boolean local(ServerPlayer player) {
+        return player.getServer().isSingleplayerOwner(player.getGameProfile());
+    }
+
+    static boolean canSend(ServerPlayer player) {
+        return ServerPlayNetworking.canSend(player, CHANNEL);
+    }
+
     public static void registerPayloadHandlers() {
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                VicParticleDispatch.joined(handler.getPlayer()));
         ServerPlayNetworking.registerGlobalReceiver(
                 CHANNEL,
                 (server, player, handler, buf, responseSender) -> {
@@ -54,6 +67,7 @@ public final class VicParticleNetworking {
 
     private static void handleGivePresetItem(
             ServerPlayer player, VicParticleNetworkMessages.VicParticleGivePresetItemPacket msg) {
+        if (!player.canUseGameMasterBlocks()) return;
         Optional<VicColorPreset> preset = ParticlePresetManager.getInstance().findByName(msg.presetName());
         if (preset.isEmpty()) {
             return;
@@ -72,7 +86,7 @@ public final class VicParticleNetworking {
         byte[] data = new byte[payload.readableBytes()];
         payload.getBytes(payload.readerIndex(), data);
         for (ServerPlayer player : PlayerLookup.all(server)) {
-            sendToPlayer(player, type, data);
+            if (canSend(player)) sendToPlayer(player, type, data);
         }
     }
 

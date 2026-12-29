@@ -1,6 +1,7 @@
 package com.viccolor.viccolor.mixin;
 
 import com.viccolor.viccolor.vfx.FxRenderer;
+import com.viccolor.viccolor.vicparticle.VicParticleSequenceRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
@@ -17,6 +18,7 @@ abstract class FxLevelPassMixin {
     @Inject(method = "renderLevel", at = @At("RETURN"))
     private void viccolor$world(PoseStack pose, float partial, long time, boolean outlines,
             Camera camera, GameRenderer game, LightTexture light, Matrix4f projection, CallbackInfo ci) {
+        VicParticleSequenceRenderer.render(pose, camera);
         FxRenderer.world(camera, pose.last().pose(), projection, partial);
     }
 }

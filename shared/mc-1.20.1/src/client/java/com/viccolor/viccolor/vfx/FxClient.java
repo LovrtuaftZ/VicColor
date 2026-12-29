@@ -1,6 +1,9 @@
 package com.viccolor.viccolor.vfx;
 
 import com.mojang.logging.LogUtils;
+import com.viccolor.viccolor.scriptengine.ScriptEngineClientSetup;
+import com.viccolor.viccolor.vicparticle.VicParticleManager;
+import com.viccolor.viccolor.vicparticle.VicParticleTextWarmup;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -20,6 +23,7 @@ public final class FxClient {
 
     public static void register() {
         FxPayload.bindClient((packet, yaw) -> receive(Minecraft.getInstance(), packet, yaw));
+        ScriptEngineClientSetup.register();
         FxLoader.register();
     }
 
@@ -30,10 +34,15 @@ public final class FxClient {
         if (attached) {
             if (present) resetLevel();
             else disconnect();
-            FxLoader.releaseParticles(!present);
+            VicParticleManager.clearAll();
+            if (!present) ScriptEngineClientSetup.disconnect();
         }
         attached = present;
-        if (present) FxRenderer.ready();
+        if (present) {
+            FxRenderer.ready();
+            ScriptEngineClientSetup.join();
+            Minecraft.getInstance().execute(VicParticleTextWarmup::warmupIfNeeded);
+        }
     }
 
     public static void stop() {
@@ -45,6 +54,7 @@ public final class FxClient {
             FxFrameLog.finish();
             FxRenderer.clearCache();
         }
+        VicParticleManager.onClientStopping();
         stopping = true;
     }
 

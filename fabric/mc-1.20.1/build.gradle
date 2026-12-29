@@ -83,55 +83,6 @@ dependencies {
     ].each { artifact -> include "${artifact}:${bouncyVersion}" }
 }
 
-tasks.register('mergeMixinRefmaps') {
-    dependsOn tasks.named('compileJava'), tasks.named('compileClientJava')
-    doLast {
-        def slurper = new groovy.json.JsonSlurper()
-        def mainRefmap = file("${layout.buildDirectory.get()}/classes/java/main/viccolor.refmap.json")
-        def clientRefmap = file("${layout.buildDirectory.get()}/classes/java/client/client-viccolor.refmap.json")
-        def outRefmap = file("${layout.buildDirectory.get()}/classes/java/client/client-viccolor.refmap.json")
-
-        if (!mainRefmap.exists() && !clientRefmap.exists()) {
-            return
-        }
-
-        def mergeSection = { left, right ->
-            if (left == null) {
-                return right == null ? [:] : new LinkedHashMap(right)
-            }
-            if (right == null) {
-                return new LinkedHashMap(left)
-            }
-            def merged = new LinkedHashMap(left)
-            right.each { key, value ->
-                if (merged[key] instanceof Map && value instanceof Map) {
-                    def nested = new LinkedHashMap(merged[key])
-                    nested.putAll(value)
-                    merged[key] = nested
-                } else {
-                    merged[key] = value
-                }
-            }
-            return merged
-        }
-
-        def mainJson = mainRefmap.exists() ? slurper.parse(mainRefmap) : [:]
-        def clientJson = clientRefmap.exists() ? slurper.parse(clientRefmap) : [:]
-        def merged = [
-                mappings: mergeSection(mainJson.mappings, clientJson.mappings),
-                data    : mergeSection(mainJson.data, clientJson.data)
-        ]
-
-        outRefmap.parentFile.mkdirs()
-        outRefmap.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(merged))
-
-        // Avoid duplicate refmap entries in the final jar; mixins.json uses client-viccolor only.
-        if (mainRefmap.exists()) {
-            mainRefmap.delete()
-        }
-    }
-}
-
 processResources {
     inputs.property 'version', project.version
 
@@ -150,10 +101,6 @@ java {
         languageVersion = JavaLanguageVersion.of(17)
     }
     withSourcesJar()
-}
-
-tasks.named('jar').configure {
-    dependsOn tasks.named('mergeMixinRefmaps')
 }
 
 apply from: '../../shared/mc-1.20.1/studio.gradle'
