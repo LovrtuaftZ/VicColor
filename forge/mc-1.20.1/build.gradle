@@ -140,3 +140,5 @@ publishing {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+apply from: '../../shared/mc-1.20.1/studio.gradle'

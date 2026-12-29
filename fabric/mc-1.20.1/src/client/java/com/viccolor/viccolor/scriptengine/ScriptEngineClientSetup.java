@@ -42,6 +42,12 @@ public final class ScriptEngineClientSetup {
 
 
 
+    public static void disconnect() {
+        ScriptManager.getInstance().shutdown();
+        warmupDelayTicks = 0;
+        warmupScheduled = false;
+    }
+
     public static void register() {
 
         ClientLifecycleEvents.CLIENT_STARTED.register(
@@ -104,22 +110,6 @@ public final class ScriptEngineClientSetup {
                     warmupScheduled = false;
 
                 });
-
-        ClientPlayConnectionEvents.DISCONNECT.register(
-
-                (handler, client) -> {
-
-                    ScriptEmitterManager.getInstance().clearAll();
-
-                    ScriptManager.getInstance().shutdown();
-
-                    warmupDelayTicks = 0;
-
-                    warmupScheduled = false;
-
-                });
-
-
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(
 
@@ -235,4 +225,3 @@ public final class ScriptEngineClientSetup {
     }
 
 }
-

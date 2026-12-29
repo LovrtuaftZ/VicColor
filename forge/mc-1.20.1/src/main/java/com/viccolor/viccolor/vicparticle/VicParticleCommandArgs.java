@@ -132,6 +132,62 @@ public final class VicParticleCommandArgs {
     return VicParticleCommandDefaults.LINE_SPACING;
   }
 
+  public static double modelScale(CommandContext<CommandSourceStack> ctx) {
+    if (has(ctx, "modelScale")) {
+      return DoubleArgumentType.getDouble(ctx, "modelScale");
+    }
+    return VicParticleCommandDefaults.MODEL_SCALE;
+  }
+
+  public static int modelPointStep(CommandContext<CommandSourceStack> ctx) {
+    if (has(ctx, "pointStep")) {
+      return IntegerArgumentType.getInteger(ctx, "pointStep");
+    }
+    return VicParticleCommandDefaults.MODEL_POINT_STEP;
+  }
+
+  public static int modelMaxPoints(CommandContext<CommandSourceStack> ctx) {
+    if (has(ctx, "maxPoints")) {
+      return IntegerArgumentType.getInteger(ctx, "maxPoints");
+    }
+    return VicParticleCommandDefaults.MODEL_MAX_POINTS;
+  }
+
+  public static double brightness(CommandContext<CommandSourceStack> ctx) {
+    if (has(ctx, "brightness")) {
+      return DoubleArgumentType.getDouble(ctx, "brightness");
+    }
+    return VicParticleCommandDefaults.BRIGHTNESS;
+  }
+
+  public static int drawDuration(CommandContext<CommandSourceStack> ctx) {
+    if (has(ctx, "drawDuration")) {
+      return IntegerArgumentType.getInteger(ctx, "drawDuration");
+    }
+    return VicParticleCommandDefaults.DRAW_DURATION;
+  }
+
+  public static double alphaThreshold(CommandContext<CommandSourceStack> ctx) {
+    if (has(ctx, "alphaThreshold")) {
+      return DoubleArgumentType.getDouble(ctx, "alphaThreshold");
+    }
+    return VicParticleCommandDefaults.ALPHA_THRESHOLD;
+  }
+
+  public static int imageRowSpacing(CommandContext<CommandSourceStack> ctx) {
+    if (has(ctx, "rowSpacing")) {
+      return IntegerArgumentType.getInteger(ctx, "rowSpacing");
+    }
+    return VicParticleCommandDefaults.IMAGE_ROW_SPACING;
+  }
+
+  public static int imageColSpacing(CommandContext<CommandSourceStack> ctx) {
+    if (has(ctx, "colSpacing")) {
+      return IntegerArgumentType.getInteger(ctx, "colSpacing");
+    }
+    return VicParticleCommandDefaults.IMAGE_COL_SPACING;
+  }
+
   public static VicParticleGroupTransform readGroupTransform(CommandContext<CommandSourceStack> ctx)
       throws CommandSyntaxException {
     VicParticleGroupTransform t = new VicParticleGroupTransform();

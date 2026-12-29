@@ -155,3 +155,5 @@ java {
 tasks.named('jar').configure {
     dependsOn tasks.named('mergeMixinRefmaps')
 }
+
+apply from: '../../shared/mc-1.20.1/studio.gradle'

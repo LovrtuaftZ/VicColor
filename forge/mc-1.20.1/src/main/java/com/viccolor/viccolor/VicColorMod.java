@@ -8,6 +8,9 @@ import com.viccolor.viccolor.preset.ParticlePresetManager;
 import com.viccolor.viccolor.preset.VicColorItems;
 import com.viccolor.viccolor.vicparticle.ModelLocalVec3ArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleFontArgumentType;
+import com.viccolor.viccolor.vicparticle.VicParticleImageArgumentType;
+import com.viccolor.viccolor.vicparticle.VicParticleModelArgumentType;
+import com.viccolor.viccolor.vicparticle.VicParticlePointcloudArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleShapeColorBundleArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleSingleColorBundleArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleTextArgumentType;
@@ -89,7 +92,38 @@ public final class VicColorMod {
                                     VicParticleFontArgumentType.class,
                                     SingletonArgumentInfo.contextFree(VicParticleFontArgumentType::font)));
 
+    @SuppressWarnings({"unchecked", "rawtypes", "unused"})
+    private static final RegistryObject<ArgumentTypeInfo<?, ?>> MODEL_FILE_ARGUMENT =
+            COMMAND_ARGUMENT_TYPES.register(
+                    "model_file",
+                    () ->
+                            ArgumentTypeInfos.registerByClass(
+                                    VicParticleModelArgumentType.class,
+                                    SingletonArgumentInfo.contextFree(
+                                            VicParticleModelArgumentType::modelFile)));
+
+    @SuppressWarnings({"unchecked", "rawtypes", "unused"})
+    private static final RegistryObject<ArgumentTypeInfo<?, ?>> POINTCLOUD_FILE_ARGUMENT =
+            COMMAND_ARGUMENT_TYPES.register(
+                    "pointcloud_file",
+                    () ->
+                            ArgumentTypeInfos.registerByClass(
+                                    VicParticlePointcloudArgumentType.class,
+                                    SingletonArgumentInfo.contextFree(
+                                            VicParticlePointcloudArgumentType::pointcloudFile)));
+
+    @SuppressWarnings({"unchecked", "rawtypes", "unused"})
+    private static final RegistryObject<ArgumentTypeInfo<?, ?>> IMAGE_FILE_ARGUMENT =
+            COMMAND_ARGUMENT_TYPES.register(
+                    "image_file",
+                    () ->
+                            ArgumentTypeInfos.registerByClass(
+                                    VicParticleImageArgumentType.class,
+                                    SingletonArgumentInfo.contextFree(
+                                            VicParticleImageArgumentType::imageFile)));
+
     public VicColorMod() {
+        com.viccolor.viccolor.vfx.FxServer.register();
         var modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         COMMAND_ARGUMENT_TYPES.register(modEventBus);
         VicColorBlocks.register(modEventBus);
@@ -102,5 +136,7 @@ public final class VicColorMod {
 
     private void onServerStarting(ServerStartingEvent event) {
         ParticlePresetManager.getInstance().reloadAllPresets();
+        com.viccolor.viccolor.vicparticle.VicParticleImagePaths.ensureImagesDirectory();
+        com.viccolor.viccolor.vicparticle.VicParticlePointcloudPaths.ensurePointcloudsDirectory();
     }
 }

@@ -127,6 +127,65 @@ final class VicParticleCommandTree {
     return tail;
   }
 
+  static ArgumentBuilder<CommandSourceStack, ?> buildPointDisplayOptionalTail(
+          Command<CommandSourceStack> execute) {
+    return buildPointDisplayOptionalTail(execute, false);
+  }
+
+  static ArgumentBuilder<CommandSourceStack, ?> buildPointDisplayOptionalTail(
+          Command<CommandSourceStack> execute, boolean imageRowColSpacing) {
+    ArgumentBuilder<CommandSourceStack, ?> tail =
+            optional("exprSelfRotZ", KineticFormulaArgumentType.formula(), execute);
+    tail = optional("exprSelfRotY", KineticFormulaArgumentType.formula(), execute, tail);
+    tail = optional("exprSelfRotX", KineticFormulaArgumentType.formula(), execute, tail);
+    tail = optional("exprWholeOffsetZ", KineticFormulaArgumentType.formula(), execute, tail);
+    tail = optional("exprWholeOffsetY", KineticFormulaArgumentType.formula(), execute, tail);
+    tail = optional("exprWholeOffsetX", KineticFormulaArgumentType.formula(), execute, tail);
+    tail = optional("wholeVelZ", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("wholeVelY", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("wholeVelX", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("wholeOffsetZ", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("wholeOffsetY", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("wholeOffsetX", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("wholeScale", DoubleArgumentType.doubleArg(0d, 1_000_000d), execute, tail);
+    tail = optional("orbitRotSpeedZ", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("orbitRotSpeedY", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("orbitRotSpeedX", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("orbitRotZ", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("orbitRotY", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("orbitRotX", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("orbitPivot", ModelLocalVec3ArgumentType.modelLocalVec3(), execute, tail);
+    tail = optional("selfRotSpeedZ", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("selfRotSpeedY", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("selfRotSpeedX", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("selfRotZ", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("selfRotY", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("selfRotX", DoubleArgumentType.doubleArg(), execute, tail);
+    tail = optional("selfPivot", ModelLocalVec3ArgumentType.modelLocalVec3(), execute, tail);
+    tail = optional("exprGlobalScale", KineticFormulaArgumentType.formula(), execute, tail);
+    tail = optional("exprSpatialScale", KineticFormulaArgumentType.formula(), execute, tail);
+    tail = optional("drawDuration", IntegerArgumentType.integer(0, 600000), execute, tail);
+    tail = optional("brightness", DoubleArgumentType.doubleArg(0d, 10d), execute, tail);
+    if (imageRowColSpacing) {
+      tail = optional("colSpacing", IntegerArgumentType.integer(1, 256), execute, tail);
+      tail = optional("rowSpacing", IntegerArgumentType.integer(1, 256), execute, tail);
+    }
+    tail = optional("maxPoints", IntegerArgumentType.integer(0, 2_000_000), execute, tail);
+    tail = optional("pointStep", IntegerArgumentType.integer(1, 64), execute, tail);
+    tail = optional("modelScale", DoubleArgumentType.doubleArg(0.0001d, 1000d), execute, tail);
+    tail = optional("speedScale", DoubleArgumentType.doubleArg(0d, 1_000_000d), execute, tail);
+    return tail;
+  }
+
+  static ArgumentBuilder<CommandSourceStack, ?> buildImageOptionalTail(
+          Command<CommandSourceStack> execute) {
+    return optional(
+            "alphaThreshold",
+            DoubleArgumentType.doubleArg(0d, 1d),
+            execute,
+            buildPointDisplayOptionalTail(execute, true));
+  }
+
   private static ArgumentBuilder<CommandSourceStack, ?> optional(
           String name, ArgumentType<?> type, Command<CommandSourceStack> execute) {
     return Commands.argument(name, type).executes(execute);

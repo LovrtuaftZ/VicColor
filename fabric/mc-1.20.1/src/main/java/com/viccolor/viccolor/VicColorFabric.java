@@ -27,6 +27,7 @@ public final class VicColorFabric implements ModInitializer {
         DecorativeEndGatewayEvents.register();
         ChromaBlockColorNetworking.registerServerReceiver();
         VicParticleNetworking.registerPayloadHandlers();
+        com.viccolor.viccolor.vfx.FxServer.register();
         ParticlePresetManager.getInstance().reloadAllPresets();
 
         CommandRegistrationCallback.EVENT.register(

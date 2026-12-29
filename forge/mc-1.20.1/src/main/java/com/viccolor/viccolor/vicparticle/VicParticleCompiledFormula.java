@@ -11,13 +11,15 @@ public final class VicParticleCompiledFormula {
 
     final Optional<Expression> expression;
     private final Double literal;
+    private final String rawSource;
     /** 非空非字面量公式且 exp4j 编译失败时为 true。 */
     public final boolean compileFailed;
 
     private VicParticleCompiledFormula(
-            Optional<Expression> expression, Double literal, boolean compileFailed) {
+            Optional<Expression> expression, Double literal, String rawSource, boolean compileFailed) {
         this.expression = expression;
         this.literal = literal;
+        this.rawSource = rawSource;
         this.compileFailed = compileFailed;
     }
 
@@ -31,23 +33,23 @@ public final class VicParticleCompiledFormula {
 
     private static VicParticleCompiledFormula compile(String raw, double defaultValue, boolean allowLiteral) {
         if (raw == null) {
-            return new VicParticleCompiledFormula(Optional.empty(), defaultValue, false);
+            return new VicParticleCompiledFormula(Optional.empty(), defaultValue, null, false);
         }
         String s = raw.trim();
         if (s.isEmpty() || "-".equals(s) || "_".equals(s)) {
-            return new VicParticleCompiledFormula(Optional.empty(), defaultValue, false);
+            return new VicParticleCompiledFormula(Optional.empty(), defaultValue, s, false);
         }
         if (allowLiteral) {
             Optional<Double> lit = tryParseLiteral(s);
             if (lit.isPresent()) {
-                return new VicParticleCompiledFormula(Optional.empty(), lit.get(), false);
+                return new VicParticleCompiledFormula(Optional.empty(), lit.get(), s, false);
             }
         }
         Optional<Expression> built = VicParticleExpressionUtil.buildExpression(s);
         if (built.isPresent()) {
-            return new VicParticleCompiledFormula(built, null, false);
+            return new VicParticleCompiledFormula(built, null, s, false);
         }
-        return new VicParticleCompiledFormula(Optional.empty(), defaultValue, true);
+        return new VicParticleCompiledFormula(Optional.empty(), defaultValue, s, true);
     }
 
     private static Optional<Double> tryParseLiteral(String s) {
@@ -71,6 +73,28 @@ public final class VicParticleCompiledFormula {
     /** global 四通道均为缺省 1.0、无变量表达式。 */
     public boolean isUnityDefault() {
         return expression.isEmpty() && literal != null && Math.abs(literal - 1d) < 1e-12;
+    }
+
+    /** 无 exp4j 变量、字面量或缺省通道（GPU Compute 可用）。 */
+    public boolean isLiteralOnlyChannel() {
+        return !compileFailed && expression.isEmpty();
+    }
+
+    /** 原始公式文本（GPU 编译签名用）。 */
+    public String gpuSourceRaw() {
+        return rawSource;
+    }
+
+    /** 字面量/缺省通道的数值（运动缺省 0、颜色缺省 1）。 */
+    public double literalValueForGpu(boolean colorChannel) {
+        if (literal != null) {
+            return literal;
+        }
+        return colorChannel ? 1d : 0d;
+    }
+
+    public boolean hasExpression() {
+        return expression.isPresent();
     }
 
     public double evalMotion(VicParticleBindings bindings) {

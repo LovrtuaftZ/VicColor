@@ -38,6 +38,14 @@ public final class VicColorPresetExportScreen extends Screen {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private final Screen parent;
+    private String initialName = "", initialCommand = "";
+
+    public static VicColorPresetExportScreen forEffect(Screen parent, String name, String command) {
+        var screen = new VicColorPresetExportScreen(parent);
+        screen.initialName = name;
+        screen.initialCommand = command;
+        return screen;
+    }
     private final List<ResourceLocation> minecraftItemIds = new ArrayList<>();
 
     private EditBox fileNameField;
@@ -90,8 +98,11 @@ public final class VicColorPresetExportScreen extends Screen {
 
         collectMinecraftItems();
 
+        if (fileNameField != null) initialName = fileNameField.getValue();
+        if (commandField != null) initialCommand = commandField.getValue();
         fileNameField = new EditBox(this.font, panelX + 120, viewportTop + 8, panelWidth - 154, 18, Component.literal("file_name"));
-        fileNameField.setValue("");
+        fileNameField.setMaxLength(128);
+        fileNameField.setValue(initialName);
         commandField = new PresetCommandMultiLineEditBox(
                 this.minecraft,
                 this.font,
@@ -101,8 +112,8 @@ public final class VicColorPresetExportScreen extends Screen {
                 78,
                 Component.literal("输入完整指令"),
                 Component.literal("command"));
-        commandField.setValue("");
         commandField.setCharacterLimit(2048);
+        commandField.setValue(initialCommand);
         addScrollableWidget(fileNameField, 8);
         addScrollableWidget(commandField, 32);
 

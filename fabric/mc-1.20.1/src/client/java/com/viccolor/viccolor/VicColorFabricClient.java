@@ -19,6 +19,7 @@ public final class VicColorFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        com.viccolor.viccolor.vfx.FxClient.register();
         VicColorClientBootstrap.registerBlockEntityRenderers();
         VicParticleClientNetworking.registerClientReceivers();
         VicParticleManager.registerClientEvents();

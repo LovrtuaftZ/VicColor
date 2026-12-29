@@ -198,4 +198,77 @@ public final class VicParticleBindings {
         expression.setVariable("pathProgress", pathProgress);
         expression.setVariable("drawProgress", drawProgress);
     }
+
+    /** 并行 tick 时从组级 bindings 复制快照到线程本地副本。 */
+    public void copyFrom(VicParticleBindings source) {
+        worldTick = source.worldTick;
+        originX = source.originX;
+        originY = source.originY;
+        originZ = source.originZ;
+        particleType = source.particleType;
+        maxAge = source.maxAge;
+        speedScale = source.speedScale;
+        localT = source.localT;
+        startX = source.startX;
+        startY = source.startY;
+        startZ = source.startZ;
+        currentX = source.currentX;
+        currentY = source.currentY;
+        currentZ = source.currentZ;
+        sampleRate = source.sampleRate;
+        sampleStart = source.sampleStart;
+        sampleEnd = source.sampleEnd;
+        sampleStep = source.sampleStep;
+        wholeOffsetX = source.wholeOffsetX;
+        wholeOffsetY = source.wholeOffsetY;
+        wholeOffsetZ = source.wholeOffsetZ;
+        wholeRotX = source.wholeRotX;
+        wholeRotY = source.wholeRotY;
+        wholeRotZ = source.wholeRotZ;
+        rotCenterX = source.rotCenterX;
+        rotCenterY = source.rotCenterY;
+        rotCenterZ = source.rotCenterZ;
+        selfPivotX = source.selfPivotX;
+        selfPivotY = source.selfPivotY;
+        selfPivotZ = source.selfPivotZ;
+        selfRotX = source.selfRotX;
+        selfRotY = source.selfRotY;
+        selfRotZ = source.selfRotZ;
+        selfRotSpeedX = source.selfRotSpeedX;
+        selfRotSpeedY = source.selfRotSpeedY;
+        selfRotSpeedZ = source.selfRotSpeedZ;
+        orbitPivotX = source.orbitPivotX;
+        orbitPivotY = source.orbitPivotY;
+        orbitPivotZ = source.orbitPivotZ;
+        orbitRotX = source.orbitRotX;
+        orbitRotY = source.orbitRotY;
+        orbitRotZ = source.orbitRotZ;
+        orbitRotSpeedX = source.orbitRotSpeedX;
+        orbitRotSpeedY = source.orbitRotSpeedY;
+        orbitRotSpeedZ = source.orbitRotSpeedZ;
+        wholeScale = source.wholeScale;
+        wholeVelX = source.wholeVelX;
+        wholeVelY = source.wholeVelY;
+        wholeVelZ = source.wholeVelZ;
+        rotSpeedX = source.rotSpeedX;
+        rotSpeedY = source.rotSpeedY;
+        rotSpeedZ = source.rotSpeedZ;
+        groupT = source.groupT;
+        colorR = source.colorR;
+        colorG = source.colorG;
+        colorB = source.colorB;
+        colorA = source.colorA;
+        spatialR = source.spatialR;
+        spatialG = source.spatialG;
+        spatialB = source.spatialB;
+        spatialA = source.spatialA;
+        globalR = source.globalR;
+        globalG = source.globalG;
+        globalB = source.globalB;
+        globalA = source.globalA;
+        particleScale = source.particleScale;
+        spatialScale = source.spatialScale;
+        globalScale = source.globalScale;
+        drawProgress = source.drawProgress;
+    }
 }

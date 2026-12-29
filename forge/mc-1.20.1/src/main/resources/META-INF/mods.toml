@@ -6,6 +6,8 @@ license="${mod_license}"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
+logoFile="assets/viccolor/icon.png"
+displayURL="https://github.com/LovrtuaftZ/VicColor"
 authors="${mod_authors}"
 description='''${mod_description}'''
 

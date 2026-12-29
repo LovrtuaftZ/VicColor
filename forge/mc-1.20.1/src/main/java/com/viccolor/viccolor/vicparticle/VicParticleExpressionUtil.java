@@ -134,8 +134,11 @@ public final class VicParticleExpressionUtil {
     }
 
     public static double eval(Expression expression, VicParticleBindings bindings) {
-        bindings.bindAll(expression);
-        return expression.evaluate();
+        // exp4j Expression 非线程安全；VicParticleFormulaCache 全局复用同一实例，并行 tick 须串行求值。
+        synchronized (expression) {
+            bindings.bindAll(expression);
+            return expression.evaluate();
+        }
     }
 
     public static double evalOrZero(Optional<Expression> expression, VicParticleBindings bindings) {

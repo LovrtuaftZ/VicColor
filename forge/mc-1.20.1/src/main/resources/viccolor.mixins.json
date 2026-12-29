@@ -11,11 +11,17 @@
     "ParticleEngineAccessor",
     "SingleQuadParticleAccessor",
     "ParticleMixin",
-    "ParticleRenderMixin"
+    "ParticleRenderMixin",
+    "TextureSheetParticleAccessor",
+    "FxLifecycleMixin",
+    "FxRenderMixin",
+    "FxPresentTimeMixin",
+    "FxLevelPassMixin"
   ],
   "mixins": [
     "TheEndGatewayBlockEntityMixin",
     "EndGatewayBlockMixin",
-    "EndGatewayBlockBehaviourMixin"
+    "EndGatewayBlockBehaviourMixin",
+    "FxCommandSourceMixin"
   ]
 }

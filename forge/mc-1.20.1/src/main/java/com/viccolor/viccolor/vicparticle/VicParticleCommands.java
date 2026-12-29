@@ -36,6 +36,7 @@ public final class VicParticleCommands {
     var d = event.getDispatcher();
     LiteralArgumentBuilder<CommandSourceStack> root =
         Commands.literal("particlevic").requires(s -> s.hasPermission(2));
+    com.viccolor.viccolor.vfx.FxCommands.attach(root);
     root.then(Commands.literal("clear").executes(VicParticleCommands::runClear));
     root.then(
         Commands.literal("preset")
@@ -43,6 +44,9 @@ public final class VicParticleCommands {
     root.then(buildSingleBranch());
     root.then(buildShapeBranch());
     root.then(buildTextBranch());
+    root.then(buildPointcloudBranch());
+    root.then(buildModelBranch());
+    root.then(buildImageBranch());
     d.register(root);
   }
 
@@ -76,6 +80,61 @@ public final class VicParticleCommands {
                                                 VicParticleCommands::runText))))));
   }
 
+  private static LiteralArgumentBuilder<CommandSourceStack> buildPointcloudBranch() {
+    return Commands.literal("pointcloud")
+        .then(
+            Commands.argument("particle", ResourceLocationArgument.id())
+                .then(
+                    Commands.argument("origin", Vec3Argument.vec3())
+                        .then(
+                            Commands.argument(
+                                    "pointcloudFile", VicParticlePointcloudArgumentType.pointcloudFile())
+                                .then(
+                                    Commands.argument(
+                                            "maxAge",
+                                            com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 600000))
+                                        .executes(VicParticleCommands::runPointcloud)
+                                        .then(
+                                            VicParticleCommandTree.buildPointDisplayOptionalTail(
+                                                VicParticleCommands::runPointcloud))))));
+  }
+
+  private static LiteralArgumentBuilder<CommandSourceStack> buildModelBranch() {
+    return Commands.literal("model")
+        .then(
+            Commands.argument("particle", ResourceLocationArgument.id())
+                .then(
+                    Commands.argument("origin", Vec3Argument.vec3())
+                        .then(
+                            Commands.argument("modelFile", VicParticleModelArgumentType.modelFile())
+                                .then(
+                                    Commands.argument(
+                                            "maxAge",
+                                            com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 600000))
+                                        .executes(VicParticleCommands::runModel)
+                                        .then(
+                                            VicParticleCommandTree.buildPointDisplayOptionalTail(
+                                                VicParticleCommands::runModel))))));
+  }
+
+  private static LiteralArgumentBuilder<CommandSourceStack> buildImageBranch() {
+    return Commands.literal("image")
+        .then(
+            Commands.argument("particle", ResourceLocationArgument.id())
+                .then(
+                    Commands.argument("origin", Vec3Argument.vec3())
+                        .then(
+                            Commands.argument("imageFile", VicParticleImageArgumentType.imageFile())
+                                .then(
+                                    Commands.argument(
+                                            "maxAge",
+                                            com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 600000))
+                                        .executes(VicParticleCommands::runImage)
+                                        .then(
+                                            VicParticleCommandTree.buildImageOptionalTail(
+                                                VicParticleCommands::runImage))))));
+  }
+
   private static LiteralArgumentBuilder<CommandSourceStack> buildShapeBranch() {
     return Commands.literal("shape")
         .then(
@@ -89,6 +148,7 @@ public final class VicParticleCommands {
   }
 
   private static int runClear(CommandContext<CommandSourceStack> ctx) {
+    com.viccolor.viccolor.vfx.FxServer.get(ctx.getSource().getServer()).clear();
     VicParticleNetworking.CHANNEL.send(
         PacketDistributor.ALL.noArg(), new VicParticleNetworkMessages.VicParticleClearPacket());
     ctx.getSource().sendSuccess(() -> Component.translatable("commands.viccolor.vicparticle.clear_ok"), true);
@@ -269,5 +329,160 @@ public final class VicParticleCommands {
                     "commands.viccolor.vicparticle.text_ok", id, textContent),
             true);
     return 1;
+  }
+
+  private static int runPointcloud(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    ResourceLocation id = ResourceLocationArgument.getId(ctx, "particle");
+    requireSimpleParticle(ctx);
+    Vec3 origin = Vec3Argument.getVec3(ctx, "origin");
+    String pointcloudFile = VicParticlePointcloudArgumentType.getPointcloudFile(ctx, "pointcloudFile");
+    sendPointDisplayPacket(ctx, id, origin, pointcloudFile, true);
+    ctx.getSource()
+        .sendSuccess(
+            () ->
+                Component.translatable(
+                    "commands.viccolor.vicparticle.pointcloud_ok",
+                    id,
+                    pointcloudFile,
+                    VicParticleCommandArgs.modelScale(ctx)),
+            true);
+    return 1;
+  }
+
+  private static int runModel(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    ResourceLocation id = ResourceLocationArgument.getId(ctx, "particle");
+    requireSimpleParticle(ctx);
+    Vec3 origin = Vec3Argument.getVec3(ctx, "origin");
+    String modelFile = VicParticleModelArgumentType.getModelFile(ctx, "modelFile");
+    sendPointDisplayPacket(ctx, id, origin, modelFile, false);
+    ctx.getSource()
+        .sendSuccess(
+            () ->
+                Component.translatable(
+                    "commands.viccolor.vicparticle.model_ok",
+                    id,
+                    modelFile,
+                    VicParticleCommandArgs.modelScale(ctx)),
+            true);
+    return 1;
+  }
+
+  private static int runImage(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    ResourceLocation id = ResourceLocationArgument.getId(ctx, "particle");
+    requireSimpleParticle(ctx);
+    Vec3 origin = Vec3Argument.getVec3(ctx, "origin");
+    String imageFile = VicParticleImageArgumentType.getImageFile(ctx, "imageFile");
+    sendImagePacket(ctx, id, origin, imageFile);
+    ctx.getSource()
+        .sendSuccess(
+            () ->
+                Component.translatable(
+                    "commands.viccolor.vicparticle.image_ok",
+                    id,
+                    imageFile,
+                    VicParticleCommandArgs.modelScale(ctx)),
+            true);
+    return 1;
+  }
+
+  private static void sendPointDisplayPacket(
+          CommandContext<CommandSourceStack> ctx,
+          ResourceLocation id,
+          Vec3 origin,
+          String dataFile,
+          boolean pointcloud)
+          throws CommandSyntaxException {
+    if (pointcloud) {
+      VicParticleNetworking.CHANNEL.send(
+          PacketDistributor.ALL.noArg(),
+          new VicParticleNetworkMessages.VicParticlePointcloudSpawnPacket(
+              id,
+              origin.x,
+              origin.y,
+              origin.z,
+              dataFile,
+              VicParticleCommandArgs.maxAge(ctx),
+              VicParticleCommandArgs.speedScale(ctx),
+              VicParticleCommandArgs.modelScale(ctx),
+              VicParticleCommandArgs.modelPointStep(ctx),
+              VicParticleCommandArgs.modelMaxPoints(ctx),
+              VicParticleCommandArgs.drawDuration(ctx),
+              VicParticleCommandArgs.brightness(ctx),
+              VicParticleCommandArgs.formula(
+                  ctx, "exprSpatialScale", VicParticleCommandDefaults.FORMULA_DASH),
+              VicParticleCommandArgs.formula(
+                  ctx, "exprGlobalScale", VicParticleCommandDefaults.FORMULA_DASH),
+              VicParticleCommandArgs.readTransformSpec(ctx, true),
+              VicParticleCommandArgs.wholeOffsetFormula(ctx, "exprWholeOffsetX"),
+              VicParticleCommandArgs.wholeOffsetFormula(ctx, "exprWholeOffsetY"),
+              VicParticleCommandArgs.wholeOffsetFormula(ctx, "exprWholeOffsetZ"),
+              VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotX"),
+              VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotY"),
+              VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotZ")));
+    } else {
+      VicParticleNetworking.CHANNEL.send(
+          PacketDistributor.ALL.noArg(),
+          new VicParticleNetworkMessages.VicParticleModelSpawnPacket(
+              id,
+              origin.x,
+              origin.y,
+              origin.z,
+              dataFile,
+              VicParticleCommandArgs.maxAge(ctx),
+              VicParticleCommandArgs.speedScale(ctx),
+              VicParticleCommandArgs.modelScale(ctx),
+              VicParticleCommandArgs.modelPointStep(ctx),
+              VicParticleCommandArgs.modelMaxPoints(ctx),
+              VicParticleCommandArgs.drawDuration(ctx),
+              VicParticleCommandArgs.brightness(ctx),
+              VicParticleCommandArgs.formula(
+                  ctx, "exprSpatialScale", VicParticleCommandDefaults.FORMULA_DASH),
+              VicParticleCommandArgs.formula(
+                  ctx, "exprGlobalScale", VicParticleCommandDefaults.FORMULA_DASH),
+              VicParticleCommandArgs.readTransformSpec(ctx, true),
+              VicParticleCommandArgs.wholeOffsetFormula(ctx, "exprWholeOffsetX"),
+              VicParticleCommandArgs.wholeOffsetFormula(ctx, "exprWholeOffsetY"),
+              VicParticleCommandArgs.wholeOffsetFormula(ctx, "exprWholeOffsetZ"),
+              VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotX"),
+              VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotY"),
+              VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotZ")));
+    }
+  }
+
+  private static void sendImagePacket(
+          CommandContext<CommandSourceStack> ctx,
+          ResourceLocation id,
+          Vec3 origin,
+          String imageFile)
+          throws CommandSyntaxException {
+    VicParticleNetworking.CHANNEL.send(
+        PacketDistributor.ALL.noArg(),
+        new VicParticleNetworkMessages.VicParticleImageSpawnPacket(
+            id,
+            origin.x,
+            origin.y,
+            origin.z,
+            imageFile,
+            VicParticleCommandArgs.maxAge(ctx),
+            VicParticleCommandArgs.speedScale(ctx),
+            VicParticleCommandArgs.modelScale(ctx),
+            VicParticleCommandArgs.modelPointStep(ctx),
+            VicParticleCommandArgs.modelMaxPoints(ctx),
+            VicParticleCommandArgs.drawDuration(ctx),
+            VicParticleCommandArgs.brightness(ctx),
+            VicParticleCommandArgs.alphaThreshold(ctx),
+            VicParticleCommandArgs.imageRowSpacing(ctx),
+            VicParticleCommandArgs.imageColSpacing(ctx),
+            VicParticleCommandArgs.formula(
+                ctx, "exprSpatialScale", VicParticleCommandDefaults.FORMULA_DASH),
+            VicParticleCommandArgs.formula(
+                ctx, "exprGlobalScale", VicParticleCommandDefaults.FORMULA_DASH),
+            VicParticleCommandArgs.readTransformSpec(ctx, true),
+            VicParticleCommandArgs.wholeOffsetFormula(ctx, "exprWholeOffsetX"),
+            VicParticleCommandArgs.wholeOffsetFormula(ctx, "exprWholeOffsetY"),
+            VicParticleCommandArgs.wholeOffsetFormula(ctx, "exprWholeOffsetZ"),
+            VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotX"),
+            VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotY"),
+            VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotZ")));
   }
 }

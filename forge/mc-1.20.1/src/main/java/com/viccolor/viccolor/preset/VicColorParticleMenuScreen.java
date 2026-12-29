@@ -75,19 +75,15 @@ public final class VicColorParticleMenuScreen extends Screen {
         rebuildFilteredPresets();
         this.scrollOffset = Math.min(this.scrollOffset, maxScrollOffset());
 
-        this.addRenderableWidget(new FlatActionButton(
-                panelX + 14,
-                panelY + 24,
-                (panelWidth - 32) / 2,
-                18,
-                Component.translatable("screen.viccolor.particle_menu.open_folder"),
+        int actionWidth = (panelWidth - 36) / 3;
+        this.addRenderableWidget(new FlatActionButton(panelX + 14, panelY + 24, actionWidth, 18,
+                Component.translatable("screen.viccolor.particle_menu.studio"),
+                button -> com.viccolor.viccolor.vfx.FxClient.openStudio(this)));
+        this.addRenderableWidget(new FlatActionButton(panelX + 18 + actionWidth, panelY + 24, actionWidth, 18,
+                Component.translatable("screen.viccolor.particle_menu.folder"),
                 button -> openCustomPresetFolder()));
-        this.addRenderableWidget(new FlatActionButton(
-                panelX + 18 + (panelWidth - 32) / 2,
-                panelY + 24,
-                (panelWidth - 32) / 2,
-                18,
-                Component.literal("导出自定义"),
+        this.addRenderableWidget(new FlatActionButton(panelX + 22 + 2 * actionWidth, panelY + 24, actionWidth, 18,
+                Component.translatable("screen.viccolor.particle_menu.export"),
                 button -> openExportScreen()));
         this.addRenderableWidget(new SourceFilterButton(panelX + 14, panelY + 46, 40, SourceFilter.ALL));
         this.addRenderableWidget(new SourceFilterButton(panelX + 56, panelY + 46, 48, SourceFilter.BUILTIN));

@@ -39,6 +39,7 @@ public final class VicParticleCommands {
   public static void register(CommandDispatcher<CommandSourceStack> d) {
     LiteralArgumentBuilder<CommandSourceStack> root =
         Commands.literal("particlevic").requires(s -> s.hasPermission(2));
+    com.viccolor.viccolor.vfx.FxCommands.attach(root);
     root.then(Commands.literal("clear").executes(VicParticleCommands::runClear));
     root.then(
         Commands.literal("preset")
@@ -236,6 +237,7 @@ public final class VicParticleCommands {
   }
 
   private static int runClear(CommandContext<CommandSourceStack> ctx) {
+    com.viccolor.viccolor.vfx.FxServer.get(ctx.getSource().getServer()).clear();
     broadcast(
         ctx,
         VicParticleNetworking.CLEAR,

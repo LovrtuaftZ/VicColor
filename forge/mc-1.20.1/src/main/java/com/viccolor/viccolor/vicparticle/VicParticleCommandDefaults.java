@@ -25,10 +25,29 @@ public final class VicParticleCommandDefaults {
 
     /** 每个字体像素对应的世界单位长度（默认 1/16 格）。 */
     public static final double GLYPH_SCALE = 0.0625d;
+    /** 原版 1 格边长对应的 MC 像素数；图像行列间距以此为单位。 */
+    public static final int MC_PIXELS_PER_BLOCK = 16;
+    public static final double MC_PIXEL = 1d / MC_PIXELS_PER_BLOCK;
     public static final int PIXEL_STEP = 1;
     public static final double CHAR_SPACING = 0d;
     public static final double LINE_SPACING = 1d;
     public static final String FONT_DEFAULT = "default";
+
+    /** 模型点云整体缩放（对应 color_pointcloud_exporter 的 scale）。 */
+    public static final double MODEL_SCALE = 1d;
+    /** 加载后每 N 个点取 1 个（运行时抽稀，导出密度在 Blender 侧由 sampling_density 控制）。 */
+    public static final int MODEL_POINT_STEP = 1;
+    /** 单组最多加载点数，0 表示使用内置上限。 */
+    public static final int MODEL_MAX_POINTS = 0;
+    /** 整体粒子 RGB 明暗倍率（1 为原色，0 为黑，可大于 1 提亮）。 */
+    public static final double BRIGHTNESS = 1d;
+    /** 逐点显现动画时长（游戏刻），0 表示一次性全部显示。 */
+    public static final int DRAW_DURATION = 0;
+    /** 图像像素 alpha 下限（0–1），低于此值的像素不生成粒子。 */
+    public static final double ALPHA_THRESHOLD = 0.1d;
+    /** 图像行/列间距（MC 像素，1=相邻，16≈隔 1 格）。 */
+    public static final int IMAGE_ROW_SPACING = 1;
+    public static final int IMAGE_COL_SPACING = 1;
 
     private static final String[] SINGLE_COLOR = {"-", "-", "-", "-"};
     private static final String[] SHAPE_COLOR = {"-", "-", "-", "-", "-", "-", "-", "-"};

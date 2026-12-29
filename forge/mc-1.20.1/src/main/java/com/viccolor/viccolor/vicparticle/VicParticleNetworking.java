@@ -13,7 +13,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 @Mod.EventBusSubscriber(modid = VicColorMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class VicParticleNetworking {
 
-    private static final String PROTOCOL = "viccolor-vicparticle-7";
+    private static final String PROTOCOL = "viccolor-vicparticle-13";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(VicColorMod.MOD_ID, "vic_particle"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -61,6 +61,27 @@ public final class VicParticleNetworking {
                     VicParticleNetworkMessages.VicParticlePresetReloadPacket::encode,
                     VicParticleNetworkMessages.VicParticlePresetReloadPacket::decode,
                     VicParticleNetworkMessages.VicParticlePresetReloadPacket::handle,
+                    Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+            CHANNEL.registerMessage(
+                    id++,
+                    VicParticleNetworkMessages.VicParticlePointcloudSpawnPacket.class,
+                    VicParticleNetworkMessages.VicParticlePointcloudSpawnPacket::encode,
+                    VicParticleNetworkMessages.VicParticlePointcloudSpawnPacket::decode,
+                    VicParticleNetworkMessages.VicParticlePointcloudSpawnPacket::handle,
+                    Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+            CHANNEL.registerMessage(
+                    id++,
+                    VicParticleNetworkMessages.VicParticleModelSpawnPacket.class,
+                    VicParticleNetworkMessages.VicParticleModelSpawnPacket::encode,
+                    VicParticleNetworkMessages.VicParticleModelSpawnPacket::decode,
+                    VicParticleNetworkMessages.VicParticleModelSpawnPacket::handle,
+                    Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+            CHANNEL.registerMessage(
+                    id++,
+                    VicParticleNetworkMessages.VicParticleImageSpawnPacket.class,
+                    VicParticleNetworkMessages.VicParticleImageSpawnPacket::encode,
+                    VicParticleNetworkMessages.VicParticleImageSpawnPacket::decode,
+                    VicParticleNetworkMessages.VicParticleImageSpawnPacket::handle,
                     Optional.of(NetworkDirection.PLAY_TO_CLIENT));
             CHANNEL.registerMessage(
                     id,

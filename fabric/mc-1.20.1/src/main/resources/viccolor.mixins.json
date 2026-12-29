@@ -4,7 +4,7 @@
   "package": "com.viccolor.viccolor.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "client-viccolor.refmap.json",
-    "client": [
+  "client": [
     "ParticleEngineMixin",
     "MultilineTextFieldAccessor",
     "MultilineTextFieldStringViewAccessor",
@@ -15,13 +15,18 @@
     "ParticleRenderMixin",
     "ChromaBlockMinecraftPickBlockMixin",
     "ChromaBlockLevelRendererMixin",
-    "ChromaBlockParticleEngineMixin"
+    "ChromaBlockParticleEngineMixin",
+    "FxLifecycleMixin",
+    "FxRenderMixin",
+    "FxPresentTimeMixin",
+    "FxLevelPassMixin"
   ],
   "mixins": [
     "TheEndGatewayBlockEntityMixin",
     "EndGatewayBlockMixin",
     "EndGatewayBlockBehaviourMixin",
     "ChromaBlockAoMixin",
-    "ChromaBlockLivingEntityMixin"
+    "ChromaBlockLivingEntityMixin",
+    "FxCommandSourceMixin"
   ]
 }

@@ -1,0 +1,45 @@
+// The loader modules stay independently buildable on Java 17. Only the two 1.20.1
+// targets share Minecraft-facing code. The pure animation core works on all targets.
+def shared = file('../../shared/mc-1.20.1')
+def core = file('../../common')
+def catalogue = file('../../fabric/mc-26.1.2/src/main/resources')
+def clientSet = sourceSets.findByName('client') ?: sourceSets.main
+sourceSets.main.java.srcDirs(core.toPath().resolve('src/main/java').toFile(), new File(shared, 'src/main/java'))
+clientSet.java.srcDir(new File(shared, 'src/client/java'))
+sourceSets.main.resources.srcDir(new File(shared, 'src/main/resources'))
+
+// Keep the actual catalogue, thumbnails, star shaders and brand mark identical
+// to the authoring build. Ship only these files, never a second loader manifest.
+def studioResources = { spec ->
+    spec.from(catalogue) {
+        include 'assets/viccolor/icon.png'
+        include 'assets/viccolor/textures/gui/projects/**'
+        include 'assets/viccolor/shaders/core/field.vsh', 'assets/viccolor/shaders/core/field.fsh'
+        include 'data/viccolor/projects/**'
+        // Minecraft 1.20.1 requests a GL 3.2 context. Field uses only GLSL 1.50
+        // features (uniform blocks, gl_VertexID and gl_InstanceID).
+        filesMatching('assets/viccolor/shaders/core/field.*') {
+            filter { String line -> line == '#version 330' ? '#version 150' : line }
+        }
+    }
+}
+tasks.named('processResources') { studioResources(delegate) }
+tasks.matching { it.name == 'sourcesJar' }.configureEach { studioResources(delegate) }
+
+dependencies { testImplementation 'junit:junit:4.13.2' }
+sourceSets.test.java.srcDirs(new File(core, 'src/test/java'), new File(shared, 'src/test/java'))
+sourceSets.test.resources.srcDir(new File(shared, 'src/test/resources'))
+if (clientSet != sourceSets.main) {
+    sourceSets.test.compileClasspath += clientSet.output + clientSet.compileClasspath
+    sourceSets.test.runtimeClasspath += clientSet.output + clientSet.runtimeClasspath
+}
+tasks.named('test') {
+    useJUnit()
+    systemProperty 'file.encoding', 'UTF-8'
+}
+apply from: file('../../gradle/unicode-test-classpath.gradle')
+
+
+tasks.named('processTestResources') {
+    from(file('../../examples/projects/local')) { into 'workshop' }
+}

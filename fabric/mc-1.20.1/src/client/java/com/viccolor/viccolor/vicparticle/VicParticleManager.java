@@ -101,7 +101,6 @@ public final class VicParticleManager {
         ClientTickEvents.START_CLIENT_TICK.register(VicParticleManager::onClientTickStart);
         ClientTickEvents.END_CLIENT_TICK.register(VicParticleManager::onClientTickEnd);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> onClientStopping());
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clearAll());
         ClientPlayConnectionEvents.JOIN.register(
                 (handler, sender, client) -> client.execute(VicParticleTextWarmup::warmupIfNeeded));
     }
@@ -159,6 +158,7 @@ public final class VicParticleManager {
     }
 
     public static void clearAll() {
+        com.mojang.blaze3d.systems.RenderSystem.assertOnRenderThread();
         VicParticleAsyncTick.cancelAndAwait();
         synchronized (TICK_LOCK) {
             clearAllLocked();
