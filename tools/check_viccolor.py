@@ -5,6 +5,8 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import tomllib
 import zipfile
 from pathlib import Path
@@ -15,6 +17,7 @@ MAIN = ROOT / "fabric/mc-26.1.2/src/main"
 RES = MAIN / "resources"
 PKG = "com/viccolor/viccolor"
 SHOWCASE = ("vow", "celestial", "oracle", "fiesta")
+FILMS = ("stage", "bloom", "tour")
 LIBRARY = "data/viccolor/projects/studio/"
 THUMBS = "assets/viccolor/textures/gui/projects/"
 
@@ -65,10 +68,29 @@ def check_site() -> None:
         require(data["id"] == "studio:" + key and len(data["layers"]) == item["count"], key + ": layer count")
         require(item["cmd"].startswith("/particlevic play studio:" + key + " ")
                 and re.search(r" hash=[a-f0-9]{12}$", item["cmd"]) is not None, key + ": command")
-    for name in SHOWCASE:
+    page = (SITE / "index.html").read_text(encoding="utf-8")
+    for name in SHOWCASE + FILMS:
         for ext in ["mp4", "webp"]:
             require((SITE / "media" / f"{name}.{ext}").stat().st_size > 1000, f"{name}.{ext}")
-    print("site OK: 46 projects, 4 show plans, 50 thumbnails, 4 videos")
+    probe = shutil.which("ffprobe")
+    for name in FILMS:
+        require(f'href="media/{name}.mp4"' in page and f'src="media/{name}.webp"' in page,
+                name + ": missing film link or poster")
+        if probe:
+            data = subprocess.check_output([
+                probe, "-v", "error", "-show_streams", "-of", "json",
+                str(SITE / "media" / (name + ".mp4"))
+            ])
+            streams = json.loads(data)["streams"]
+            require(len(streams) == 1 and streams[0]["codec_type"] == "video",
+                    name + ": the web edition must be silent")
+            video = streams[0]
+            require((video["codec_name"], video["width"], video["height"]) == ("h264", 1280, 720)
+                    and abs(float(video["duration"]) - 61) < 0.04,
+                    name + ": unexpected web edition")
+    print("site OK: 46 projects, 4 show plans, 50 thumbnails, 4 demos, 3 films")
+    if not probe:
+        print("ffprobe unavailable, skipped stream checks")
 
 
 def check_jar(path: Path) -> None:

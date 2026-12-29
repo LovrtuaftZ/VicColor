@@ -33,7 +33,7 @@
   <div class="wrap bar-content">
     <a class="brand" href="#home" aria-label="VicColor-星芒 首页"><img src="media/vc.png" alt="" width="42" height="42"><span>VicColor</span><b>星芒</b></a>
     <nav id="nav" aria-label="主导航">
-      <a href="#works">作品图鉴</a><a href="#studio">创作教程</a><a href="#versions">版本与安装</a>
+      <a href="#works">作品图鉴</a><a href="#studio">创作教程</a><a href="#films">放映室</a><a href="#versions">版本与安装</a>
       <a href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub <svg><use href="#i-north"/></svg></a>
     </nav>
     <a class="btn dark mini" href="#versions"><svg><use href="#i-download"/></svg> 获取模组</a>
@@ -93,7 +93,7 @@
     <div id="results" hidden><span role="status"></span><button id="reset">清除筛选</button></div>
     <div class="gallery" id="gallery"></div>
     <div class="more"><button class="btn plain" id="more">查看更多作品</button><span id="page-info"></span></div>
-    <p class="notes">图鉴与精选演示录制于 Fabric 26.1.2，部分画面使用光影包。三种版本都能用原生画质播放。</p>
+    <p class="notes">支持 26.1.2 Fabric、1.20.1 Forge 和 Fabric。部分实拍使用光影包，原版画质也能播放。</p>
   </section>
   <section class="lesson" id="studio" aria-labelledby="studio-title">
     <div class="wrap">
@@ -112,6 +112,32 @@
       </div>
     </div>
   </section>
+  <section class="wrap section" id="films" aria-labelledby="films-title">
+    <div class="section-title">
+      <div><p class="eyebrow"><svg><use href="#i-star"/></svg> FILMS</p><h2 id="films-title">星芒放映室</h2></div>
+      <p>两支实机短片，一段图鉴导览。<br>每支一分钟，点击播放无声版。</p>
+    </div>
+    <div class="screenings">
+      <a href="media/stage.mp4" aria-haspopup="dialog">
+        <span class="cover"><img loading="lazy" src="media/stage.webp" alt="" width="960" height="540">
+          <span><svg><use href="#i-play"/></svg> 01:01</span>
+        </span>
+        <strong>群星入境</strong><small>从日冕天仪到两百万星点的银河双星</small>
+      </a>
+      <a href="media/bloom.mp4" aria-haspopup="dialog">
+        <span class="cover"><img loading="lazy" src="media/bloom.webp" alt="" width="960" height="540">
+          <span><svg><use href="#i-play"/></svg> 01:01</span>
+        </span>
+        <strong>花与光</strong><small>跟着双锦游，学做一个会呼吸的光心</small>
+      </a>
+      <a href="media/tour.mp4" aria-haspopup="dialog">
+        <span class="cover"><img loading="lazy" src="media/tour.webp" alt="" width="960" height="540">
+          <span><svg><use href="#i-play"/></svg> 01:01</span>
+        </span>
+        <strong>星芒图鉴</strong><small>从筛选作品到复制指令，逛一遍子站</small>
+      </a>
+    </div>
+  </section>
   <section class="wrap section" id="versions" aria-labelledby="versions-title">
     <div class="section-title">
       <div><p class="eyebrow"><svg><use href="#i-star"/></svg> DOWNLOAD</p><h2 id="versions-title">选择你的游戏版本</h2></div>
@@ -119,15 +145,16 @@
     </div>
     <div class="releases">
       <div id="loaders" role="group" aria-label="选择版本">
-        <button data-loader="current" aria-pressed="true"><strong>26.1.2</strong><span>Fabric</span><small class="released">正式版</small></button>
-        <button data-loader="forge" aria-pressed="false"><strong>1.20.1</strong><span>Forge</span><small>验收中</small></button>
-        <button data-loader="fabric" aria-pressed="false"><strong>1.20.1</strong><span>Fabric</span><small>验收中</small></button>
+        <button data-loader="current" aria-pressed="true"><strong>26.1.2</strong><span>Fabric</span><small>2.0.0</small></button>
+        <button data-loader="forge" aria-pressed="false"><strong>1.20.1</strong><span>Forge</span><small>2.0.0</small></button>
+        <button data-loader="fabric" aria-pressed="false"><strong>1.20.1</strong><span>Fabric</span><small>2.0.0</small></button>
       </div>
       <div id="release" aria-live="polite">
         <h3>Fabric 26.1.2 · 2.0.0</h3>
         <p>使用 Java 25、Fabric Loader 0.19.0 或更高版本和对应的 Fabric API。</p>
-        <a class="btn dark" href="https://github.com/LovrtuaftZ/VicColor/releases/tag/mc-26.1.2-fabric-v2.0.0" target="_blank" rel="noopener">前往 GitHub Release <svg><use href="#i-north"/></svg></a>
-        <small>仓库当前为私有，下载需要访问权限。</small>
+        <code>VicColor-26.1.2-fabric-2.0.0.jar</code>
+        <a class="btn dark" href="https://github.com/LovrtuaftZ/VicColor/releases" target="_blank" rel="noopener">前往 GitHub Releases <svg><use href="#i-north"/></svg></a>
+        <small>按上方文件名选择安装包。访问私有仓库需要相应权限。</small>
       </div>
     </div>
     <div class="faq">
@@ -138,6 +165,13 @@
   </section>
 </main>
 <footer><div class="wrap"><a href="#home" class="brand"><img src="media/vc.png" alt="" width="34" height="34"><span>VicColor</span><b>星芒</b></a><span>© Lovic · Minecraft Java Edition</span><a href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub 仓库 <svg><use href="#i-north"/></svg></a><a href="#home">返回顶部 ↑</a></div></footer>
+<dialog id="cinema" aria-labelledby="film-title">
+  <div class="dialog-bar"><strong id="film-title"></strong>
+    <button class="round" id="film-close" aria-label="关闭放映室" autofocus><svg><use href="#i-cross"/></svg></button>
+  </div>
+  <video id="film" muted playsinline controls preload="none" aria-labelledby="film-title"></video>
+  <p hidden id="film-error" role="status">视频无法播放。<a id="film-file" download>下载 MP4</a> 后可用本地播放器打开。</p>
+</dialog>
 <dialog id="detail" aria-labelledby="detail-title">
   <div class="dialog-bar"><span id="detail-index"></span><div class="pair">
     <button class="round" id="d-prev" aria-label="上一件"><svg><use href="#i-back"/></svg></button><button class="round" id="d-next" aria-label="下一件"><svg><use href="#i-next"/></svg></button>

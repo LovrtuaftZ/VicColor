@@ -2,7 +2,7 @@
 
 [安装与迁移](../../docs/development/viccolor-1201.md) · [游戏内创作](../../docs/development/viccolor-2.md) · [合演与星场](../../docs/development/viccolor-shows.md) · [分类指令](../../docs/development/viccolor-particles.md)
 
-此版本处于本地验收阶段。按 `]` 或输入 `/vicpreview` 打开实时创作，用 `/vicpreview show celestial` 试演银河双星。输入 `/vicpreview menu` 可打开预设菜单。46 个工程、四场合演和 Python 特效均可在此版本使用。
+按 `]` 或输入 `/vicpreview` 打开实时创作，用 `/vicpreview show celestial` 试演银河双星。输入 `/vicpreview menu` 可打开预设菜单。46 个工程、四场合演和 Python 特效均可在此版本使用。
 
 以下保留 1.x 的公式与预设参考。新作品可先从 `/particlevic help` 和 `/particlevic help hud` 查看分类示例。原有 single、shape、text 指令仍可读取。
 

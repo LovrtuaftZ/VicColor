@@ -2,13 +2,13 @@
 
 [工作台与分享](viccolor-2.md) · [合演与画质](viccolor-shows.md) · [作品图鉴](../../site/README.md) · [版本矩阵](../architecture/repository-overview.md)
 
-本地验收版。两个加载器共用工作台、时间轴、关键帧、材质、几何模板、星场、世界播放和脚本。与 [26.1.2 Fabric 正式版](https://github.com/LovrtuaftZ/VicColor/releases/tag/mc-26.1.2-fabric-v2.0.0) 共用 46 个工程、缩略图、序列图和图标。三个版本的安装包各自独立。联机时，请让客户端和服务端使用相同游戏版本、加载器和模组构建。
+Forge 和 Fabric 共用工作台、时间轴、关键帧、材质、几何模板、星场、世界播放和脚本。与 [26.1.2 Fabric](viccolor-2.md) 共用 46 个工程、缩略图、序列图和图标。三个版本的安装包各自独立。联机时，请让客户端和服务端使用相同游戏版本、加载器和模组构建。
 
 ## 选择与更新
 
 | 加载器 | 本次客户端环境 | 安装包 |
 | --- | --- | --- |
-| [Forge 构建](../../forge/mc-1.20.1/编译与导出.md) | 47.4.2，Java 17，Embeddium 与 Oculus | `VicColor-1.20.1-forge-2.0.0.jar`，对应构建产物 `viccolor-2.0.0-all.jar` |
+| [Forge 构建](../../forge/mc-1.20.1/编译与导出.md) | 47.4.2，Java 17 / 21，Embeddium 与 Oculus | `VicColor-1.20.1-forge-2.0.0.jar`，对应构建产物 `viccolor-2.0.0-all.jar` |
 | [Fabric 构建](build-fabric-mc-1.20.1.md) | Loader 0.18.4，Fabric API 0.92.7，Java 21，Sodium 与 Iris | `VicColor-1.20.1-fabric-2.0.0.jar` |
 
 两份模组均使用 Java 17 字节码。Forge 需要 47.x。Fabric 需要 Loader 0.15.0 或更高版本和匹配的 Fabric API。Fabric 测试整合包中有需要 Java 21 的其他模组，切换运行时时请考虑整个实例。
@@ -37,9 +37,15 @@
 - 需要排查明暗时可用 `/vicpreview lighting stage` 切换直绘，用 `/vicpreview lighting world` 恢复。画质和光效选择作用于本机。
 - 独立服验证可换成 `/particlevic show oracle tag=demo`，暂停并定位到 `115t`。保留服务器运行，客户端退出后重新加入，检查时间与位置，恢复播放并停止。单机退出会结束集成服务器。
 
+## 启动前检查
+
+如果 Forge 在主菜单出现前就报 `Invalid paths`，先看第一条异常中的文件名。以 47.4.2 为例，`fmlcore-1.20.1-47.4.2.jar` 属于启动器的共享依赖。检查当前实例实际使用的游戏根目录，用启动器补全对应版本的 Forge 依赖，再检查模组。另一套启动器能正常运行，并不能说明当前目录的依赖也齐全。
+
 ## 验证记录
 
 两个加载器独立构建并运行测试，Forge 71 项、Fabric 81 项均通过。验收副本分别使用 23 和 29 个启用的模组 JAR，包括本模组。使用新的测试世界，保留图形设置与预设副本，关闭自动录制，未开启光影包。游戏与渲染 API 因版本不同而各自适配，本次覆盖粒子创作与演出。方块数据、跨加载器联机和旧世界升级没有纳入验证。
+
+另用目标启动器的本地依赖和资源复核了两个整合包。两端都使用 Java 21，保留各自的模组组合。常规启动完成主菜单、进档、打开「怦然」和退出。快速进档完成试演台、世界播放、序列图、退出与再次进档。两轮测试都使用独立世界，四次客户端退出码均为 0。
 
 | 项目 | 结果 |
 | --- | --- |

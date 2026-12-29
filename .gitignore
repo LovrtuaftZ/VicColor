@@ -67,11 +67,14 @@ hs_err_pid*.log
 replay_pid*.log
 *.rdc
 *.mp4
-# Silent, web-sized in-game demonstrations. Masters stay outside Git.
+# Silent web editions of the in-game demos, trailers and gallery tour.
 !/site/viccolor/media/vow.mp4
 !/site/viccolor/media/celestial.mp4
 !/site/viccolor/media/oracle.mp4
 !/site/viccolor/media/fiesta.mp4
+!/site/viccolor/media/stage.mp4
+!/site/viccolor/media/bloom.mp4
+!/site/viccolor/media/tour.mp4
 *.mkv
 *.mov
 *.wav

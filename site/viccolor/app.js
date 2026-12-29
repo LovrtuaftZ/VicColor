@@ -129,7 +129,7 @@
     seek();
   };
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { movie.pause(); $('d-art').querySelector('video')?.pause(); }
+    if (document.hidden) document.querySelectorAll('video').forEach(video => video.pause());
   });
   toSlide(0);
 
@@ -392,22 +392,55 @@
     $('lesson-img').alt = $('lesson-caption').textContent = desc;
     $('lesson-cmd').textContent = cmd;
   };
-  const release = $('release'), official = release.innerHTML;
+  const cinema = $('cinema'), film = $('film');
+  $('films').addEventListener('click', e => {
+    const link = e.target.closest('.screenings a');
+    if (!link || !cinema.showModal || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    movie.pause();
+    $('film-title').textContent = link.querySelector('strong').textContent;
+    $('film-error').hidden = true;
+    $('film-file').href = film.src = link.href;
+    film.poster = link.querySelector('img').src;
+    cinema.showModal();
+    film.play().catch(() => { /* Native controls remain available if autoplay is blocked. */ });
+  });
+  film.addEventListener('error', () => { if (cinema.open && film.error) $('film-error').hidden = false; });
+  $('film-close').onclick = () => cinema.close();
+  cinema.addEventListener('click', e => { if (e.target === cinema) cinema.close(); });
+  cinema.addEventListener('close', () => {
+    film.pause();
+    film.removeAttribute('src');
+    film.load();
+  });
+
+  const release = $('release');
+  const packages = {
+    current: ['26.1.2', 'Fabric', release.querySelector('p').textContent],
+    forge: ['1.20.1', 'Forge', '使用 Java 17 或更高版本和 Forge 47.x。整合包实测为 Forge 47.4.2，脚本运行库已内置。'],
+    fabric: ['1.20.1', 'Fabric', '使用 Java 17 或更高版本、Fabric Loader 0.15.0 或更高版本和对应的 Fabric API。整合包实测为 Java 21、Loader 0.18.4 和 Fabric API 0.92.7。']
+  };
+  function selectPackage(key) {
+    const [version, loader, info] = packages[key];
+    const filename = 'VicColor-' + version + '-' + loader.toLowerCase() + '-2.0.0.jar';
+    press('loaders','loader',key);
+    release.querySelector('h3').textContent = loader + ' ' + version + ' · 2.0.0';
+    release.querySelector('p').textContent = info;
+    release.querySelector('code').textContent = filename;
+    if (window.VicColorLocalMedia) {
+      const link = release.querySelector('a');
+      link.href = '../01-模组/' + filename;
+      link.removeAttribute('target');
+      link.download = filename;
+      link.innerHTML = icon('download') + '保存安装包';
+      release.querySelector('small').textContent = '来自随附的模组目录。请将安装包放入对应实例的 mods 文件夹。';
+    }
+  }
   $('loaders').onclick = e => {
     const button = e.target.closest('[data-loader]');
-    if (!button) return;
-    const key = button.dataset.loader;
-    press('loaders','loader',key);
-    if (key === 'current') { release.innerHTML = official; return; }
-    const forge = key === 'forge';
-    release.replaceChildren(
-      node('h3',(forge ? 'Forge' : 'Fabric') + ' 1.20.1 · 2.0.0'),
-      node('p',forge ? '实测环境为 Forge 47.4.2 和 Java 17。请使用对应的 Forge 包，所需的脚本运行库已包含在内。'
-        : '模组使用 Java 17 构建。实测整合包采用 Java 21、Fabric Loader 0.18.4 和 Fabric API 0.92.7。'),
-      node('code','VicColor-1.20.1-' + key + '-2.0.0.jar'),
-      node('small','正在进行本地验收，尚未开放下载。26.1.2 的安装包无法在 1.20.1 中使用。')
-    );
+    if (button) selectPackage(button.dataset.loader);
   };
+  selectPackage('current');
 
   // A fine ribbon of original dots behind the stage. No perpetual animation loop.
   const canvas = $('dust');

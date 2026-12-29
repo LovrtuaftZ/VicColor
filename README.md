@@ -5,7 +5,7 @@
 <p align="center"><strong>在 Minecraft 里从一枚法阵开始，编排一场可以走进的粒子演出。</strong></p>
 <p align="center">VicColor 2.0.0 · Minecraft Java · Fabric 26.1.2 / 1.20.1 · Forge 1.20.1 · MIT</p>
 
-<p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases/tag/mc-26.1.2-fabric-v2.0.0">下载 Fabric 26.1.2 正式版</a> · <a href="docs/development/viccolor-1201.md">1.20.1 验收与迁移</a> · <a href="site/README.md">离线作品图鉴</a></p>
+<p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases">GitHub Releases</a> · <a href="docs/development/viccolor-1201.md">1.20.1 安装与迁移</a> · <a href="site/README.md">作品图鉴与放映室</a></p>
 
 ![在游戏内预演整场演出，并选取图层工程继续修改](docs/assets/v2/rehearse.webp)
 
@@ -36,7 +36,9 @@
 
 ## 从小作品练习关键帧
 
-在 1.20.1 上请先看[安装与快捷键](docs/development/viccolor-1201.md)。在 26.1.2 上请安装 **Java 25、Fabric Loader 0.19.0 或更高版本**及匹配的 **Fabric API**。将 [Releases](https://github.com/LovrtuaftZ/VicColor/releases) 中与游戏版本匹配的 VicColor 模组 JAR 放入当前实例的 `mods`，同一实例只保留一份 VicColor。找不到对应版本时可[从源码构建](docs/development/build-fabric-mc-26.1.2.md)。
+在 **26.1.2** 上使用 Java 25、Fabric Loader 0.19.0 或更高版本及匹配的 Fabric API。在 **1.20.1** 上使用 Java 17 或更高版本，选择 Forge 47.x 或 Fabric Loader 0.15.0 及以上版本。Fabric 还需要匹配的 Fabric API。[1.20.1 安装与快捷键](docs/development/viccolor-1201.md)
+
+将 [Releases](https://github.com/LovrtuaftZ/VicColor/releases) 中与游戏版本和加载器匹配的 VicColor 模组 JAR 放入当前实例的 `mods`，同一实例只保留一份 VicColor。下方[版本表](#版本与加载器)列出了各自的构建指南。
 
 1. 进入世界，输入 `/vicpreview`，或按默认键 `\` 打开菜单，点「实时创作」。
 2. 点「打开 → 内置示例 → 随身小景 → 怦然」。直接输入 `/vicpreview studio:blush` 也可以。
@@ -82,16 +84,16 @@
 
 ## Quick start in English
 
-For **Minecraft Java 26.1.2**, install Java 25, Fabric Loader, Fabric API and the matching mod JAR. The **1.20.1** builds for Forge and Fabric are in local validation. See the [migration and test guide](docs/development/viccolor-1201.md) for dependencies. Type `/vicpreview show celestial` to rehearse a six-cue show without broadcasting. Select any project on the right to edit it, or explore the 46 built-ins with `/vicpreview`. The new v4 effects need matching builds on both sides. Edit a layer, apply a material, move keys, then save a copy. Use the copied command with game master permissions to play it in the world. For shared playback, install custom projects on the server first.
+For **Minecraft Java 26.1.2**, install Java 25, Fabric Loader, Fabric API and the matching mod JAR. For **Minecraft Java 1.20.1**, use Java 17 or newer with Forge 47.x or Fabric Loader 0.15+ and Fabric API. See the [migration and test guide](docs/development/viccolor-1201.md) for dependencies. Type `/vicpreview show celestial` to rehearse a six-cue show without broadcasting. Select any project on the right to edit it, or explore the 46 built-ins with `/vicpreview`. The new v4 effects need matching builds on both sides. Edit a layer, apply a material, move keys, then save a copy. Use the copied command with game master permissions to play it in the world. For shared playback, install custom projects on the server first.
 
 ## 版本与加载器
 
 | Minecraft Java | Fabric | Forge |
 | --- | --- | --- |
-| **26.1.2** | [**2.0.0 · 已发布**](https://github.com/LovrtuaftZ/VicColor/releases/tag/mc-26.1.2-fabric-v2.0.0) | 计划适配，暂无安装包 |
-| **1.20.1** | [2.0.0 · 验收中](docs/development/build-fabric-mc-1.20.1.md) | [2.0.0 · 验收中](forge/mc-1.20.1/编译与导出.md) |
+| **26.1.2** | [2.0.0](docs/development/build-fabric-mc-26.1.2.md) | 计划适配，暂无安装包 |
+| **1.20.1** | [2.0.0](docs/development/build-fabric-mc-1.20.1.md) | [2.0.0](forge/mc-1.20.1/编译与导出.md) |
 
-三条已实现的版本线共享 2.0 创作工作台、46 个工程和 4 场合演。请按游戏版本和加载器分别安装。1.20.1 两端的验收包可用 `]` 打开工作台，或用 `/vicpreview menu` 进入预设菜单。[版本差异与迁移](docs/development/viccolor-1201.md) · [Fabric 公式参考](fabric/mc-1.20.1/README-cn.md) · [Forge 公式参考](forge/mc-1.20.1/README-cn.md)
+三条已实现的版本线共享 2.0 创作工作台、46 个工程和 4 场合演。请按游戏版本和加载器分别安装。1.20.1 的两个版本都可用 `]` 打开工作台，或用 `/vicpreview menu` 进入预设菜单。[版本差异与迁移](docs/development/viccolor-1201.md) · [Fabric 公式参考](fabric/mc-1.20.1/README-cn.md) · [Forge 公式参考](forge/mc-1.20.1/README-cn.md)
 
 ## 构建与文档
 
