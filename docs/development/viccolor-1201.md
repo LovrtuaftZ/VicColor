@@ -6,6 +6,8 @@ Forge 和 Fabric 共用工作台、时间轴、关键帧、材质、几何模板
 
 ## 选择与更新
 
+[下载三端 2.0.0 构建及对应校验文件](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0)。以下列出 1.20.1 的两个安装包。
+
 | 加载器 | 本次客户端环境 | 安装包 |
 | --- | --- | --- |
 | [Forge 构建](../../forge/mc-1.20.1/编译与导出.md) | 47.4.2，Java 17 / 21，Embeddium 与 Oculus | `VicColor-1.20.1-forge-2.0.0.jar`，对应构建产物 `viccolor-2.0.0-all.jar` |
@@ -29,7 +31,7 @@ Forge 和 Fabric 共用工作台、时间轴、关键帧、材质、几何模板
 | VicColor 与 Better Command Block | 指令预设 | 顶栏左侧「粒子编辑器」，关闭后回到预设列表 |
 | 仅 Better Command Block | 指令预设 | 不显示粒子栏目 |
 
-请把两个模组一起更新。1.20.1 Fabric 和 Forge 分别使用对应的 [Better Command Block 1.2.0](https://github.com/LovrtuaftZ/lovicsbettercommandblock) 及支持联动的 VicColor 2.0.0 构建。26.1.2 Fabric 也使用这一套按键和入口，但需另选 26.1.2 的两个文件。旧版 Fabric 1.1.2 的联动入口在标题栏右侧。旧版 Forge 1.0.0 没有指令菜单，仍由 VicColor 打开工作台。
+请把两个模组一起更新。1.20.1 Fabric 和 Forge 分别使用对应的 [Better Command Block 1.2.0](https://github.com/LovrtuaftZ/lovicsbettercommandblock/releases/tag/v1.2.0) 及支持联动的 VicColor 2.0.0 构建。26.1.2 Fabric 也使用这一套按键和入口，但需另选 26.1.2 的两个文件。旧版 Fabric 1.1.2 的联动入口在标题栏右侧。旧版 Forge 1.0.0 没有指令菜单，仍由 VicColor 打开工作台。
 
 联装时可在「选项 → 控制 → 按键绑定」中修改 Better Command Block 的「打开指令预设菜单」。单装时修改 VicColor 的「打开粒子编辑器」。新版取消右方括号快捷键，保留原有的反斜杠按键设置。联动仅在客户端切换界面，不会执行预设或向服务器发送指令。
 
@@ -68,6 +70,10 @@ Forge 和 Fabric 共用工作台、时间轴、关键帧、材质、几何模板
 | 星场 | 「银河双星」在第 130 刻有 6 个实例，星场用 12 次绘制提交 2,030,096 个点。改到 120,000 点再恢复，数量符合设置。几何面片另计。 |
 | 兼容性 | 实测自定义预设、内置示例、序列图、拖尾与 Python 发射器。导出框保留 3,555 和 32,500 字符并提示溢出。 |
 | 生命周期 | 1080p、界面缩放 4、视距 32 区块，演出中重载资源并退出。两个加载器均完成单人世界重进与对应独立服重连。重连后「日曜神殿」保持第 115 刻、6 个实例和 414,496 个星点。 |
+
+## Forge 独立服创作验证
+
+在 Forge 47.4.2 上使用 22 个客户端模组及 13 个服务端模组复测。创造模式进服后，领取并放置「查询时间」，改为连锁、条件制约和保持开启，保存并重连，名称与指令均可读回。服务器能启动和停止「银河双星」。这组测试中 FroggyDude 已停用。若其他模组限制创造模式，请同时检查服务器规则和命令方块权限。
 
 ## 帧时间
 

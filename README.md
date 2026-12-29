@@ -5,7 +5,7 @@
 <p align="center"><strong>在 Minecraft 里从一枚法阵开始，编排一场可以走进的粒子演出。</strong></p>
 <p align="center">VicColor 2.0.0 · Minecraft Java · Fabric 26.1.2 / 1.20.1 · Forge 1.20.1 · MIT</p>
 
-<p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases">GitHub Releases</a> · <a href="docs/development/viccolor-1201.md">1.20.1 安装与迁移</a> · <a href="site/README.md">星芒首页、作品图鉴与放映室</a></p>
+<p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0">下载 2.0.0 · 三端构建</a> · <a href="docs/development/viccolor-1201.md">1.20.1 安装与迁移</a> · <a href="site/README.md">星芒首页、作品图鉴与放映室</a></p>
 
 ![在游戏内预演整场演出，并选取图层工程继续修改](docs/assets/v2/rehearse.webp)
 
@@ -88,12 +88,14 @@ For **Minecraft Java 26.1.2**, install Java 25, Fabric Loader, Fabric API and th
 
 ## 版本与加载器
 
+[下载对应版本的 JAR 和 SHA-256 校验文件](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0)。26.1.2 Fabric 的新旧文件同名，使用联动功能时请替换为本次构建。多人游戏请同步更新客户端与服务端。
+
 | Minecraft Java | Fabric | Forge |
 | --- | --- | --- |
 | **26.1.2** | [2.0.0](docs/development/build-fabric-mc-26.1.2.md) | 计划适配，暂无安装包 |
 | **1.20.1** | [2.0.0](docs/development/build-fabric-mc-1.20.1.md) | [2.0.0](forge/mc-1.20.1/编译与导出.md) |
 
-三条已实现的版本线共享 2.0 创作工作台、46 个工程和 4 场合演。请按游戏版本和加载器分别安装。默认按 `\` 打开工作台，输入 `/vicpreview menu` 查看粒子预设。三个版本均支持与 [Better Command Block 1.2.0](https://github.com/LovrtuaftZ/lovicsbettercommandblock) 可选联动，两个模组共用一个按键。[版本差异与迁移](docs/development/viccolor-1201.md) · [Fabric 公式参考](fabric/mc-1.20.1/README-cn.md) · [Forge 公式参考](forge/mc-1.20.1/README-cn.md)
+三条已实现的版本线共享 2.0 创作工作台、46 个工程和 4 场合演。请按游戏版本和加载器分别安装。默认按 `\` 打开工作台，输入 `/vicpreview menu` 查看粒子预设。三个版本均支持与 [Better Command Block 1.2.0](https://github.com/LovrtuaftZ/lovicsbettercommandblock/releases/tag/v1.2.0) 可选联动，两个模组共用一个按键。[版本差异与迁移](docs/development/viccolor-1201.md) · [Fabric 公式参考](fabric/mc-1.20.1/README-cn.md) · [Forge 公式参考](forge/mc-1.20.1/README-cn.md)
 
 ## 构建与文档
 
