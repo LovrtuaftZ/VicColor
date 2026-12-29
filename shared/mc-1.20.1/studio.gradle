@@ -10,7 +10,10 @@ sourceSets.main.resources.srcDir(new File(shared, 'src/main/resources'))
 
 // Keep the actual catalogue, thumbnails, star shaders and brand mark identical
 // to the authoring build. Ship only these files, never a second loader manifest.
+def licenseFile = file('../../LICENSE')
 def studioResources = { spec ->
+    // Nested dependencies keep their own notices. Include VicColor's license in both artifacts.
+    spec.from(licenseFile)
     spec.from(catalogue) {
         include 'assets/viccolor/icon.png', 'assets/viccolor/sequences/**'
         include 'assets/viccolor/textures/gui/projects/**'
@@ -38,7 +41,6 @@ tasks.named('test') {
     systemProperty 'file.encoding', 'UTF-8'
 }
 apply from: file('../../gradle/unicode-test-classpath.gradle')
-
 
 tasks.named('processTestResources') {
     from(file('../../examples/projects/local')) { into 'workshop' }
