@@ -8,7 +8,7 @@
 
 **模组体积：** 因内置 GraalPy（Python）运行时，发布 JAR 约 **100 MB**，属正常现象。
 
-**当前正式版：** **1.4.7**（P0–P7 优化路线图已全部封板）
+**源码版本 1.4.8** · [各版本构建入口](../../docs/architecture/repository-overview.md)
 
 ---
 
@@ -100,7 +100,7 @@ perf 日志（`enable_perf_logging=true`）含 `path=`、`cpuTick=`、`lodSim=`�
 3. 启动游戏；首次运行会在 `config/` 下生成 `viccolor_script.properties` 等配置。
 4. 联机时**服务端与每位玩家的客户端**均需安装相同版本模组。
 
-从源码构建（仓库根目录）：`gradlew :fabric:mc-1.20.1:build`，产物在 `fabric/mc-1.20.1/build/libs/VicColor-1.20.1-fabric-<版本>.jar`（版本见 `fabric/mc-1.20.1/gradle.properties` 的 `mod_version`）。
+在仓库根目录运行 `scripts\build-fabric-mc-1.20.1.bat`，或者在 `fabric/mc-1.20.1/` 下运行 `sh ./gradlew build`。详见[构建与安装](../../docs/development/build-fabric-mc-1.20.1.md)。
 
 ---
 

@@ -1,0 +1,28 @@
+* text=auto
+
+# Keep the wrapper executable on Unix and commands native on Windows.
+gradlew text eol=lf
+*.bat text eol=crlf
+*.sh text eol=lf
+*.gradle text eol=lf
+*.properties text eol=lf
+*.java text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+
+# Keep packaged resources identical on Windows and Linux.
+LICENSE text eol=lf
+*.json text eol=lf
+*.mcmeta text eol=lf
+*.toml text eol=lf
+*.py text eol=lf
+*.comp text eol=lf
+*.fsh text eol=lf
+*.vsh text eol=lf
+*.pvic text eol=lf
+
+*.jar binary
+*.png binary
+*.webp binary
+*.jpg binary
+*.gif binary

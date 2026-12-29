@@ -4,7 +4,7 @@ Minecraft **Java Edition 1.20.1** mod for **Fabric** (Fabric Loader + Fabric API
 
 VicColor drives **vanilla simple particles** on the client with formula-based motion (`/particlevic single|shape|text|…`) and **Python script effects** (`/particlevic effect`). The server broadcasts commands; clients render particles with a **GPU compute + instancing** pipeline (Sodium / Iris compatible).
 
-**Current release:** **1.4.7** (P0–P7 optimization roadmap complete)
+**Source version 1.4.8** · [Supported builds](../../docs/architecture/repository-overview.md)
 
 **Full user guide (Chinese):** [README-cn.md](README-cn.md)  
 **Python effects API:** [../../docs/development/effects-README.md](../../docs/development/effects-README.md)  
@@ -24,11 +24,11 @@ VicColor drives **vanilla simple particles** on the client with formula-based mo
 ## Build & install
 
 ```bash
-./gradlew build
+sh ./gradlew build
 ```
 
 Output (P6+ naming): `build/libs/VicColor-1.20.1-fabric-<version>.jar`  
-Example: **`VicColor-1.20.1-fabric-1.4.7.jar`**
+Example: **`VicColor-1.20.1-fabric-1.4.8.jar`**
 
 See [docs/development/build-fabric-mc-1.20.1.md](../../docs/development/build-fabric-mc-1.20.1.md) for Windows/macOS commands and version bumps.
 

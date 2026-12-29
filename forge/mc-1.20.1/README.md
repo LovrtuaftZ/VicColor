@@ -12,8 +12,10 @@ This project is **not** affiliated with any third-party “particle command exte
 
 ## Build
 
+**Source version 1.2.2** · [Build from the module directory](编译与导出.md) · [Supported builds](../../docs/architecture/repository-overview.md)
+
 ```bash
-./gradlew build
+sh ./gradlew build
 ```
 
 Output: `build/libs/viccolor-<version>-all.jar` (Jar-in-Jar embeds **exp4j**; use this file in `mods`. The plain `viccolor-<version>.jar` without `-all` is the slim mod-only jar and is not enough for a standalone game install.)

@@ -1,5 +1,7 @@
 # VicColor 使用说明（中文）
 
+**源码版本 1.2.2** · [构建与安装](编译与导出.md) · [各版本构建入口](../../docs/architecture/repository-overview.md)
+
 适用于 Minecraft Java **1.20.1**、**Forge 47.x**。在聊天栏输入 **`/particlevic`** 即可生成可编程轨迹、变色、整体旋转/平移，以及沿曲线「画出来」的扫光效果。
 
 **推荐粒子：** `minecraft:end_rod`（简单粒子类型，RGBA 着色最明显）。
