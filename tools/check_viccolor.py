@@ -69,6 +69,19 @@ def check_site() -> None:
         require(item["cmd"].startswith("/particlevic play studio:" + key + " ")
                 and re.search(r" hash=[a-f0-9]{12}$", item["cmd"]) is not None, key + ": command")
     page = (SITE / "index.html").read_text(encoding="utf-8")
+    # Keep the cover, its deep links and both image sizes tied to the catalog.
+    scenes = re.findall(r'<button data-scene="([a-z0-9_]+)" aria-label="([^"]+)"', page)
+    names = {item["id"]: item["name"] for item in catalog}
+    require(len(scenes) == len(set(k for k, _ in scenes)) == 5, "home: five distinct scenes expected")
+    require(f'href="#work-{scenes[0][0]}"' in page and f'src="media/home/{scenes[0][0]}.webp"' in page,
+            "home: initial work and background must agree")
+    for key, label in scenes:
+        require(names.get(key) == label, f"home: missing or mislabelled work {key}")
+        for suffix in ["", "-sm"]:
+            path = SITE / "media/home" / f"{key}{suffix}.webp"
+            require(path.is_file() and path.stat().st_size > 1000, f"home: missing {path.name}")
+    for asset in ["media/home/wordmark.webp", "home.css", "home.js"]:
+        require((SITE / asset).is_file() and f'"{asset}"' in page, f"home: missing {asset}")
     for name in SHOWCASE + FILMS:
         for ext in ["mp4", "webp"]:
             require((SITE / "media" / f"{name}.{ext}").stat().st_size > 1000, f"{name}.{ext}")
@@ -88,7 +101,7 @@ def check_site() -> None:
             require((video["codec_name"], video["width"], video["height"]) == ("h264", 1280, 720)
                     and abs(float(video["duration"]) - 61) < 0.04,
                     name + ": unexpected web edition")
-    print("site OK: 46 projects, 4 show plans, 50 thumbnails, 4 demos, 3 films")
+    print("site OK: 5 home scenes, 46 projects, 4 show plans, 50 thumbnails, 4 demos, 3 films")
     if not probe:
         print("ffprobe unavailable, skipped stream checks")
 

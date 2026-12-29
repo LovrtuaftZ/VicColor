@@ -5,7 +5,7 @@
 <p align="center"><strong>在 Minecraft 里从一枚法阵开始，编排一场可以走进的粒子演出。</strong></p>
 <p align="center">VicColor 2.0.0 · Minecraft Java · Fabric 26.1.2 / 1.20.1 · Forge 1.20.1 · MIT</p>
 
-<p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases">GitHub Releases</a> · <a href="docs/development/viccolor-1201.md">1.20.1 安装与迁移</a> · <a href="site/README.md">作品图鉴与放映室</a></p>
+<p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases">GitHub Releases</a> · <a href="docs/development/viccolor-1201.md">1.20.1 安装与迁移</a> · <a href="site/README.md">星芒首页、作品图鉴与放映室</a></p>
 
 ![在游戏内预演整场演出，并选取图层工程继续修改](docs/assets/v2/rehearse.webp)
 

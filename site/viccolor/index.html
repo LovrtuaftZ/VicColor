@@ -8,9 +8,10 @@
   <meta name="description" content="走进 VicColor-星芒的 46 个内置工程与 4 场大型合演。浏览实机画面，复制游戏指令，在 Minecraft Java 版里用关键帧、材质和图层编排演出。">
   <link rel="icon" href="media/vc.png">
   <link rel="stylesheet" href="style.css">
-  <link rel="preload" href="media/vow.webp" as="image">
+  <link rel="stylesheet" href="home.css">
   <script src="catalog.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="home.js" defer></script>
 </head>
 <body id="home">
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -31,9 +32,9 @@
 <a href="#works" class="skip">跳到作品图鉴</a>
 <header class="bar">
   <div class="wrap bar-content">
-    <a class="brand" href="#home" aria-label="VicColor-星芒 首页"><img src="media/vc.png" alt="" width="42" height="42"><span>VicColor</span><b>星芒</b></a>
+    <a class="brand" href="#home" aria-label="VicColor-星芒 首页"><img class="logotype" src="media/home/wordmark.webp" alt="VicColor" width="1296" height="432"><b>星芒</b></a>
     <nav id="nav" aria-label="主导航">
-      <a href="#works">作品图鉴</a><a href="#studio">创作教程</a><a href="#films">放映室</a><a href="#versions">版本与安装</a>
+      <a href="#home">首页</a><a href="#showcase">实机演示</a><a href="#works">作品图鉴</a><a href="#studio">创作教程</a><a href="#films">放映室</a><a href="#versions">版本与安装</a>
       <a href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub <svg><use href="#i-north"/></svg></a>
     </nav>
     <a class="btn dark mini" href="#versions"><svg><use href="#i-download"/></svg> 获取模组</a>
@@ -41,21 +42,82 @@
   </div>
 </header>
 <main>
-  <section class="intro" aria-labelledby="intro-title">
+  <section class="premiere" id="premiere" aria-labelledby="headline">
+    <svg class="panel-shapes" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="ink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -7 0 6.5 0"/>
+        </filter>
+        <clipPath id="cut-side" clipPathUnits="objectBoundingBox">
+          <path d="M0 0H.519C.595 .373 .381 .656 .455 1H0Z"/>
+        </clipPath>
+        <clipPath id="cut-base" clipPathUnits="objectBoundingBox">
+          <path d="M0 0H1V.899C.63 .81 .41 1.09 0 .943Z"/>
+        </clipPath>
+      </defs>
+    </svg>
+    <div class="paper">
+      <div class="porcelain">
+        <canvas class="tide" aria-hidden="true"></canvas>
+        <canvas class="tide distant" aria-hidden="true"></canvas>
+        <svg class="glint g1" aria-hidden="true"><use href="#i-star"/></svg>
+        <svg class="glint g2" aria-hidden="true"><use href="#i-star"/></svg>
+        <svg class="glint g3" aria-hidden="true"><use href="#i-star"/></svg>
+      </div>
+      <div class="identity">
+        <div class="signature">
+          <img class="mark" src="media/vc.png" alt="" width="256" height="256">
+          <img class="lettering" src="media/home/wordmark.webp" alt="VicColor-星芒" width="1296" height="432">
+        </div>
+        <p class="edition">MINECRAFT <svg aria-hidden="true"><use href="#i-star"/></svg> 2.0.0</p>
+        <h1 id="headline">群星入境</h1>
+        <p class="inventory"><span>46 个粒子工程</span><i aria-hidden="true"></i><span>4 场合演</span></p>
+        <p class="platforms">26.1.2 Fabric <b>·</b> 1.20.1 Forge &amp; Fabric</p>
+        <div class="invitation">
+          <a class="btn dark" href="#works">探索作品 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn plain" href="#films" id="premiere-film" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-play"/></svg>观看宣传片</a>
+        </div>
+      </div>
+    </div>
+    <div class="showreel" role="region" aria-roledescription="轮播图" aria-label="Minecraft 实机画面">
+      <div class="scenery">
+        <img class="landscape current" src="media/home/andromeda.webp" srcset="media/home/andromeda-sm.webp 1280w, media/home/andromeda.webp 2400w" sizes="(max-width: 740px) 125vw, 100vw" width="2400" height="1350" alt="仙女座星海，粉金色旋臂在夜空汇聚成银河。" fetchpriority="high">
+      </div>
+      <div class="scene-bar">
+        <div class="scene-caption" aria-live="off" aria-atomic="true">
+          <span class="scene-count"><b>01</b><i>/</i>05</span>
+          <a id="scene-work" href="#work-andromeda" aria-haspopup="dialog"><span>仙女座星海</span><svg aria-hidden="true"><use href="#i-north"/></svg></a>
+        </div>
+        <div class="scene-options" role="group" aria-label="选择画面" hidden>
+          <button data-scene="andromeda" aria-label="仙女座星海" aria-current="true"></button>
+          <button data-scene="solstice" aria-label="日冕天仪"></button>
+          <button data-scene="vow" aria-label="云端誓约"></button>
+          <button data-scene="worldtree" aria-label="天穹之树"></button>
+          <button data-scene="oracle" aria-label="日曜神殿"></button>
+        </div>
+        <div class="scene-controls" hidden>
+          <button id="scene-prev" aria-label="上一张"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+          <button id="scene-toggle" aria-label="暂停轮播"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+          <button id="scene-next" aria-label="下一张"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="intro" id="showcase" aria-labelledby="intro-title">
     <div class="halo"></div><canvas id="dust" aria-hidden="true"></canvas>
     <div class="wrap hero">
       <div class="lead">
-        <p class="eyebrow"><svg><use href="#i-star"/></svg> MINECRAFT JAVA <span></span> VICCOLOR 2.0.0</p>
-        <h1 id="intro-title">在方块之间<br>编排一场<em>星光</em><svg class="flare"><use href="#i-star"/></svg></h1>
+        <p class="eyebrow"><svg><use href="#i-star"/></svg> 精选演示 <span></span> MINECRAFT JAVA</p>
+        <h2 id="intro-title">在方块之间<br>编排一场<em>星光</em><svg class="flare"><use href="#i-star"/></svg></h2>
         <p class="dek">在游戏里选材质、调关键帧，把一圈光轨变成整座星系。再邀朋友走进你设计的演出。</p>
         <div class="actions">
-          <a class="btn dark" href="#works">探索作品 <svg><use href="#i-arrow"/></svg></a>
-          <a class="btn plain" href="#studio">跟做第一个特效</a>
+          <a class="btn dark" href="#studio">跟做第一个特效 <svg><use href="#i-arrow"/></svg></a>
+          <a class="btn plain" href="#films">前往放映室</a>
         </div>
       </div>
       <figure class="theatre" aria-label="精选实机演示">
         <div class="frame" id="stage">
-          <img id="still" src="media/vow.webp" alt="云端誓约，樱花树间亮起粉金色的双翼和光心。" width="800" height="450" fetchpriority="high">
+          <img id="still" src="media/vow.webp" alt="云端誓约，樱花树间亮起粉金色的双翼和光心。" width="800" height="450" loading="lazy">
           <video id="movie" muted playsinline preload="none" hidden aria-label="Minecraft 无声实机演示"></video>
           <span class="stamp"><i></i> 实机画面</span>
           <button class="player" id="play" aria-label="播放云端誓约实机演示"><svg><use href="#i-play"/></svg><span>播放演示</span></button>

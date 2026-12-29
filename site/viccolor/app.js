@@ -349,6 +349,12 @@
     detail.scrollTop = 0;
     setHash('#work-' + id);
   }
+  const sceneWork = $('scene-work');
+  sceneWork.addEventListener('click', e => {
+    if (!detail.showModal || e.button || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    showWork(sceneWork.hash.slice(6), [...document.querySelectorAll('[data-scene]')].map(btn => btn.dataset.scene));
+  });
   function cycle(d) { showWork(list[(list.indexOf(current.id)+d+list.length)%list.length],list); }
   $('d-prev').onclick = () => cycle(-1);
   $('d-next').onclick = () => cycle(1);
@@ -393,6 +399,11 @@
     $('lesson-cmd').textContent = cmd;
   };
   const cinema = $('cinema'), film = $('film');
+  $('premiere-film').addEventListener('click', e => {
+    if (!cinema.showModal || e.button || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    document.querySelector('.screenings a').click();
+  });
   $('films').addEventListener('click', e => {
     const link = e.target.closest('.screenings a');
     if (!link || !cinema.showModal || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
