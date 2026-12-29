@@ -17,7 +17,7 @@ MAIN = ROOT / "fabric/mc-26.1.2/src/main"
 RES = MAIN / "resources"
 PKG = "com/viccolor/viccolor"
 SHOWCASE = ("vow", "celestial", "oracle", "fiesta")
-FILMS = ("stage", "bloom", "tour")
+FILMS = {"stage": ("正式宣传片", 61), "bloom": ("先导预告", 30), "tour": ("使用导览", 61)}
 LIBRARY = "data/viccolor/projects/studio/"
 THUMBS = "assets/viccolor/textures/gui/projects/"
 
@@ -90,13 +90,21 @@ def check_site() -> None:
             require(path.is_file() and path.stat().st_size > 1000, f"home: missing {path.name}")
     for asset in ["media/home/wordmark.webp", "home.css", "home.js"]:
         require((SITE / asset).is_file() and f'"{asset}"' in page, f"home: missing {asset}")
-    for name in SHOWCASE + FILMS:
+    for name in (*SHOWCASE, *FILMS):
         for ext in ["mp4", "webp"]:
             require((SITE / "media" / f"{name}.{ext}").stat().st_size > 1000, f"{name}.{ext}")
     probe = shutil.which("ffprobe")
-    for name in FILMS:
-        require(f'href="media/{name}.mp4"' in page and f'src="media/{name}.webp"' in page,
-                name + ": missing film link or poster")
+    links = re.findall(r'<a\b([^>]*href="media/(\w+)\.mp4"[^>]*)>(.*?)</a>', page, re.S)
+    require(len(links) == len(FILMS) and {key for _, key, _ in links} == set(FILMS),
+            "cinema: expected one card per film")
+    for attributes, name, card in links:
+        role, duration = FILMS[name]
+        minutes, seconds = divmod(duration, 60)
+        require(('id="official-trailer"' in attributes) == (name == "stage"),
+                "cinema: the homepage must open stage")
+        require(f'src="media/{name}.webp"' in card and f"<span>{role}</span>" in card
+                and f"{minutes:02}:{seconds:02}" in card,
+                name + ": wrong poster, film role or duration")
         if probe:
             data = subprocess.check_output([
                 probe, "-v", "error", "-show_streams", "-of", "json",
@@ -107,7 +115,8 @@ def check_site() -> None:
                     name + ": the web edition must be silent")
             video = streams[0]
             require((video["codec_name"], video["width"], video["height"]) == ("h264", 1280, 720)
-                    and abs(float(video["duration"]) - 61) < 0.04,
+                    and video["avg_frame_rate"] == "30/1"
+                    and abs(float(video["duration"]) - duration) < 0.04,
                     name + ": unexpected web edition")
     print("site OK: 5 home scenes, 46 projects, 4 show plans, 50 thumbnails, 4 demos, 3 films")
     if not probe:

@@ -407,7 +407,7 @@
   $('premiere-film').addEventListener('click', e => {
     if (!cinema.showModal || e.button || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
     e.preventDefault();
-    document.querySelector('.screenings a').click();
+    $('official-trailer').click();
   });
   $('films').addEventListener('click', e => {
     const link = e.target.closest('.screenings a');

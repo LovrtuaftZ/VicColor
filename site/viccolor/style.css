@@ -164,7 +164,9 @@ nav a[aria-current]::after { content:""; display:block; position:absolute; botto
 .screenings { display:grid; grid-template-columns:repeat(3,1fr); gap:24px }
 .screenings a { min-width:0; border-radius:16px; display:block }
 .screenings a:hover { color:var(--accent) }
-.screenings strong { display:block; margin:14px 0 4px; font-size:20px; font-weight:620 }
+.film-heading { display:flex; align-items:center; gap:12px; margin:14px 0 5px; flex-wrap:wrap }
+.film-heading strong { font-size:20px; font-weight:620 }
+.film-heading span { color:var(--accent); border-left:1px solid #e7c5ce; padding-left:12px; font-size:13px; line-height:1.2; letter-spacing:.08em }
 .screenings small { display:block; color:var(--muted); font-size:14px }
 .cover { display:block; position:relative; overflow:hidden; border-radius:16px; background:var(--tint); border:1px solid #30112413 }
 .cover img { width:100%; aspect-ratio:16/9; object-fit:cover; transition:transform .45s }
@@ -269,9 +271,15 @@ dialog::backdrop { background:#1c1129a8; backdrop-filter:blur(7px) }
   footer .wrap { flex-wrap:wrap; gap:19px }
   footer .wrap>span { order:5; width:100% }
 }
+@media(min-width:571px) and (max-width:680px) {
+  .film-heading { gap:8px }
+  .film-heading strong { font-size:17px }
+  .film-heading span { padding-left:8px; font-size:12px; letter-spacing:0 }
+}
 @media(max-width:570px) {
   .screenings { grid-template-columns:1fr; gap:26px }
-  .screenings strong { font-size:18px; margin-top:10px }
+  .film-heading { margin-top:10px }
+  .film-heading strong { font-size:18px }
   html { scroll-padding-top:62px }
   .bar-content { gap:10px; min-height:61px }
   .brand img { width:32px; height:32px; border-radius:9px }
