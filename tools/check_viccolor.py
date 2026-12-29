@@ -69,6 +69,14 @@ def check_site() -> None:
         require(item["cmd"].startswith("/particlevic play studio:" + key + " ")
                 and re.search(r" hash=[a-f0-9]{12}$", item["cmd"]) is not None, key + ": command")
     page = (SITE / "index.html").read_text(encoding="utf-8")
+    # The header owns the wordmark. Keep the opening scene free of repeated logos.
+    header = re.search(r"<header\b.*?</header>", page, re.S)
+    cover = re.search(r'<section\b[^>]*id="premiere".*?</section>', page, re.S)
+    mark = 'src="media/home/wordmark.webp"'
+    require(header and mark in header[0] and page.count(mark) == 1,
+            "home: expected one wordmark in the navigation")
+    require(cover and 'src="media/vc.png"' not in header[0] + cover[0]
+            and '<h1 id="headline">群星入境</h1>' in cover[0], "home: title and brand placement")
     # Keep the cover, its deep links and both image sizes tied to the catalog.
     scenes = re.findall(r'<button data-scene="([a-z0-9_]+)" aria-label="([^"]+)"', page)
     names = {item["id"]: item["name"] for item in catalog}

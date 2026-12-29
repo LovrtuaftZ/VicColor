@@ -34,8 +34,8 @@
   <div class="wrap bar-content">
     <a class="brand" href="#home" aria-label="VicColor-星芒 首页"><img class="logotype" src="media/home/wordmark.webp" alt="VicColor" width="1296" height="432"><b>星芒</b></a>
     <nav id="nav" aria-label="主导航">
-      <a href="#home">首页</a><a href="#showcase">实机演示</a><a href="#works">作品图鉴</a><a href="#studio">创作教程</a><a href="#films">放映室</a><a href="#versions">版本与安装</a>
-      <a href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub <svg><use href="#i-north"/></svg></a>
+      <a href="#home">首页</a><a href="#showcase">实机演示</a><a href="#works">作品图鉴</a><a href="#studio">创作教程</a><a href="#films">放映室</a>
+      <a class="repo-link" href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub <svg><use href="#i-north"/></svg></a>
     </nav>
     <a class="btn dark mini" href="#versions"><svg><use href="#i-download"/></svg> 获取模组</a>
     <button id="menu" class="round" aria-controls="nav" aria-expanded="false" aria-label="显示导航"><svg><use href="#i-menu"/></svg></button>
@@ -49,10 +49,10 @@
           <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -7 0 6.5 0"/>
         </filter>
         <clipPath id="cut-side" clipPathUnits="objectBoundingBox">
-          <path d="M0 0H.519C.595 .373 .381 .656 .455 1H0Z"/>
+          <path d="M0 0H.485C.622 .379 .338 .7 .444 1H0Z"/>
         </clipPath>
         <clipPath id="cut-base" clipPathUnits="objectBoundingBox">
-          <path d="M0 0H1V.899C.63 .81 .41 1.09 0 .943Z"/>
+          <path d="M0 0H1V.905C.64 .799 .39 1.089 0 .933Z"/>
         </clipPath>
       </defs>
     </svg>
@@ -65,23 +65,43 @@
         <svg class="glint g3" aria-hidden="true"><use href="#i-star"/></svg>
       </div>
       <div class="identity">
-        <div class="signature">
-          <img class="mark" src="media/vc.png" alt="" width="256" height="256">
-          <img class="lettering" src="media/home/wordmark.webp" alt="VicColor-星芒" width="1296" height="432">
+        <p class="edition"><span>Minecraft</span><svg aria-hidden="true"><use href="#i-star"/></svg>2.0.0</p>
+        <div class="poem">
+          <h1 id="headline">群星入境</h1>
+          <svg class="orbit" viewBox="0 0 210 146" aria-hidden="true">
+            <defs>
+              <linearGradient id="blush" x1=".1" y1="1" x2=".79" y2=".14">
+                <stop stop-color="#bc4673" stop-opacity=".08"/>
+                <stop offset=".78" stop-color="#db6586"/>
+                <stop offset="1" stop-color="#fdaf83"/>
+              </linearGradient>
+            </defs>
+            <path d="M7 111C64 164 246 4 161 23C134 29 102 48 78 69" stroke="url(#blush)" stroke-width=".94"/>
+            <path d="M34 132C106 118 162 66 190 24" stroke="url(#blush)" stroke-opacity=".52" stroke-width=".72"/>
+            <g fill="#b33e68" stroke="none">
+              <circle cx="95" cy="57" r="1.6"/><circle cx="158" cy="80" r="1.25"/>
+              <circle cx="120" cy="19" r="1.1"/><circle cx="185" cy="59" r="1.2"/>
+            </g>
+            <use href="#i-star" x="136" y="9" width="34" height="43"/>
+            <use href="#i-star" x="187" y="7" width="12" height="12"/>
+          </svg>
         </div>
-        <p class="edition">MINECRAFT <svg aria-hidden="true"><use href="#i-star"/></svg> 2.0.0</p>
-        <h1 id="headline">群星入境</h1>
-        <p class="inventory"><span>46 个粒子工程</span><i aria-hidden="true"></i><span>4 场合演</span></p>
+        <p class="inventory"><span><b>46</b> 个粒子工程</span><i aria-hidden="true"></i><span><b>4</b> 场合演</span></p>
         <p class="platforms">26.1.2 Fabric <b>·</b> 1.20.1 Forge &amp; Fabric</p>
         <div class="invitation">
           <a class="btn dark" href="#works">探索作品 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn plain" href="#films" id="premiere-film" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-play"/></svg>观看宣传片</a>
+          <a class="btn plain" href="#films" id="premiere-film" aria-haspopup="dialog"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span>观看宣传片</a>
         </div>
       </div>
     </div>
     <div class="showreel" role="region" aria-roledescription="轮播图" aria-label="Minecraft 实机画面">
       <div class="scenery">
         <img class="landscape current" src="media/home/andromeda.webp" srcset="media/home/andromeda-sm.webp 1280w, media/home/andromeda.webp 2400w" sizes="(max-width: 740px) 125vw, 100vw" width="2400" height="1350" alt="仙女座星海，粉金色旋臂在夜空汇聚成银河。" fetchpriority="high">
+      </div>
+      <div class="sky" aria-hidden="true">
+        <svg><use href="#i-star"/></svg>
+        <svg><use href="#i-star"/></svg>
+        <svg><use href="#i-star"/></svg>
       </div>
       <div class="scene-bar">
         <div class="scene-caption" aria-live="off" aria-atomic="true">
@@ -108,8 +128,8 @@
     <div class="wrap hero">
       <div class="lead">
         <p class="eyebrow"><svg><use href="#i-star"/></svg> 精选演示 <span></span> MINECRAFT JAVA</p>
-        <h2 id="intro-title">在方块之间<br>编排一场<em>星光</em><svg class="flare"><use href="#i-star"/></svg></h2>
-        <p class="dek">在游戏里选材质、调关键帧，把一圈光轨变成整座星系。再邀朋友走进你设计的演出。</p>
+        <h2 id="intro-title">方块之间<br>星光<em>起舞</em><svg class="flare"><use href="#i-star"/></svg></h2>
+        <p class="dek">在游戏里换一种材质，拖动关键帧，让一圈光轨缓缓展开。邀朋友一起走进这场演出。</p>
         <div class="actions">
           <a class="btn dark" href="#studio">跟做第一个特效 <svg><use href="#i-arrow"/></svg></a>
           <a class="btn plain" href="#films">前往放映室</a>
@@ -226,7 +246,7 @@
     </div>
   </section>
 </main>
-<footer><div class="wrap"><a href="#home" class="brand"><img src="media/vc.png" alt="" width="34" height="34"><span>VicColor</span><b>星芒</b></a><span>© Lovic · Minecraft Java Edition</span><a href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub 仓库 <svg><use href="#i-north"/></svg></a><a href="#home">返回顶部 ↑</a></div></footer>
+<footer><div class="wrap"><a href="#home" class="brand" aria-label="星芒首页"><img src="media/vc.png" alt="VC" width="34" height="34"></a><span>© Lovic · Minecraft Java Edition</span><a href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub 仓库 <svg><use href="#i-north"/></svg></a><a href="#home">返回顶部 ↑</a></div></footer>
 <dialog id="cinema" aria-labelledby="film-title">
   <div class="dialog-bar"><strong id="film-title"></strong>
     <button class="round" id="film-close" aria-label="关闭放映室" autofocus><svg><use href="#i-cross"/></svg></button>

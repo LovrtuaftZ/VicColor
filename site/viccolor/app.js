@@ -35,15 +35,20 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && $('nav').classList.contains('open')) { toggleMenu(false); $('menu').focus(); }
   });
-  const links = [...$('nav').querySelectorAll('a[href^="#"]')];
+  const links = [...document.querySelectorAll('#nav a[href^="#"], .bar a[href="#versions"]')];
+  const sections = links.map(link => document.querySelector(link.hash));
+  let active;
   const updateNav = () => {
-    const current = links.filter(a => document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * .45).pop();
-    for (const a of links) {
-      if (a === current) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
-    }
+    let i = sections.length - 1;
+    while (i > 0 && sections[i].getBoundingClientRect().top >= innerHeight * .45) i--;
+    const next = links[i];
+    if (next === active) return;
+    active?.removeAttribute('aria-current');
+    active = next;
+    active?.setAttribute('aria-current', 'location');
   };
   window.addEventListener('scroll', updateNav, { passive:true });
+  window.addEventListener('resize', updateNav);
   updateNav();
 
   // The video is requested only after playback or seeking. Other frames stay as posters.
