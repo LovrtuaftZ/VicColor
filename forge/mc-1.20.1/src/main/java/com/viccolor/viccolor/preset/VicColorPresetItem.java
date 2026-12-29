@@ -67,6 +67,7 @@ public class VicColorPresetItem extends Item {
     public static InteractionResult placePresetFromStack(UseOnContext context) {
         Level level = context.getLevel();
         Player player = context.getPlayer();
+        if (player == null || !player.canUseGameMasterBlocks()) return InteractionResult.FAIL;
         ItemStack heldStack = context.getItemInHand();
         BlockPlaceContext placeContext = new BlockPlaceContext(context);
         Optional<VicColorPreset> optionalPreset = getPreset(heldStack);
@@ -93,6 +94,12 @@ public class VicColorPresetItem extends Item {
         }
 
         VicColorPreset preset = optionalPreset.get();
+        if (!VicColorPreset.fitsCommandBlock(preset.getCommand())) {
+            if (!level.isClientSide()) {
+                player.sendSystemMessage(Component.translatable("viccolor.preset.command_too_large"));
+            }
+            return InteractionResult.FAIL;
+        }
         BlockState commandBlockState = createCommandBlockState(
                 preset.getBlockType(),
                 context.getHorizontalDirection(),

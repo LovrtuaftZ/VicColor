@@ -1,6 +1,11 @@
 package com.viccolor.viccolor.preset;
 
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import com.viccolor.viccolor.vicparticle.VicParticleClientNetworking;
+import com.viccolor.viccolor.vicparticle.VicParticleNetworkMessages;
+import com.viccolor.viccolor.vicparticle.VicParticleNetworking;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 
 /**
@@ -17,5 +22,12 @@ public final class VicColorPresetScreenHooks {
                 VicColorCreativeTabClient.rebuildClientTabContents();
             }
         });
+    }
+
+    static void requestPreset(String name) {
+        FriendlyByteBuf payload = new FriendlyByteBuf(Unpooled.buffer());
+        var packet = new VicParticleNetworkMessages.VicParticleGivePresetItemPacket(name);
+        VicParticleNetworkMessages.VicParticleGivePresetItemPacket.encode(packet, payload);
+        VicParticleClientNetworking.sendToServer(VicParticleNetworking.GIVE_PRESET_ITEM, payload);
     }
 }

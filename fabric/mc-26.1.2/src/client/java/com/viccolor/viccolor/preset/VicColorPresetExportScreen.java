@@ -148,7 +148,8 @@ public final class VicColorPresetExportScreen extends Screen {
                 78,
                 Component.translatable(MENU + "command_hint"),
                 Component.translatable(MENU + "command"));
-        commandField.setCharacterLimit(VicParticleNetworkMessages.MAX_PRESET_COMMAND);
+        commandField.setCharacterLimit(VicParticleNetworkMessages.MAX_PRESET_COMMAND + 1);
+        commandField.onRejectedPaste(() -> showError(Component.translatable("viccolor.preset.command_too_large")));
         commandField.setValue(command);
         addScrollableWidget(fileNameField, 8);
         addScrollableWidget(commandField, 32);
@@ -352,6 +353,10 @@ public final class VicColorPresetExportScreen extends Screen {
     private void exportPreset(boolean local) {
         String fileName = sanitizeFileName(fileNameField.getValue());
         String command = commandField.getValue() == null ? "" : commandField.getValue().trim();
+        if (!VicColorPreset.fitsCommandBlock(commandField.getValue())) {
+            showError(Component.translatable("viccolor.preset.command_too_large"));
+            return;
+        }
         if (fileName.isBlank()) {
             showError(Component.translatable(MENU + "missing_name"));
             return;

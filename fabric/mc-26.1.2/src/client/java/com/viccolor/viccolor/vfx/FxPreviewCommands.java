@@ -28,6 +28,10 @@ final class FxPreviewCommands {
     }
 
     private static int open(FabricClientCommandSource source, String input) {
+        if (input.strip().equals("menu")) {
+            pending = new com.viccolor.viccolor.preset.VicColorParticleMenuScreen();
+            return 1;
+        }
         String[] pieces = input.strip().split("\\s+", 2);
         String name = pieces[0];
         try {

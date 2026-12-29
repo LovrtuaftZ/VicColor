@@ -20,6 +20,9 @@
     ],
     "client": [
       "com.viccolor.viccolor.VicColorFabricClient"
+    ],
+    "lovicsbettercommandblock:studio": [
+      "com.viccolor.viccolor.preset.VicColorMenuKeyMappings::openStudio"
     ]
   },
   "mixins": [

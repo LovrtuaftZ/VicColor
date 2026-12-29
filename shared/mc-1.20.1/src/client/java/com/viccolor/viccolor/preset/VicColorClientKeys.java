@@ -5,23 +5,28 @@ import com.viccolor.viccolor.vfx.FxClient;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
-/** Keep the original binding and its saved options. Other mods often bind backslash too. */
+/** Loaded on the client only. Constructing a KeyMapping also adds it to vanilla's lookup. */
 final class VicColorClientKeys {
-    static final KeyMapping PRESETS = key("open_particle_menu", InputConstants.KEY_BACKSLASH);
-    static final KeyMapping STUDIO = key("open_studio", InputConstants.KEY_RBRACKET);
+    private static KeyMapping studio;
 
     private VicColorClientKeys() {}
 
-    private static KeyMapping key(String action, int code) {
-        return new KeyMapping("key.viccolor." + action, InputConstants.Type.KEYSYM, code, "key.categories.viccolor");
+    static KeyMapping createStudioKey() {
+        // Use the original backslash id so solo users retain their custom binding.
+        studio = new KeyMapping("key.viccolor.open_particle_menu", InputConstants.Type.KEYSYM,
+                InputConstants.KEY_BACKSLASH, "key.categories.viccolor");
+        return studio;
     }
 
     static void tick(Minecraft client) {
-        while (STUDIO.consumeClick()) {
+        if (studio == null) return;
+        while (studio.consumeClick()) {
             if (client.player != null && client.screen == null) FxClient.openStudio(null);
         }
-        while (PRESETS.consumeClick()) {
-            if (client.player != null && client.screen == null) client.setScreen(new VicColorParticleMenuScreen());
-        }
+    }
+
+    static void fromCommandMenu() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != null && client.screen != null) FxClient.openStudio(client.screen);
     }
 }

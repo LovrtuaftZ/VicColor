@@ -5,11 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased · Fabric 26.1.2, Fabric and Forge 1.20.1
+
+- Press `\` to open Particle Studio. When installed alongside [Better Command Block 1.2.0](https://github.com/LovrtuaftZ/lovicsbettercommandblock), the same key opens Command Presets. Select **Particle Studio** in its toolbar. Escape returns to the same list and search.
+- Use `/vicpreview` for direct access or `/vicpreview menu` for particle presets. Both mods work independently.
+- Preserve export drafts across screen changes and check that commands fit a command block before saving a preset or creating an item.
+- Share the 1.20.1 preset interface between Fabric and Forge. Use the same dark panels, selection highlights and navigation as the 26.1.2 editor.
+
 ## 2.0.0 for Minecraft 1.20.1 · Forge and Fabric
 
 - Fabric and Forge share the editor, timeline, four stage plans, 46 project files, particle commands, sequence playback and embedded Python effects. See [installation and migration](docs/development/viccolor-1201.md).
 - Support OpenGL 3.2 field rendering and safe per-instance attribute selection. Rebuild shows from the server timeline after reconnecting.
-- Add a configurable `]` studio key and `/vicpreview menu`. Keep the existing preset key. Detect overlong command exports and preserve custom scripts.
+- Open the studio with `\`. Use `/vicpreview` for the editor or `/vicpreview menu` for particle presets.
+- Detect overlong command exports and preserve custom scripts.
 - Load dedicated servers without client-only mixins. Check custom argument registration before synchronizing command trees.
 - Add the [offline gallery](site/README.md) with examples, three silent short films and installation instructions for all three supported builds.
 

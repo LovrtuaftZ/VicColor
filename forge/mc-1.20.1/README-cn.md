@@ -2,7 +2,7 @@
 
 [安装与迁移](../../docs/development/viccolor-1201.md) · [游戏内创作](../../docs/development/viccolor-2.md) · [合演与星场](../../docs/development/viccolor-shows.md) · [分类指令](../../docs/development/viccolor-particles.md)
 
-按 `]` 或输入 `/vicpreview` 打开实时创作，用 `/vicpreview show celestial` 试演银河双星。输入 `/vicpreview menu` 可打开预设菜单。46 个工程、四场合演和 Python 特效均可在此版本使用。
+按 `\` 打开粒子编辑器。联装 Better Command Block 1.2.0 时，在「指令预设」顶部点「粒子编辑器」。输入 `/vicpreview` 可直接进入工作台，用 `/vicpreview show celestial` 试演银河双星。输入 `/vicpreview menu` 可打开预设菜单。46 个工程、四场合演和 Python 特效均可在此版本使用。
 
 以下保留 1.x 的公式与预设参考。新作品可先从 `/particlevic help` 和 `/particlevic help hud` 查看分类示例。原有 single、shape、text 指令仍可读取。
 
@@ -1110,7 +1110,7 @@ colorR = clamp(spatialR \times globalR),\quad \text{G/B/A 同理}
 |----|------|
 | 格式 | 纯 **JSON 文本**（UTF-8），不加密、不压缩 |
 | 作用 | 定义预设名称、完整 `/particlevic` 命令、命令方块类型、菜单图标等 |
-| 游戏内入口 | 按键打开 **VicColor 粒子预设菜单**（默认见 `key.viccolor.open_particle_menu`），点击条目获得预设物品 |
+| 游戏内入口 | 输入 `/vicpreview menu` 打开 **VicColor 粒子预设菜单**，点击条目获得预设物品 |
 | 放置结果 | 右键放置 → **命令方块**，自动填入 `command`；默认需**红石**触发（除非 `alwaysActive: true`） |
 
 ### 2. 文件放在哪里

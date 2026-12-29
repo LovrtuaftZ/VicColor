@@ -15,7 +15,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.viccolor.viccolor.VicColorFabric"],
-    "client": ["com.viccolor.viccolor.VicColorFabricClient"]
+    "client": ["com.viccolor.viccolor.VicColorFabricClient"],
+    "lovicsbettercommandblock:studio": ["com.viccolor.viccolor.preset.VicColorMenuKeyMappings::openStudio"]
   },
   "mixins": ["viccolor.mixins.json"],
   "depends": {

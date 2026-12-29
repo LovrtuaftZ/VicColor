@@ -1,6 +1,6 @@
 # VicColor-星芒 2.0.0 · Fabric 1.20.1
 
-Open the in-game studio with `]` or `/vicpreview`. Use `/vicpreview menu` for presets and `/vicpreview show celestial` to rehearse a full production. Both 1.20.1 builds include the same 46 projects, four shows, keyframes, materials, geometry, image sequences and Python runtime.
+Press `\` to open the studio. With Better Command Block 1.2.0, choose **Particle Studio** in the Command Presets toolbar. The `/vicpreview` command opens the studio directly. Use `/vicpreview menu` for presets and `/vicpreview show celestial` to rehearse a full production. Both 1.20.1 builds include the same 46 projects, four shows, keyframes, materials, geometry, image sequences and Python runtime.
 
 [Migration and test matrix](../../docs/development/viccolor-1201.md) · [Studio guide](../../docs/development/viccolor-2.md) · [Formula reference](README-cn.md)
 

@@ -64,7 +64,7 @@ final class FxSuggestions {
         }
         int pos = input.indexOf(' ');
         if (pos<0) {
-            offer(builder,"menu",net.minecraft.network.chat.Component.translatable("key.viccolor.open_particle_menu"));
+            offer(builder,"menu",net.minecraft.network.chat.Component.translatable("screen.viccolor.particle_menu.title"));
             offer(builder,"show",msg("stage.help"));
             offer(builder,"profile",msg("profile.help"));
             offer(builder,"budget",msg("budget.help"));

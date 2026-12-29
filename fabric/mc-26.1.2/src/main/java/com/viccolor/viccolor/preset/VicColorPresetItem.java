@@ -113,6 +113,12 @@ public class VicColorPresetItem extends Item {
         }
 
         VicColorPreset preset = optionalPreset.get();
+        if (!VicColorPreset.fitsCommandBlock(preset.getCommand())) {
+            if (!level.isClientSide()) {
+                player.sendSystemMessage(Component.translatable("viccolor.preset.command_too_large"));
+            }
+            return InteractionResult.FAIL;
+        }
         BlockState commandBlockState = createCommandBlockState(
                 preset.getBlockType(),
                 context.getHorizontalDirection(),

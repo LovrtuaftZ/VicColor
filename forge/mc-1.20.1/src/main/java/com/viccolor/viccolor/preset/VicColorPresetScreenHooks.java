@@ -1,6 +1,8 @@
 package com.viccolor.viccolor.preset;
 
 import com.viccolor.viccolor.VicColorMod;
+import com.viccolor.viccolor.vicparticle.VicParticleNetworkMessages;
+import com.viccolor.viccolor.vicparticle.VicParticleNetworking;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -22,5 +24,9 @@ public final class VicColorPresetScreenHooks {
         if (event.getScreen() instanceof CreativeModeInventoryScreen) {
             VicColorCreativeTabs.rebuildClientTabContents();
         }
+    }
+
+    static void requestPreset(String name) {
+        VicParticleNetworking.CHANNEL.sendToServer(new VicParticleNetworkMessages.VicParticleGivePresetItemPacket(name));
     }
 }

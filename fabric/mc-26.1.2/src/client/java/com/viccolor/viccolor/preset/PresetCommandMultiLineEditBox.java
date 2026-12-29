@@ -49,6 +49,7 @@ public final class PresetCommandMultiLineEditBox extends AbstractTextAreaWidget 
     private final MultilineTextField textField;
     private final List<StyledRange> styledRanges = new ArrayList<>();
 
+    private Runnable rejectedPaste = () -> {};
     private Consumer<String> valueListener = value -> {};
     private int frame;
     private boolean hasError;
@@ -125,8 +126,37 @@ public final class PresetCommandMultiLineEditBox extends AbstractTextAreaWidget 
         return super.mouseReleased(event);
     }
 
+    public void onRejectedPaste(Runnable action) {
+        rejectedPaste = action;
+    }
+
+    private void pasteCommand(String clipboard) {
+        String original = getValue();
+        int cursor = textField.cursor();
+        int anchor = fieldAccessor().viccolor$getSelectCursor();
+        int start = Math.min(cursor, anchor);
+        int end = Math.max(cursor, anchor);
+        if (clipboard.length() > textField.characterLimit()) {
+            rejectedPaste.run();
+            return;
+        }
+        // Check the whole replacement before touching the selection. Vanilla clips against the old length.
+        String replacement = original.substring(0, start) + clipboard + original.substring(end);
+        if (!VicColorPreset.fitsCommandBlock(replacement)) {
+            rejectedPaste.run();
+            return;
+        }
+        textField.setSelecting(false);
+        textField.setValue(replacement);
+        textField.seekCursor(net.minecraft.client.gui.components.Whence.ABSOLUTE, start + clipboard.length());
+    }
+
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (event.isPaste()) {
+            pasteCommand(minecraft.keyboardHandler.getClipboard());
+            return true;
+        }
         return this.textField.keyPressed(event);
     }
 

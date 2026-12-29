@@ -725,7 +725,7 @@
   "screen.viccolor.chroma_block.rgb_value": "RGB(%s, %s, %s)",
   "itemGroup.viccolor.preset_particles": "VicColor Preset Particles",
   "key.categories.viccolor": "VicColor",
-  "key.viccolor.open_particle_menu": "Open Particle Preset Menu",
+  "key.viccolor.open_particle_menu": "Open Particle Studio",
   "screen.viccolor.particle_menu.title": "VicColor Particle Presets",
   "screen.viccolor.particle_menu.open_folder": "Open presets folder",
   "screen.viccolor.particle_menu.export": "New preset",
@@ -770,5 +770,6 @@
   "screen.viccolor.particle_menu.pattern": "Pattern",
   "screen.viccolor.particle_menu.animation": "Motion",
   "screen.viccolor.particle_menu.text": "Text",
-  "screen.viccolor.particle_menu.hint": "Click a name to get its item. Play 5 blocks ahead. Scroll for more."
+  "screen.viccolor.particle_menu.hint": "Click a name to get its item. Play 5 blocks ahead. Scroll for more.",
+  "viccolor.preset.command_too_large": "Too long for a command block or contains line breaks"
 }

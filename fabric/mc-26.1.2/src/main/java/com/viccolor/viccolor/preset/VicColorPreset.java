@@ -124,6 +124,20 @@ public class VicColorPreset {
         return alwaysActive;
     }
 
+    /** Keep large wire-only presets readable, but never write an unrepresentable NBT string. */
+    public static boolean fitsCommandBlock(String command) {
+        if (command == null || command.length() > VicParticleNetworkMessages.MAX_PRESET_COMMAND) return false;
+        int bytes = 0;
+        for (int i = 0; i < command.length(); i++) {
+            char ch = command.charAt(i);
+            if (ch == '\n' || ch == '\r') return false;
+            // Modified UTF-8, just as in DataOutput.writeUTF used by StringTag.
+            bytes += ch >= 1 && ch <= 0x7F ? 1 : ch <= 0x7FF ? 2 : 3;
+            if (bytes > 65_535) return false;
+        }
+        return true;
+    }
+
     public boolean isValid() {
         return !name.isEmpty()
                 && name.length() <= VicParticleNetworkMessages.MAX_EXPR

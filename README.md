@@ -40,7 +40,7 @@
 
 将 [Releases](https://github.com/LovrtuaftZ/VicColor/releases) 中与游戏版本和加载器匹配的 VicColor 模组 JAR 放入当前实例的 `mods`，同一实例只保留一份 VicColor。下方[版本表](#版本与加载器)列出了各自的构建指南。
 
-1. 进入世界，输入 `/vicpreview`，或按默认键 `\` 打开菜单，点「实时创作」。
+1. 进入世界按 `\` 打开粒子编辑器。联装 Better Command Block 时，在「指令预设」顶部点「粒子编辑器」。也可直接输入 `/vicpreview`。
 2. 点「打开 → 内置示例 → 随身小景 → 怦然」。直接输入 `/vicpreview studio:blush` 也可以。
 3. 选中「心跳」图层，在「材质」点「晶莹」。进入「关键帧 → 快速动画 → 呼吸缩放」。
 4. 拖动时间轴检查大小变化。在「编排」里可以拖动片段，调整各层出现的时刻。
@@ -93,7 +93,7 @@ For **Minecraft Java 26.1.2**, install Java 25, Fabric Loader, Fabric API and th
 | **26.1.2** | [2.0.0](docs/development/build-fabric-mc-26.1.2.md) | 计划适配，暂无安装包 |
 | **1.20.1** | [2.0.0](docs/development/build-fabric-mc-1.20.1.md) | [2.0.0](forge/mc-1.20.1/编译与导出.md) |
 
-三条已实现的版本线共享 2.0 创作工作台、46 个工程和 4 场合演。请按游戏版本和加载器分别安装。1.20.1 的两个版本都可用 `]` 打开工作台，或用 `/vicpreview menu` 进入预设菜单。[版本差异与迁移](docs/development/viccolor-1201.md) · [Fabric 公式参考](fabric/mc-1.20.1/README-cn.md) · [Forge 公式参考](forge/mc-1.20.1/README-cn.md)
+三条已实现的版本线共享 2.0 创作工作台、46 个工程和 4 场合演。请按游戏版本和加载器分别安装。默认按 `\` 打开工作台，输入 `/vicpreview menu` 查看粒子预设。三个版本均支持与 [Better Command Block 1.2.0](https://github.com/LovrtuaftZ/lovicsbettercommandblock) 可选联动，两个模组共用一个按键。[版本差异与迁移](docs/development/viccolor-1201.md) · [Fabric 公式参考](fabric/mc-1.20.1/README-cn.md) · [Forge 公式参考](forge/mc-1.20.1/README-cn.md)
 
 ## 构建与文档
 

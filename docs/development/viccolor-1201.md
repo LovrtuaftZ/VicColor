@@ -15,9 +15,23 @@ Forge 和 Fabric 共用工作台、时间轴、关键帧、材质、几何模板
 
 1. 关闭游戏，备份当前实例，至少保留旧版 JAR、存档、`config/viccolor/` 和 `config/viccolor_*.properties`。联机时再备份服务端。第一次测试可使用独立空白世界。
 2. 将旧版 VicColor 移出 `mods`，放入对应的一个完整安装包。Forge 必须包含内嵌的 exp4j 与 GraalPy。保留其他模组和配置文件。
-3. 进入世界后输入 `/vicpreview menu` 查看原预设，或按 `]` 进入实时创作。若反斜杠与其他模组冲突，在「选项 → 控制」里更换按键。使用命令也可绕过按键冲突。
+3. 进入世界按 `\`。如果装了下表中的 Better Command Block，在「指令预设」顶部点「粒子编辑器」。输入 `/vicpreview` 可直达工作台，`/vicpreview menu` 可打开原来的粒子预设。
 4. 检查 `config/viccolor/custom/` 的 `.pvic`，用 `/particlevic preset reload` 重读。1.x 的单点、形状、文字、序列图与 Python 特效可继续使用。旧文件若已经截断，请从完整备份另存一份。新版只会检查新导出的长度，无法恢复已经丢失的表达式。
 5. 新建工程保存在 `config/viccolor/projects/`。例如 `local:dial` 对应 `local/dial.vfx.json`。在独立服上播放自定义工程时，将工程放入服务端的对应目录。回退旧版前保留 2.0 的工程副本，旧版没有完整的 v4 编辑与播放能力。
+
+## 一个快捷键，三种安装方式
+
+在世界中关闭聊天、背包等界面再按 `\`。两个模组各自可用，无需安装对方。
+
+| 客户端安装组合 | 默认按键打开 | 编辑器入口 |
+| --- | --- | --- |
+| 仅 VicColor | 粒子编辑器 | 直接创作 |
+| VicColor 与 Better Command Block | 指令预设 | 顶栏左侧「粒子编辑器」，关闭后回到预设列表 |
+| 仅 Better Command Block | 指令预设 | 不显示粒子栏目 |
+
+请把两个模组一起更新。1.20.1 Fabric 和 Forge 分别使用对应的 [Better Command Block 1.2.0](https://github.com/LovrtuaftZ/lovicsbettercommandblock) 及支持联动的 VicColor 2.0.0 构建。26.1.2 Fabric 也使用这一套按键和入口，但需另选 26.1.2 的两个文件。旧版 Fabric 1.1.2 的联动入口在标题栏右侧。旧版 Forge 1.0.0 没有指令菜单，仍由 VicColor 打开工作台。
+
+联装时可在「选项 → 控制 → 按键绑定」中修改 Better Command Block 的「打开指令预设菜单」。单装时修改 VicColor 的「打开粒子编辑器」。新版取消右方括号快捷键，保留原有的反斜杠按键设置。联动仅在客户端切换界面，不会执行预设或向服务器发送指令。
 
 ## 试演与复测
 

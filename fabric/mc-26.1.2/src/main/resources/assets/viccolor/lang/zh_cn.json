@@ -725,7 +725,7 @@
   "screen.viccolor.chroma_block.rgb_value": "RGB(%s, %s, %s)",
   "itemGroup.viccolor.preset_particles": "VicColor 预设粒子",
   "key.categories.viccolor": "VicColor",
-  "key.viccolor.open_particle_menu": "打开粒子预设菜单",
+  "key.viccolor.open_particle_menu": "打开粒子编辑器",
   "screen.viccolor.particle_menu.title": "VicColor 粒子预设",
   "screen.viccolor.particle_menu.open_folder": "打开预设文件夹",
   "screen.viccolor.particle_menu.export": "新建预设",
@@ -770,5 +770,6 @@
   "screen.viccolor.particle_menu.pattern": "图案",
   "screen.viccolor.particle_menu.animation": "动画",
   "screen.viccolor.particle_menu.text": "文本",
-  "screen.viccolor.particle_menu.hint": "点击名称领取物品　播放在前方 5 格生效　滚轮翻页"
+  "screen.viccolor.particle_menu.hint": "点击名称领取物品　播放在前方 5 格生效　滚轮翻页",
+  "viccolor.preset.command_too_large": "指令过长或含换行，无法存入命令方块"
 }
