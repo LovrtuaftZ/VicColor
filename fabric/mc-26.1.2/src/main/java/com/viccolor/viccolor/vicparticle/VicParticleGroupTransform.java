@@ -70,6 +70,30 @@ public final class VicParticleGroupTransform {
           VicParticleCompiledFormula exprSelfRotY,
           VicParticleCompiledFormula exprSelfRotZ,
           VicParticleBindings bindings) {
+    updateMotion(speedScale, exprWholeOffsetX, exprWholeOffsetY, exprWholeOffsetZ,
+            exprSelfRotX, exprSelfRotY, exprSelfRotZ, bindings, false);
+  }
+
+  public void updateMotion(
+          double speedScale,
+          VicParticleCompiledFormula exprWholeOffsetX,
+          VicParticleCompiledFormula exprWholeOffsetY,
+          VicParticleCompiledFormula exprWholeOffsetZ,
+          VicParticleCompiledFormula exprSelfRotX,
+          VicParticleCompiledFormula exprSelfRotY,
+          VicParticleCompiledFormula exprSelfRotZ,
+          VicParticleBindings bindings,
+          boolean initial) {
+    if (initial) {
+      // Evaluate offsets at t=0, without advancing velocity, spin or orbital phase.
+      if (exprWholeOffsetX.usesMotionFormula()) wholeOffsetX = wholeOffsetBaseX + exprWholeOffsetX.evalMotion(bindings);
+      if (exprWholeOffsetY.usesMotionFormula()) wholeOffsetY = wholeOffsetBaseY + exprWholeOffsetY.evalMotion(bindings);
+      if (exprWholeOffsetZ.usesMotionFormula()) wholeOffsetZ = wholeOffsetBaseZ + exprWholeOffsetZ.evalMotion(bindings);
+      if (exprSelfRotX.usesMotionFormula()) selfRotX = selfRotBaseX + exprSelfRotX.evalMotion(bindings);
+      if (exprSelfRotY.usesMotionFormula()) selfRotY = selfRotBaseY + exprSelfRotY.evalMotion(bindings);
+      if (exprSelfRotZ.usesMotionFormula()) selfRotZ = selfRotBaseZ + exprSelfRotZ.evalMotion(bindings);
+      return;
+    }
     tickWholeOffsetAxis(
         exprWholeOffsetX, wholeVelX, speedScale, bindings, wholeOffsetBaseX, wholeOffsetAnimX, axis -> {
           wholeOffsetAnimX = axis.anim;

@@ -8,7 +8,6 @@ import com.viccolor.viccolor.vicparticle.VicParticleCommandTree;
 import com.viccolor.viccolor.vicparticle.VicParticleCommands;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 
 /** legacy single / shape 原语法分支。 */
@@ -43,7 +42,7 @@ public final class VicParticleLegacyCommands {
             Command<CommandSourceStack> execute) {
         return Commands.literal("single")
                 .then(
-                        Commands.argument("particle", IdentifierArgument.id())
+                        Commands.argument("particle", VicParticleParticleArgumentType.particle())
                                 .then(
                                         Commands.argument("origin", Vec3Argument.vec3())
                                                 .then(
@@ -59,7 +58,7 @@ public final class VicParticleLegacyCommands {
             Command<CommandSourceStack> execute) {
         return Commands.literal("shape")
                 .then(
-                        Commands.argument("particle", IdentifierArgument.id())
+                        Commands.argument("particle", VicParticleParticleArgumentType.particle())
                                 .then(
                                         Commands.argument("origin", Vec3Argument.vec3())
                                                 .executes(execute)

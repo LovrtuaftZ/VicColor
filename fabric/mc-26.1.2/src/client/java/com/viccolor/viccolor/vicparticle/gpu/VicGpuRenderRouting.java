@@ -11,6 +11,14 @@ public final class VicGpuRenderRouting {
 
     private VicGpuRenderRouting() {}
 
+    /**
+     * 26.1.2 的 ParticleEngineMixin 只向原版 QuadParticleRenderState 写入实时实例。
+     * 旧的单精度快照和仅 SSBO 可见的模拟输出都不能供这个后端使用。
+     */
+    public static boolean usesQuadState() {
+        return true;
+    }
+
     /** 保留旧 API；MC 26.1 下不再使用 LevelRenderEvents 补绘 billboard。 */
     public static boolean usePostWorldCompositePass() {
         return false;
@@ -23,7 +31,7 @@ public final class VicGpuRenderRouting {
 
     /** Iris 下 raw GL instancing 是否实际参与绘制（P1 暂为 false，走 QuadParticleRenderState）。 */
     public static boolean useIrisInstancedPass() {
-        return VicGpuInstancedShader.isIrisRawGlDrawEnabled();
+        return !usesQuadState() && VicGpuInstancedShader.isIrisRawGlDrawEnabled();
     }
 
     /** 是否启用 Iris / Oculus 光影包。 */

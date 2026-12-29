@@ -47,8 +47,10 @@ public final class VicRenderFrameGuard {
     }
 
     public static void reset() {
+        VicGpuParticleExtractBridge.reset();
         frameSerial = 0;
         refreshRenderedSerial = -1;
         billboardRenderedSerial = -1;
+        VicGpuParticleRenderer.resetFrameStats();
     }
 }

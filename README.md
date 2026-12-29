@@ -1,55 +1,108 @@
-# VicColor
+<h1 align="center">
+  <img src="docs/assets/v2/VicColor-星芒.png" width="432" alt="VicColor-星芒">
+</h1>
 
-Minecraft particle mod monorepo — formula-driven `/particlevic` commands, Python script effects, and a GPU instanced rendering pipeline.
+<p align="center"><strong>在 Minecraft 里从一枚法阵开始，编排一场可以走进的粒子演出。</strong></p>
+<p align="center">VicColor 2.0.0 · Minecraft Java 26.1.2 · Fabric · JDK 25 · MIT</p>
 
-## Repository layout
+![在游戏内预演整场演出，并选取图层工程继续修改](docs/assets/v2/rehearse.webp)
 
-| Path | Purpose |
-|------|---------|
-| `common/` | Loader-independent code (extraction in progress) |
-| `fabric/mc-26.1.2/` | **Primary dev target** — Minecraft 26.1.2 Fabric |
-| `fabric/mc-1.20.1/` | LTS — Minecraft 1.20.1 Fabric |
-| `fabric/mc-1.21.10/` | Reserved — Minecraft 1.21.10 Fabric |
-| `forge/mc-1.20.1/` | Legacy Forge port |
-| `neoforge/` | Reserved for future NeoForge support |
-| `docs/` | Architecture, development, public roadmap |
-| `examples/` | Sample Python effects (public) |
-| `scripts/` | Build helper scripts |
+| 双锦游 · 山海奇景 | 云端誓约 · 庆典舞台 | 引力坍缩 · 战斗瞬间 |
+| :---: | :---: | :---: |
+| ![两尾发光的锦鲤沿水面错身而过](docs/assets/v2/koi.webp) | ![七层粒子与光翼组成的粉金双心](docs/assets/v2/vow.webp) | ![紫色轨道向中心收束](docs/assets/v2/gravity.webp) |
+| `/vicpreview studio:twin_koi` | `/vicpreview studio:vow` | `/vicpreview studio:gravity` |
 
-**Local-only content** (backups, third-party refs, personal presets, IDE config) lives in the sibling folder **`../粒子模组-local/`** — not uploaded to the public repository. See [docs/migration/local-workspace.md](docs/migration/local-workspace.md).
+上方工作台与游戏画面均为实拍，三张世界截图开启了 Complementary Reimagined。模组自带粒子、光轨和动态曲面，**不依赖光影包**。[查看原生画面和全部 46 个工程](docs/development/viccolor-2.md) · [可视化编辑](docs/development/viccolor-stage3.md) · [更新记录](CHANGELOG.md)
 
-Placeholder pointers in-repo: `archive/README.md`, `third_party/README.md`, `assets/README.md`, `tools/README.md`.
+## 在自己的屏幕上试演
 
-See [docs/architecture/repository-overview.md](docs/architecture/repository-overview.md) for module relationships and branch strategy.
+输入 `/vicpreview show`，也能在「实时创作 → 打开 → 合演」进入。拖动时间轴、旋转视角，或点右侧任一作品单独编辑。想在世界中播放时，点「复制合演指令」，回到允许命令的世界，向开阔处稍微抬头再粘贴回车。
 
-## Quick build
+| 日曜神殿 · 6 个实例 | 银河双星 · 6 个实例 | 虹夜花火 · 7 个实例 | 霓虹未来 · 6 个实例 |
+| :---: | :---: | :---: | :---: |
+| ![日冕、花窗与两重月阵](docs/assets/v2/oracle.webp) | ![两颗戴森星冕与螺旋星系](docs/assets/v2/celestial.webp) | ![沿虹桥升起的花火和喷泉](docs/assets/v2/fiesta.webp) | ![数字天际线与四维回廊](docs/assets/v2/metropolis.webp) |
+| `/vicpreview show oracle` | `/vicpreview show celestial` | `/vicpreview show fiesta` | `/vicpreview show metropolis` |
 
-**MC 26.1.2 (primary)** — from repository root:
+「银河双星」在第 130 刻可同时提交 2,030,096 个 GPU 星点。点试演台右侧的**画质**就能切换星点上限。光影下看不清远处的法阵时，可以把「世界光效」改为「直绘」。也可用 `/vicpreview budget 262144` 限制本机绘制量，用 `/vicpreview budget full` 恢复。场景、硬件与光影都会影响实际帧率。[合演控制、阵列和魔法阵](docs/development/viccolor-shows.md) · [本机帧时间与测试边界](docs/development/viccolor-2-validation.md)
 
-```bash
-./gradlew :fabric:mc-26.1.2:build
+## 跟着宣传片做一个法阵
+
+1. 输入 `/vicpreview studio:solstice`，或从「法阵铭刻」打开「日冕天仪」。
+2. 点「材质 → 晶莹」，再点「关键帧 → 快速动画 → 呼吸缩放」。
+3. 在「编排」检查七层的出场时间，另存为 `local:dial`。可[查看跟练成品](examples/projects/local/dial.vfx.json)。
+4. 想让同一层成片出现，可以从 `/vicpreview ring count=48 radius=1 plane=xy` 开始，在「参数 → 阵列」选竖墙，数量填 64，间距填 3，依次延时填 `1t`。
+
+## 从小作品练习关键帧
+
+安装 **Minecraft Java 26.1.2、Java 25、Fabric Loader 0.19.0 或更高版本**及匹配的 **Fabric API**。将 [Releases](https://github.com/LovrtuaftZ/VicColor/releases) 中与游戏版本匹配的 VicColor 模组 JAR 放入当前实例的 `mods`，同一实例只保留一份 VicColor。找不到对应版本时可[从源码构建](docs/development/build-fabric-mc-26.1.2.md)。
+
+1. 进入世界，输入 `/vicpreview`，或按默认键 `\` 打开菜单，点「实时创作」。
+2. 点「打开 → 内置示例 → 随身小景 → 怦然」。直接输入 `/vicpreview studio:blush` 也可以。
+3. 选中「心跳」图层，在「材质」点「晶莹」。进入「关键帧 → 快速动画 → 呼吸缩放」。
+4. 拖动时间轴检查大小变化。在「编排」里可以拖动片段，调整各层出现的时刻。
+5. 点「另存」，输入 `local:rose`。点「复制指令」，回到允许使用命令的单人世界，把完整指令粘贴到聊天栏并回车。
+
+跟练全程在游戏内完成，无需手写 JSON。[打开本次跟练成品](examples/projects/local/rose.vfx.json) · [保存、分享与多人播放](docs/development/viccolor-2.md#分享给其他人)
+
+![怦然的缩放关键帧、图层属性和时间轴](docs/assets/v2/curves.webp)
+
+## 按场景选作品
+
+打开或插入工程时，可按系列、范围、名称或 ID 筛选。选中缩略图前先看用途和层数。在工程里增添另一件作品时，要给它留出足够的图层。
+
+| 系列 | 内置作品 | 可以从这里开始 |
+| --- | --- | --- |
+| 法阵铭刻 | 日冕天仪、潮汐月契、蔷薇花窗、裁决之门 | `/vicpreview studio:solstice` |
+| 深空天象 | 仙女座星海、临界黑洞、戴森星冕、天穹之树 | `/vicpreview studio:andromeda` |
+| 幻光巨构 | 第四维回廊、天河虹桥、九霄浮屠、无尽之环 | `/vicpreview studio:hypercube` |
+| 群星演出 | 七彩喷泉剧场、万灯长明、霓虹不夜城、万花终章 | `/vicpreview studio:fanfare` |
+| 随身小景 | 怦然、许愿星、眠月、萤灯 | `/vicpreview studio:moondew` |
+| 冒险路标 | 引路标、治愈之泉、琉璃结界、熔芯预警 | `/vicpreview studio:aegis` |
+| 战斗瞬间 | 绯刃、霜棘、引力坍缩、天罚 | `/vicpreview studio:sundercut` |
+| 山海奇景 | 双锦游、浮海、银河瀑、花信风 | `/vicpreview studio:medusa` |
+| 庆典舞台 | 丹霞折扇、鎏金星环、花火大会、云端誓约 | `/vicpreview studio:hanabi` |
+| 典藏舞台 | 星潮莲华、月蝶、风暴之眼、极夜帷幕 | `/vicpreview studio:morpho` |
+| 基础练习 | 蓝色星火、穹光星门、日冕、翡翠喷泉、彗尾、双星彩焰 | `/vicpreview studio:star_gate` |
+
+## 在世界里播放
+
+本地预览仅自己可见。世界播放需要命令权限。建议站在开阔处平视。下面的指令把光翼放在前方约 38 格，暂停后可以走近看细节。播放结束前可以用同一标签暂停、定位、继续或停止。
+
+```mcfunction
+/particlevic play studio:vow at ^ ^11 ^38 tag=show
+/particlevic pause tag=show
+/particlevic seek tag=show time=81t
+/particlevic resume tag=show
+/particlevic stop tag=show
 ```
 
-**MC 1.20.1 (LTS)** — standalone module (Gradle 8.6):
+多人世界中，安装相同版本的 VicColor 可看到完整效果。自定义工程须先放在服务端对应目录，访客无需手动复制。原来的 v1、v2、v3 工程可以继续使用。阵列、巨构、星场、法阵和整场合演采用 v4 格式，早期同号测试包无法接收。升级前建议备份 `config/viccolor`。
 
-```bash
-cd fabric/mc-1.20.1 && ./gradlew build
+## Quick start in English
+
+On **Minecraft Java 26.1.2** with **Java 25**, install Fabric Loader, Fabric API and the matching mod JAR. Type `/vicpreview show celestial` to rehearse a six-cue show without broadcasting. Select any project on the right to edit it, or explore the 46 built-ins with `/vicpreview`. The new v4 effects need matching builds on both sides. Edit a layer, apply a material, move keys, then save a copy. Use the copied command with game master permissions to play it in the world. For shared playback, install custom projects on the server first.
+
+## 版本与加载器
+
+| Minecraft Java | Fabric | Forge |
+| --- | --- | --- |
+| **26.1.2** | [**2.0.0 · 主开发版**](docs/development/build-fabric-mc-26.1.2.md) | 计划适配，暂无安装包 |
+| **1.20.1** | [1.4.8 · 独立维护](docs/development/build-fabric-mc-1.20.1.md) | [1.2.2 · 独立维护](forge/mc-1.20.1/编译与导出.md) |
+
+表中列出各模块源码版本。[已发布的安装包](https://github.com/LovrtuaftZ/VicColor/releases)按游戏版本和加载器选择。上文的可视化编辑器、46 个工程和四场合演适用于 **26.1.2 Fabric**。在 1.20.1 上请看对应的 [Fabric 指令](fabric/mc-1.20.1/README-cn.md) 或 [Forge 指令](forge/mc-1.20.1/README-cn.md)。
+
+## 构建与文档
+
+在仓库根目录使用 JDK 25。Windows 可运行 `.\scripts\build-fabric-mc-26.1.2.bat`，Linux 和 macOS 可运行以下命令。
+
+```sh
+sh ./gradlew :fabric:mc-26.1.2:build :common:test
 ```
 
-Windows shortcuts: `scripts/build-fabric-mc-26.1.2.bat` · `scripts/build-fabric-mc-1.20.1.bat`
+- [Fabric 26.1.2 构建与安装](docs/development/build-fabric-mc-26.1.2.md) · [2.0 工程目录与兼容性](docs/development/viccolor-2.md)
+- [播放、参数与模板](docs/development/viccolor-stage2.md) · [原有粒子与预设指令](docs/development/viccolor-particles.md) · [Python 示例](docs/development/effects-README.md)
+- [2.0 实机帧时间与联机验证](docs/development/viccolor-2-validation.md) · [仓库结构](docs/architecture/repository-overview.md) · [参与贡献](CONTRIBUTING.md)
 
-Build guides:
+根构建只编译 `common` 与 `fabric/mc-26.1.2`，并将 Java 17 共享核心打入模组。两个 1.20.1 模块各自使用 JDK 17 和独立的 Gradle Wrapper。
 
-- [MC 26.1.2 Fabric](docs/development/build-fabric-mc-26.1.2.md)
-- [MC 1.20.1 Fabric](docs/development/build-fabric-mc-1.20.1.md)
-
-## Documentation
-
-- [中文用户指南 (1.20.1)](fabric/mc-1.20.1/README-cn.md)
-- [Python effects API](docs/development/effects-README.md)
-- [Architecture whitepaper (P7)](docs/roadmap/P7-架构白皮书.md)
-- [Repository governance rules](docs/architecture/仓库治理规则.md)
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+VicColor 源码遵循 [MIT 许可](LICENSE)。依赖库保留各自的许可和声明。

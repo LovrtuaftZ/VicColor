@@ -122,12 +122,12 @@ public final class SingleParticle {
         bindings.localT = 0d;
         bindOrbitTo(bindings);
 
-        instance.snapWorldPosition(startX, startY, startZ);
-        float scale = VicParticleExpressionUtil.evalScaleChannel(exprParticleScale, bindings);
-        bindings.particleScale = scale;
-        instance.quadSize = baseQuadSize * scale;
-        r = g = b = 1f;
-        a = 1f;
+        // A pooled particle must not inherit the previous occupant's appearance or clock.
+        bindings.worldTick = VicParticleManager.worldTick();
+        bindings.colorR = bindings.colorG = bindings.colorB = bindings.colorA = 1d;
+        bindings.particleScale = 1d;
+        moveTo(startX, startY, startZ, true);
+        updateAppearance();
 
         releaseGpuSim();
         Optional<VicGpuSingleGpuProfile> profile =
@@ -178,6 +178,31 @@ public final class SingleParticle {
 
     public boolean gpuExprMode() {
         return gpuExprMode;
+    }
+
+    /** Continue from the last position read back before a GPU configuration or program change. */
+    public void resumeCpuAfterGpu() {
+        if (!usesGpuSim()) {
+            return;
+        }
+        int age = instance.age;
+        bindings.localT = age;
+        bindings.currentX = instance.x;
+        bindings.currentY = instance.y;
+        bindings.currentZ = instance.z;
+        bindings.colorR = r = instance.r;
+        bindings.colorG = g = instance.g;
+        bindings.colorB = b = instance.b;
+        bindings.colorA = a = instance.a;
+        bindings.particleScale = baseQuadSize > 0 ? instance.quadSize / baseQuadSize : 1d;
+        wholeOffsetX += wholeVelX * bindings.speedScale * age;
+        wholeOffsetY += wholeVelY * bindings.speedScale * age;
+        wholeOffsetZ += wholeVelZ * bindings.speedScale * age;
+        orbitRotX += orbitRotSpeedX * age;
+        orbitRotY += orbitRotSpeedY * age;
+        orbitRotZ += orbitRotSpeedZ * age;
+        bindOrbitTo(bindings);
+        releaseGpuSim();
     }
 
     public void releaseGpuSim() {
@@ -322,6 +347,16 @@ public final class SingleParticle {
         double formulaY = VicParticleExpressionUtil.evalOrZero(exprCurrentY, bindings);
         double formulaZ = VicParticleExpressionUtil.evalOrZero(exprCurrentZ, bindings);
 
+        moveTo(formulaX, formulaY, formulaZ, false);
+        updateAppearance();
+        if (VicParticleAge.usesVicMaxAge((int) bindings.maxAge) && bindings.localT >= bindings.maxAge) {
+            instance.remove();
+            return false;
+        }
+        return true;
+    }
+
+    private void moveTo(double formulaX, double formulaY, double formulaZ, boolean newborn) {
         double localX = formulaX - bindings.originX;
         double localY = formulaY - bindings.originY;
         double localZ = formulaZ - bindings.originZ;
@@ -348,8 +383,14 @@ public final class SingleParticle {
         bindings.currentY = posScratch[1];
         bindings.currentZ = posScratch[2];
 
-        instance.setWorldPosition(posScratch[0], posScratch[1], posScratch[2]);
+        if (newborn) {
+            instance.snapWorldPosition(posScratch[0], posScratch[1], posScratch[2]);
+        } else {
+            instance.setWorldPosition(posScratch[0], posScratch[1], posScratch[2]);
+        }
+    }
 
+    private void updateAppearance() {
         r = VicParticleExpressionUtil.evalColorChannel(exprColorR, bindings);
         g = VicParticleExpressionUtil.evalColorChannel(exprColorG, bindings);
         b = VicParticleExpressionUtil.evalColorChannel(exprColorB, bindings);
@@ -364,12 +405,6 @@ public final class SingleParticle {
         float scale = VicParticleExpressionUtil.evalScaleChannel(exprParticleScale, bindings);
         bindings.particleScale = scale;
         instance.quadSize = baseQuadSize * scale;
-
-        if (VicParticleAge.usesVicMaxAge((int) bindings.maxAge) && bindings.localT >= bindings.maxAge) {
-            instance.remove();
-            return false;
-        }
-        return true;
     }
 
     private void bindOrbitTo(VicParticleBindings b) {

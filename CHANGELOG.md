@@ -5,6 +5,58 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - Unreleased
+
+### Added
+
+- Browse [46 editable projects](docs/development/viccolor-2.md) on Fabric 26.1.2. The new collections cover small props, map signals, combat, nature, celebrations, sigils, deep space, structures and stage effects.
+- Rehearse [four multi-project shows](docs/development/viccolor-shows.md) with `/vicpreview show`. Orbit, scrub, edit individual parts or copy a coordinated world command. Starting or seeking a group checks every cue before changing state.
+- Arrange up to 256 copies of a layer, offset their start times, and draw engraved sigils, tesseracts, arches, spires, Möbius strips and skylines. The new `field` template uses instanced GPU rendering, with a separate point budget and a sampled fallback.
+- Adjust the local point limit from the rehearsal screen. Choose world shading or direct stage drawing after the shader pack's composite. The latter keeps the main depth test. The same options are available through `/vicpreview budget` and `/vicpreview lighting`.
+- Save the solar dial [tutorial project](examples/projects/local/dial.vfx.json). The frame inspector now reads field load, draw calls, culling and reuse from the optional local capture.
+- Draw hearts, stars, crescents, chevrons and crosses with `weave`. Animate koi, jellyfish and folding fans with `silk`.
+- Follow the [in-game tutorial](README.md) or try its [saved project](examples/projects/local/rose.vfx.json). The library includes English and Simplified Chinese descriptions.
+
+### Changed
+
+- v1 through v3 projects keep their original channels. Arrays, fields, sigils, new large-scale shapes and oriented stage playback require v4. Earlier 2.0.0 test builds lack this channel. Keep a backup of your original project when editing for an older viewer.
+- The editor fits its camera to the project, preserves bead size when changing looks and explains how much space a project needs when it cannot be inserted. Commands copied from the studio estimate placement from the composition so floor markers, fountains and tall effects stay in view.
+- The renderer shares identical samples, culls off-screen geometry, sorts translucent layers across instances, reuses common edges in dense strips and retains stationary draws within a fixed memory budget. Unsupported formats keep the standard game buffer path. See the [real-client measurements](docs/development/viccolor-2-validation.md).
+- The Fabric build packages the new icon, the project's license and the included dependency notices. The Windows build helper reports the artifact for the current release.
+
+### Fixed
+
+- Saving and quitting a world with a live star field could abort the JVM with `No context is current`. Detaching the world or closing the client now releases GPU resources on the render thread, once per session. Reconnecting restores the server's active shows and presets.
+
+## [1.7.0] - 2026-12-27
+
+### Added
+
+- Fabric 26.1.2 now has an in-game curve editor with 13 tracks, six interpolation modes, eight motion presets and direct manipulation of 3D translation keys.
+- Arrange clips across layers, stretch keys, repeat, insert projects, select groups, stagger starts and copy animation between clips. Recover drafts, compare edits and search projects inside the studio.
+- Create woven paths, animated surfaces and branching lightning with `weave`, `silk` and `bolt`. Combine four light materials, eight sprite masks, tinted halos and six editable looks.
+- Explore four layered projects with `/vicpreview studio:morpho`, `studio:orchid`, `studio:tempest` or `studio:polaris`. Edit a supported play command from the preset library and write the result back to the command field.
+- Run `/vicpreview profile 30` for an optional local frame-time report. See the [authoring and diagnostics guide](docs/development/viccolor-stage3.md).
+
+### Changed
+
+- Reuse sampled geometry on a stationary playhead and cache surface coefficients. Keep editable layer labels, locks and extension data in the project file.
+- Compatible projects retain the v1 playback format. Projects requiring v2 features use a separate clientbound channel. A 1.6.0 viewer can still watch v1 effects on a 1.7.0 server. Keep original files when moving back to the older player.
+
+## [1.6.0] - 2026-12-27
+
+### Added
+
+- Fabric 26.1.2 has a Java 17 sampling library, five live effect templates and six built-in projects. Two additional editable examples live in [examples/projects/local](examples/projects/local/).
+- `/vicpreview` opens a local studio with an orbit camera, world placement, timeline, layer controls, numeric inputs, sliders, RGBA editing, undo and project files.
+- `/particlevic play` supports named parameters, optional placement, tags, completion and versioned project references. Instance controls are scoped to their creator and dimension.
+- The new renderer draws procedural light sprites, curved spark trails, tracked entity ribbons and volumetric apertures. Ring, burst and fountain also support the end-rod material.
+
+### Compatibility
+
+- Existing instruction branches, presets, scripts and image sequences remain available. Store new projects under `config/viccolor/projects`. Use matching builds on the server and viewing clients. Other game versions are unchanged.
+- See the [command reference and test notes](docs/development/viccolor-stage2.md) for limits, synchronization, migration and rollback.
+
 ## [1.4.7] - 2026-07-03 — P7 封板
 
 ### Added

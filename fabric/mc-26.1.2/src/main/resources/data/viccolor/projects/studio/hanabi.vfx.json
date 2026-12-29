@@ -1,0 +1,439 @@
+{
+  "version": 2,
+  "id": "studio:hanabi",
+  "seed": 1157,
+  "layers": [
+    {
+      "id": "launch_0",
+      "template": "viccolor:fountain",
+      "start": "0t",
+      "params": {
+        "emit": "22t",
+        "rate": 33,
+        "speed": 9.2381,
+        "angle": 2,
+        "gravity": 0,
+        "size": 0.227,
+        "color": "#FFDCAE",
+        "material": "neon",
+        "texture": "flare",
+        "blend": "alpha",
+        "glow": 0.99,
+        "fade": "7t",
+        "streak": "9t",
+        "tail": "#F95F56",
+        "life": "21t"
+      },
+      "x-viccolor-title": "升空1",
+      "curves": {
+        "x": [
+          ["0t", -6]
+        ],
+        "y": [
+          ["0t", 0.17]
+        ],
+        "z": [
+          ["0t", 1.2]
+        ]
+      }
+    },
+    {
+      "id": "bloom_0",
+      "template": "viccolor:burst",
+      "start": "29t",
+      "params": {
+        "count": 153,
+        "speed": 3.01,
+        "radius": 0.14,
+        "size": 0.257,
+        "color": "#FF7CA7",
+        "material": "neon",
+        "texture": "spark",
+        "blend": "alpha",
+        "fade": "27t",
+        "glow": 1.26,
+        "gravity": 2.61,
+        "streak": "8t",
+        "tail": "#DD2949",
+        "seed": 444,
+        "life": "65t"
+      },
+      "x-viccolor-title": "绽放1",
+      "curves": {
+        "x": [
+          ["0t", -6]
+        ],
+        "y": [
+          ["0t", 9.7]
+        ],
+        "z": [
+          ["0t", 1.2]
+        ],
+        "scale": [
+          ["0t", 0.05, "smooth"],
+          ["21t", 0.97, "smooth"],
+          ["65t", 1.02]
+        ]
+      }
+    },
+    {
+      "id": "glitter_0",
+      "template": "viccolor:burst",
+      "start": "35t",
+      "params": {
+        "count": 109,
+        "speed": 1.78,
+        "radius": 0.38,
+        "size": 0.245,
+        "color": "#FFEDC9DF",
+        "material": "neon",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "19t",
+        "glow": 1.18,
+        "gravity": 1.54,
+        "streak": "3t",
+        "tail": "#FF7CA7",
+        "seed": 761,
+        "pulse": 1.02,
+        "life": "51t"
+      },
+      "x-viccolor-title": "余烬1",
+      "curves": {
+        "x": [
+          ["0t", -6]
+        ],
+        "y": [
+          ["0t", 9.7]
+        ],
+        "z": [
+          ["0t", 1.2]
+        ]
+      }
+    },
+    {
+      "id": "launch_1",
+      "template": "viccolor:fountain",
+      "start": "24t",
+      "params": {
+        "emit": "22t",
+        "rate": 33,
+        "speed": 11.61905,
+        "angle": 2,
+        "gravity": 0,
+        "size": 0.227,
+        "color": "#FFDCAE",
+        "material": "neon",
+        "texture": "flare",
+        "blend": "alpha",
+        "glow": 0.99,
+        "fade": "7t",
+        "streak": "9t",
+        "tail": "#F95F56",
+        "life": "21t"
+      },
+      "x-viccolor-title": "升空2",
+      "curves": {
+        "x": [
+          ["0t", 5.5]
+        ],
+        "y": [
+          ["0t", 0.17]
+        ],
+        "z": [
+          ["0t", 2.3]
+        ]
+      }
+    },
+    {
+      "id": "bloom_1",
+      "template": "viccolor:burst",
+      "start": "53t",
+      "params": {
+        "count": 153,
+        "speed": 3.01,
+        "radius": 0.14,
+        "size": 0.257,
+        "color": "#5BE2FF",
+        "material": "neon",
+        "texture": "spark",
+        "blend": "alpha",
+        "fade": "27t",
+        "glow": 1.26,
+        "gravity": 2.61,
+        "streak": "8t",
+        "tail": "#3D69FA",
+        "seed": 445,
+        "life": "65t"
+      },
+      "x-viccolor-title": "绽放2",
+      "curves": {
+        "x": [
+          ["0t", 5.5]
+        ],
+        "y": [
+          ["0t", 12.2]
+        ],
+        "z": [
+          ["0t", 2.3]
+        ],
+        "scale": [
+          ["0t", 0.05, "smooth"],
+          ["21t", 0.97, "smooth"],
+          ["65t", 1.02]
+        ]
+      }
+    },
+    {
+      "id": "glitter_1",
+      "template": "viccolor:burst",
+      "start": "59t",
+      "params": {
+        "count": 109,
+        "speed": 1.78,
+        "radius": 0.38,
+        "size": 0.245,
+        "color": "#FFEDC9DF",
+        "material": "neon",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "19t",
+        "glow": 1.18,
+        "gravity": 1.54,
+        "streak": "3t",
+        "tail": "#5BE2FF",
+        "seed": 762,
+        "pulse": 1.02,
+        "life": "51t"
+      },
+      "x-viccolor-title": "余烬2",
+      "curves": {
+        "x": [
+          ["0t", 5.5]
+        ],
+        "y": [
+          ["0t", 12.2]
+        ],
+        "z": [
+          ["0t", 2.3]
+        ]
+      }
+    },
+    {
+      "id": "launch_2",
+      "template": "viccolor:fountain",
+      "start": "42t",
+      "params": {
+        "emit": "22t",
+        "rate": 33,
+        "speed": 13.52381,
+        "angle": 2,
+        "gravity": 0,
+        "size": 0.227,
+        "color": "#FFDCAE",
+        "material": "neon",
+        "texture": "flare",
+        "blend": "alpha",
+        "glow": 0.99,
+        "fade": "7t",
+        "streak": "9t",
+        "tail": "#F95F56",
+        "life": "21t"
+      },
+      "x-viccolor-title": "升空3",
+      "curves": {
+        "x": [
+          ["0t", -1.26]
+        ],
+        "y": [
+          ["0t", 0.17]
+        ],
+        "z": [
+          ["0t", -1]
+        ]
+      }
+    },
+    {
+      "id": "bloom_2",
+      "template": "viccolor:burst",
+      "start": "71t",
+      "params": {
+        "count": 153,
+        "speed": 3.01,
+        "radius": 0.14,
+        "size": 0.257,
+        "color": "#FFE29A",
+        "material": "neon",
+        "texture": "spark",
+        "blend": "alpha",
+        "fade": "27t",
+        "glow": 1.26,
+        "gravity": 2.61,
+        "streak": "8t",
+        "tail": "#FF7042",
+        "seed": 446,
+        "life": "65t"
+      },
+      "x-viccolor-title": "绽放3",
+      "curves": {
+        "x": [
+          ["0t", -1.26]
+        ],
+        "y": [
+          ["0t", 14.2]
+        ],
+        "z": [
+          ["0t", -1]
+        ],
+        "scale": [
+          ["0t", 0.05, "smooth"],
+          ["21t", 0.97, "smooth"],
+          ["65t", 1.02]
+        ]
+      }
+    },
+    {
+      "id": "glitter_2",
+      "template": "viccolor:burst",
+      "start": "77t",
+      "params": {
+        "count": 109,
+        "speed": 1.78,
+        "radius": 0.38,
+        "size": 0.245,
+        "color": "#FFEDC9DF",
+        "material": "neon",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "19t",
+        "glow": 1.18,
+        "gravity": 1.54,
+        "streak": "3t",
+        "tail": "#FFE29A",
+        "seed": 763,
+        "pulse": 1.02,
+        "life": "51t"
+      },
+      "x-viccolor-title": "余烬3",
+      "curves": {
+        "x": [
+          ["0t", -1.26]
+        ],
+        "y": [
+          ["0t", 14.2]
+        ],
+        "z": [
+          ["0t", -1]
+        ]
+      }
+    },
+    {
+      "id": "launch_3",
+      "template": "viccolor:fountain",
+      "start": "87t",
+      "params": {
+        "emit": "22t",
+        "rate": 33,
+        "speed": 11.80952,
+        "angle": 2,
+        "gravity": 0,
+        "size": 0.227,
+        "color": "#FFDCAE",
+        "material": "neon",
+        "texture": "flare",
+        "blend": "alpha",
+        "glow": 0.99,
+        "fade": "7t",
+        "streak": "9t",
+        "tail": "#F95F56",
+        "life": "21t"
+      },
+      "x-viccolor-title": "升空4",
+      "curves": {
+        "x": [
+          ["0t", 0]
+        ],
+        "y": [
+          ["0t", 0.17]
+        ],
+        "z": [
+          ["0t", 1]
+        ]
+      }
+    },
+    {
+      "id": "bloom_3",
+      "template": "viccolor:burst",
+      "start": "116t",
+      "params": {
+        "count": 320,
+        "speed": 4.61,
+        "radius": 0.14,
+        "size": 0.257,
+        "color": "#FFBFDD",
+        "material": "neon",
+        "texture": "spark",
+        "blend": "alpha",
+        "fade": "27t",
+        "glow": 1.26,
+        "gravity": 2.61,
+        "streak": "8t",
+        "tail": "#AB2ED2",
+        "seed": 447,
+        "life": "65t"
+      },
+      "x-viccolor-title": "绽放4",
+      "curves": {
+        "x": [
+          ["0t", 0]
+        ],
+        "y": [
+          ["0t", 12.4]
+        ],
+        "z": [
+          ["0t", 1]
+        ],
+        "scale": [
+          ["0t", 0.05, "smooth"],
+          ["21t", 0.97, "smooth"],
+          ["65t", 1.02]
+        ]
+      }
+    },
+    {
+      "id": "glitter_3",
+      "template": "viccolor:burst",
+      "start": "122t",
+      "params": {
+        "count": 241,
+        "speed": 2.9,
+        "radius": 0.38,
+        "size": 0.245,
+        "color": "#FFEDC9DF",
+        "material": "neon",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "19t",
+        "glow": 1.18,
+        "gravity": 1.54,
+        "streak": "3t",
+        "tail": "#FFBFDD",
+        "seed": 764,
+        "pulse": 1.02,
+        "life": "51t"
+      },
+      "x-viccolor-title": "余烬4",
+      "curves": {
+        "x": [
+          ["0t", 0]
+        ],
+        "y": [
+          ["0t", 12.4]
+        ],
+        "z": [
+          ["0t", 1]
+        ]
+      }
+    }
+  ]
+}

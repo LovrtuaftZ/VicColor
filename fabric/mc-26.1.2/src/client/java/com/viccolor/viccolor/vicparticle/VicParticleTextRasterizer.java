@@ -43,6 +43,7 @@ public final class VicParticleTextRasterizer {
                     "VicColor text: font '{}' not found under config/viccolor/fonts/, using default",
                     fontId);
         }
+        VicParticleDiagnostics.report("font_fallback", fontId, "config/viccolor/fonts/");
         return finish(
                 VicParticleVanillaFontRasterizer.rasterize(
                         text, glyphScale, pixelStep, charSpacing, lineSpacing));

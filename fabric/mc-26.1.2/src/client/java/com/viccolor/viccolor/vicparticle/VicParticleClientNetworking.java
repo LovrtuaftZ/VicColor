@@ -1,6 +1,9 @@
 package com.viccolor.viccolor.vicparticle;
 
 import com.viccolor.viccolor.vicparticle.debug.VicParticlePerfHud;
+import com.viccolor.viccolor.preset.ParticlePresetManager;
+import com.viccolor.viccolor.preset.VicColorParticleMenuScreen;
+import com.viccolor.viccolor.vfx.FxClient;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -11,6 +14,8 @@ import net.minecraft.resources.Identifier;
 
 public final class VicParticleClientNetworking {
 
+    private static boolean hasServerPresets;
+
     private VicParticleClientNetworking() {}
 
     public static void sendToServer(int type, FriendlyByteBuf payload) {
@@ -18,6 +23,12 @@ public final class VicParticleClientNetworking {
         payload.getBytes(payload.readerIndex(), data);
         payload.release();
         ClientPlayNetworking.send(new VicParticleC2SPayload(type, data));
+    }
+
+    public static void restoreLocalPresets() {
+        if (!hasServerPresets) return;
+        hasServerPresets = false;
+        ParticlePresetManager.getInstance().reloadAllPresets();
     }
 
     public static void registerClientReceivers() {
@@ -35,14 +46,19 @@ public final class VicParticleClientNetworking {
 
     private static void handleClientPacket(int type, FriendlyByteBuf buf) {
         switch (type) {
-            case VicParticleNetworking.CLEAR -> VicParticleManager.clearAll();
+            case VicParticleNetworking.CLEAR -> {
+                FxClient.clearWorld();
+                VicParticleManager.clearAll();
+            }
             case VicParticleNetworking.SINGLE_SPAWN -> handleSingleSpawn(buf);
             case VicParticleNetworking.SHAPE_SPAWN -> handleShapeSpawn(buf);
             case VicParticleNetworking.TEXT_SPAWN -> handleTextSpawn(buf);
-            case VicParticleNetworking.PRESET_RELOAD -> handlePresetReload(buf);
+            case VicParticleNetworking.PRESET_RELOAD -> handlePresetReload(buf, false);
+            case VicParticleNetworking.PRESET_APPEND -> handlePresetReload(buf, true);
             case VicParticleNetworking.POINTCLOUD_SPAWN -> handlePointcloudSpawn(buf);
             case VicParticleNetworking.MODEL_SPAWN -> handleModelSpawn(buf);
             case VicParticleNetworking.IMAGE_SPAWN -> handleImageSpawn(buf);
+            case VicParticleNetworking.SEQUENCE_SPAWN -> handleSequenceSpawn(buf);
             case VicParticleNetworking.EFFECTS_RELOAD -> handleEffectsReload(buf);
             case VicParticleNetworking.EFFECT_SPAWN -> handleEffectSpawn(buf);
             case VicParticleNetworking.STATS_REQUEST -> handleStatsRequest();
@@ -187,10 +203,23 @@ public final class VicParticleClientNetworking {
                         msg.facingEntityId()));
     }
 
-    private static void handlePresetReload(FriendlyByteBuf buf) {
+    private static void handlePresetReload(FriendlyByteBuf buf, boolean append) {
+        Minecraft client = Minecraft.getInstance();
+        // The integrated server already updated the shared registry from disk.
+        if (client.getSingleplayerServer() != null || (append && !hasServerPresets)) return;
         VicParticleNetworkMessages.VicParticlePresetReloadPacket msg =
                 VicParticleNetworkMessages.VicParticlePresetReloadPacket.decode(buf);
-        com.viccolor.viccolor.preset.ParticlePresetManager.getInstance().replaceAllFromServer(msg.presets());
+        if (append) {
+            ParticlePresetManager.getInstance().appendFromServer(msg.presets());
+        } else {
+            ParticlePresetManager.getInstance().replaceAllFromServer(msg.presets());
+            hasServerPresets = true;
+        }
+        if (client.screen instanceof VicColorParticleMenuScreen menu) menu.refreshPresets();
+    }
+
+    public static boolean hasServerPresets() {
+        return hasServerPresets;
     }
 
     private static void handlePointcloudSpawn(FriendlyByteBuf buf) {
@@ -292,6 +321,22 @@ public final class VicParticleClientNetworking {
                         msg.exprSelfRotZ()));
     }
 
+    private static void handleSequenceSpawn(FriendlyByteBuf buf) {
+        VicParticleNetworkMessages.VicParticleSequenceSpawnPacket msg =
+                VicParticleNetworkMessages.VicParticleSequenceSpawnPacket.decode(buf);
+        VicParticleSequenceManager.spawn(
+                new VicParticleNetworkMessages.VicParticleSequenceSpawnMessage(
+                        msg.particleId(),
+                        msg.originX(),
+                        msg.originY(),
+                        msg.originZ(),
+                        msg.sequenceId(),
+                        msg.maxAge(),
+                        msg.widthBlocks(),
+                        msg.fps(),
+                        msg.loop()));
+    }
+
     private static void handleEffectsReload(FriendlyByteBuf buf) {
         VicParticleNetworkMessages.VicParticleEffectsReloadPacket.decode(buf);
         com.viccolor.viccolor.scriptengine.ScriptEffectPaths.ensureEffectsDirectory();
@@ -307,6 +352,10 @@ public final class VicParticleClientNetworking {
                 VicParticleNetworkMessages.VicParticleEffectSpawnPacket.decode(buf);
         SimpleParticleType spt = resolveSimpleParticle(msg.particleId());
         if (spt == null) {
+            return;
+        }
+        if (!com.viccolor.viccolor.scriptengine.ScriptEffectPaths.effectExists(msg.effectId())) {
+            VicParticleDiagnostics.missing(msg.effectId(), "config/viccolor/effects/");
             return;
         }
         com.viccolor.viccolor.scriptengine.ScriptEmitterManager.getInstance()

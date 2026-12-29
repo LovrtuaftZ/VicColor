@@ -31,6 +31,7 @@ public final class VicGpuPerformanceMonitor {
 
     public enum BillboardPath {
         NONE("none"),
+        QUAD_STATE("quad-state"),
         SSBO("ssbo"),
         ATTRIBUTE("attribute-instanced"),
         IRIS_ATTRIBUTE("iris-instanced"),
@@ -114,6 +115,26 @@ public final class VicGpuPerformanceMonitor {
         maybeLog();
     }
 
+    /**
+     * 同一帧的 billboard 统计。剔除包含 LOD 跳过和透明隐藏，提交数不代表最终可见像素。
+     * Refresh 由提取桥单独统计，并在两路采样完成后统一触发日志。
+     */
+    static void recordQuadFrame(int alive, int submitted) {
+        lastBillboardPath = BillboardPath.QUAD_STATE;
+        lastScanned = alive;
+        lastCulled = alive - submitted;
+        lastVisible = submitted;
+        lastBillboardCount = submitted;
+        lastIndirectCount = 0;
+    }
+
+    static void resetFrameStats() {
+        lastBillboardPath = BillboardPath.NONE;
+        lastRefreshPath = RefreshPath.NONE;
+        lastScanned = lastCulled = lastVisible = lastIndirectCount = 0;
+        lastBillboardCount = lastRefreshPointCount = 0;
+    }
+
     private static void maybeLog() {
         if (!shouldEmitPerfLog()) {
             return;
@@ -123,6 +144,20 @@ public final class VicGpuPerformanceMonitor {
             return;
         }
         lastLogMs = now;
+
+        if (lastBillboardPath == BillboardPath.QUAD_STATE) {
+            if (lastScanned > 0 || lastRefreshPointCount > 0) {
+                LOGGER.info(
+                        "VicColor perf: route=quad-state billboard alive={} culled={} submitted={} refresh={} cpuTick={}ms",
+                        lastScanned,
+                        lastCulled,
+                        lastBillboardCount,
+                        lastRefreshPointCount,
+                        formatMs(lastCpuTickMs));
+            }
+            framesSinceLog = 0;
+            return;
+        }
 
         if (lastScanned > 0 || lastCulled > 0) {
             float cullPct = lastScanned > 0 ? (lastCulled * 100f / lastScanned) : 0f;

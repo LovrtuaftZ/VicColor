@@ -1,0 +1,232 @@
+{
+  "version": 3,
+  "id": "studio:medusa",
+  "seed": 1092,
+  "layers": [
+    {
+      "id": "bell_0",
+      "template": "viccolor:silk",
+      "start": "0t",
+      "params": {
+        "shape": "jelly",
+        "color": "#A570FFAC",
+        "accent": "#FF97D9EF",
+        "radius": 1.93,
+        "depth": 5.2303,
+        "plane": "xz",
+        "lobes": 16,
+        "spin": 9,
+        "flow": 106,
+        "bend": 0.86,
+        "twist": 0.18,
+        "width": 1.37,
+        "count": 49,
+        "material": "light",
+        "glow": 0.95,
+        "blend": "alpha",
+        "reveal": "21t",
+        "fade": "22t",
+        "life": "200t"
+      },
+      "x-viccolor-title": "海月1",
+      "curves": {
+        "y": [
+          ["0t", 0, "sine"],
+          ["33t", 1.48, "sine"],
+          ["67t", 1.76, "sine"],
+          ["100t", 2.84, "sine"],
+          ["133t", 2.56, "sine"],
+          ["167t", 3.4, "sine"],
+          ["200t", 4.6]
+        ],
+        "x": [
+          ["0t", -0.31, "sine"],
+          ["50t", 0.35, "sine"],
+          ["100t", -0.32, "sine"],
+          ["150t", 0.36, "sine"],
+          ["200t", -0.28]
+        ],
+        "z": [
+          ["0t", 0]
+        ],
+        "roll": [
+          ["0t", -13, "sine"],
+          ["50t", 5, "sine"],
+          ["100t", -7, "sine"],
+          ["150t", 10, "sine"],
+          ["200t", -12]
+        ]
+      }
+    },
+    {
+      "id": "bell_1",
+      "template": "viccolor:silk",
+      "start": "8t",
+      "params": {
+        "shape": "jelly",
+        "color": "#326CF6DD",
+        "accent": "#62EEEBD5",
+        "radius": 1.16,
+        "depth": 3.1436,
+        "plane": "xz",
+        "lobes": 13,
+        "spin": -2,
+        "flow": 128,
+        "bend": 0.86,
+        "twist": 0.18,
+        "width": 1.37,
+        "count": 49,
+        "material": "light",
+        "glow": 0.95,
+        "blend": "alpha",
+        "reveal": "21t",
+        "fade": "22t",
+        "life": "192t"
+      },
+      "x-viccolor-title": "海月2",
+      "curves": {
+        "y": [
+          ["0t", -1.91, "sine"],
+          ["32t", -0.43, "sine"],
+          ["64t", -0.15, "sine"],
+          ["96t", 0.93, "sine"],
+          ["128t", 0.65, "sine"],
+          ["160t", 1.49, "sine"],
+          ["192t", 2.69]
+        ],
+        "x": [
+          ["0t", -3.84, "sine"],
+          ["48t", -3.18, "sine"],
+          ["96t", -3.85, "sine"],
+          ["144t", -3.17, "sine"],
+          ["192t", -3.81]
+        ],
+        "z": [
+          ["0t", 0.45]
+        ],
+        "roll": [
+          ["0t", -13, "sine"],
+          ["48t", 5, "sine"],
+          ["96t", -7, "sine"],
+          ["144t", 10, "sine"],
+          ["192t", -12]
+        ]
+      }
+    },
+    {
+      "id": "bell_2",
+      "template": "viccolor:silk",
+      "start": "16t",
+      "params": {
+        "shape": "jelly",
+        "color": "#F9B88BA8",
+        "accent": "#FF80B6ED",
+        "radius": 0.89,
+        "depth": 2.4119,
+        "plane": "xz",
+        "lobes": 12,
+        "spin": -13,
+        "flow": 150,
+        "bend": 0.86,
+        "twist": 0.18,
+        "width": 1.37,
+        "count": 49,
+        "material": "light",
+        "glow": 0.95,
+        "blend": "alpha",
+        "reveal": "21t",
+        "fade": "22t",
+        "life": "184t"
+      },
+      "x-viccolor-title": "海月3",
+      "curves": {
+        "y": [
+          ["0t", -2.97, "sine"],
+          ["31t", -1.49, "sine"],
+          ["61t", -1.21, "sine"],
+          ["92t", -0.13, "sine"],
+          ["123t", -0.41, "sine"],
+          ["153t", 0.43, "sine"],
+          ["184t", 1.63]
+        ],
+        "x": [
+          ["0t", 3.12, "sine"],
+          ["46t", 3.78, "sine"],
+          ["92t", 3.11, "sine"],
+          ["138t", 3.79, "sine"],
+          ["184t", 3.15]
+        ],
+        "z": [
+          ["0t", -0.94]
+        ],
+        "roll": [
+          ["0t", -13, "sine"],
+          ["46t", 5, "sine"],
+          ["92t", -7, "sine"],
+          ["138t", 10, "sine"],
+          ["184t", -12]
+        ]
+      }
+    },
+    {
+      "id": "spores",
+      "template": "viccolor:fountain",
+      "start": "0t",
+      "params": {
+        "emit": "81t",
+        "rate": 27,
+        "speed": 1.54,
+        "angle": 78,
+        "gravity": -0.15,
+        "size": 0.17,
+        "color": "#857DECBF",
+        "material": "neon",
+        "texture": "orb",
+        "blend": "alpha",
+        "glow": 1.09,
+        "fade": "18t",
+        "pulse": 0.57,
+        "life": "117t"
+      },
+      "x-viccolor-title": "浮游生物",
+      "curves": {
+        "y": [
+          ["0t", -3.3]
+        ]
+      }
+    },
+    {
+      "id": "bubbles",
+      "template": "viccolor:ring",
+      "start": "6t",
+      "params": {
+        "radius": 5.01,
+        "count": 54,
+        "size": 0.166,
+        "color": "#82D0F98A",
+        "plane": "xz",
+        "texture": "corona",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 0.8,
+        "reveal": "16t",
+        "fade": "19t",
+        "life": "186t"
+      },
+      "x-viccolor-title": "泡影",
+      "curves": {
+        "pitch": [
+          ["0t", 68]
+        ],
+        "yaw": [
+          ["0t", 0],
+          ["186t", 24]
+        ],
+        "roll": [
+          ["0t", 0],
+          ["186t", 40]
+        ]
+      }
+    }
+  ]
+}

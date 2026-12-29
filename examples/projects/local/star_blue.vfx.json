@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "local:star_blue",
+  "seed": 7,
+  "layers": [
+    {
+      "id": "main",
+      "template": "viccolor:burst",
+      "start": "0t",
+      "params": {
+        "count": 200,
+        "radius": 1,
+        "speed": 3,
+        "gravity": 2,
+        "life": "2s",
+        "fade": "0.3s",
+        "color": "#3895FF",
+        "size": 0.21,
+        "material": "light",
+        "texture": "star",
+        "glow": 0.85,
+        "blend": "alpha",
+        "quality": "full",
+        "streak": "0s"
+      }
+    }
+  ]
+}

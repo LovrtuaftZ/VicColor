@@ -105,31 +105,8 @@ public final class ScriptEngineClientSetup {
 
                 });
 
-        ClientPlayConnectionEvents.DISCONNECT.register(
-
-                (handler, client) -> {
-
-                    ScriptEmitterManager.getInstance().clearAll();
-
-                    ScriptManager.getInstance().shutdown();
-
-                    warmupDelayTicks = 0;
-
-                    warmupScheduled = false;
-
-                });
-
-
-
         ClientLifecycleEvents.CLIENT_STOPPING.register(
-
-                client -> {
-
-                    ScriptManager.getInstance().shutdown();
-
-                    warmupScheduled = false;
-
-                });
+                client -> disconnect());
 
 
 
@@ -138,6 +115,13 @@ public final class ScriptEngineClientSetup {
     }
 
 
+
+    /** World emitters are cleared with the particle manager before the worker is retired. */
+    public static void disconnect() {
+        ScriptManager.getInstance().shutdown();
+        warmupDelayTicks = 0;
+        warmupScheduled = false;
+    }
 
     private static void onClientTickEnd(Minecraft mc) {
 
@@ -164,7 +148,9 @@ public final class ScriptEngineClientSetup {
 
         tickWarmupSchedule(mc);
 
-        ScriptEmitterManager.getInstance().tickMaintenance();
+        if (!mc.isPaused()) {
+            ScriptEmitterManager.getInstance().tickMaintenance();
+        }
 
     }
 

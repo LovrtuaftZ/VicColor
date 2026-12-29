@@ -6,58 +6,90 @@ import com.viccolor.viccolor.vicparticle.SingleParticle;
 import com.viccolor.viccolor.vicparticle.TextParticleGroup;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuTickExecutor;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
-/**
- * 全局并行 tick：单粒子 + 全部 shape/text/model 组内粒子合并为统一 work 队列。
- */
+/** 将同一刻的单粒子、形状、文字和模型分成连续区间。每组仅持有一个区间。 */
 public final class VicParticleGlobalTickScheduler {
-
     private VicParticleGlobalTickScheduler() {}
 
-    private static final class GroupTickFrame {
-        final ArrayList<GroupParticleTask> particleTasks = new ArrayList<>();
-        final ArrayList<ShapeParticleGroup> preparedShapes = new ArrayList<>();
-        final ArrayList<TextParticleGroup> preparedTexts = new ArrayList<>();
-        final ArrayList<ModelParticleGroup> preparedModels = new ArrayList<>();
-    }
+    private record Range(int start, int end, VicParticleTickGroup group) {}
 
-    private static final class GroupParticleTask {
-        private final ShapeParticleGroup shapeGroup;
-        private final TextParticleGroup textGroup;
-        private final ModelParticleGroup modelGroup;
-        private final int particleIndex;
+    private static final class Frame {
+        private final VicParticleLifecycleBuckets<SingleParticle> singles;
+        private final int singleCount;
+        private final List<Range> ranges = new ArrayList<>();
+        private int count;
 
-        GroupParticleTask(ShapeParticleGroup group, int particleIndex) {
-            this.shapeGroup = group;
-            this.textGroup = null;
-            this.modelGroup = null;
-            this.particleIndex = particleIndex;
+        Frame(VicParticleLifecycleBuckets<SingleParticle> singles) {
+            this.singles = singles;
+            if (singles != null) singles.prepareDeadFlags();
+            count = singleCount = singles == null ? 0 : singles.size();
         }
 
-        GroupParticleTask(TextParticleGroup group, int particleIndex) {
-            this.shapeGroup = null;
-            this.textGroup = group;
-            this.modelGroup = null;
-            this.particleIndex = particleIndex;
+        void prepare(List<? extends VicParticleTickGroup> groups) {
+            for (var it = groups.iterator(); it.hasNext(); ) {
+                var group = it.next();
+                if (group.beginGroupTick()) {
+                    int start = count;
+                    count += group.liveParticleCount();
+                    ranges.add(new Range(start, count, group));
+                } else if (group.isEmptyGroup()) {
+                    group.releaseToPool();
+                    it.remove();
+                }
+            }
         }
 
-        GroupParticleTask(ModelParticleGroup group, int particleIndex) {
-            this.shapeGroup = null;
-            this.textGroup = null;
-            this.modelGroup = group;
-            this.particleIndex = particleIndex;
-        }
-
-        void run() {
-            if (shapeGroup != null) {
-                shapeGroup.tickGroupParticle(particleIndex);
-            } else if (textGroup != null) {
-                textGroup.tickGroupParticle(particleIndex);
+        void update() {
+            if (count < VicParticleCpuConfig.minParallelThreshold()) {
+                updateRange(0, count);
             } else {
-                modelGroup.tickGroupParticle(particleIndex);
+                var pool = VicGpuTickExecutor.executor();
+                int parts = Math.min(count, pool.getParallelism() * 4);
+                pool.submit(() -> IntStream.range(0, parts).parallel().forEach(i ->
+                        updateRange((int) ((long) i * count / parts),
+                                (int) ((long) (i + 1) * count / parts)))).join();
+            }
+        }
+
+        private void updateRange(int start, int end) {
+            int i = start;
+            for (; i < Math.min(singleCount, end); i++) {
+                if (!singles.get(i).tick()) singles.markDead(i);
+            }
+            if (i >= end) return;
+
+            // 每个区间只定位一次。已准备好的组在 join 之前不会改变长度。
+            int lo = 0, hi = ranges.size() - 1;
+            while (lo < hi) {
+                int mid = (lo + hi) >>> 1;
+                if (i < ranges.get(mid).end()) hi = mid;
+                else lo = mid + 1;
+            }
+            while (i < end) {
+                Range range = ranges.get(lo++);
+                int stop = Math.min(range.end(), end);
+                for (; i < stop; i++) range.group().tickGroupParticle(i - range.start());
+            }
+        }
+
+        void tickGroups(List<ShapeParticleGroup> shapes, List<TextParticleGroup> texts,
+                List<ModelParticleGroup> models) {
+            prepare(shapes);
+            prepare(texts);
+            prepare(models);
+            update();
+
+            boolean expired = false;
+            for (Range range : ranges) {
+                if (!range.group().endGroupTick()) expired = true;
+            }
+            if (expired) {
+                shapes.removeIf(ShapeParticleGroup::isEmptyGroup);
+                texts.removeIf(TextParticleGroup::isEmptyGroup);
+                models.removeIf(ModelParticleGroup::isEmptyGroup);
             }
         }
     }
@@ -94,22 +126,7 @@ public final class VicParticleGlobalTickScheduler {
             List<ShapeParticleGroup> shapeGroups,
             List<TextParticleGroup> textGroups,
             List<ModelParticleGroup> modelGroups) {
-        GroupTickFrame frame = new GroupTickFrame();
-        buildGroupParticleTasks(frame, shapeGroups, textGroups, modelGroups);
-        int taskCount = frame.particleTasks.size();
-        if (taskCount == 0) {
-            removeExpiredGroups(shapeGroups, textGroups, modelGroups);
-            return;
-        }
-
-        int threshold = VicParticleCpuConfig.minParallelThreshold();
-        if (taskCount < threshold) {
-            runGroupTasksSerial(frame);
-        } else {
-            VicGpuTickExecutor.parallelForEach(frame.particleTasks, GroupParticleTask::run);
-        }
-
-        finishPreparedGroups(frame, shapeGroups, textGroups, modelGroups);
+        new Frame(null).tickGroups(shapeGroups, textGroups, modelGroups);
     }
 
     public static void tickSinglesAndGroups(
@@ -118,143 +135,11 @@ public final class VicParticleGlobalTickScheduler {
             List<ShapeParticleGroup> shapeGroups,
             List<TextParticleGroup> textGroups,
             List<ModelParticleGroup> modelGroups) {
-        singles.prepareDeadFlags();
-        int singleCount = singles.size();
-        GroupTickFrame frame = new GroupTickFrame();
-        buildGroupParticleTasks(frame, shapeGroups, textGroups, modelGroups);
-        int groupTaskCount = frame.particleTasks.size();
-        int totalWork = singleCount + groupTaskCount;
-        if (totalWork == 0) {
-            singles.compact(singleRecycler);
-            removeExpiredGroups(shapeGroups, textGroups, modelGroups);
+        if (shapeGroups.isEmpty() && textGroups.isEmpty() && modelGroups.isEmpty()) {
+            tickSingles(singles, singleRecycler);
             return;
         }
-
-        int threshold = VicParticleCpuConfig.minParallelThreshold();
-        if (totalWork < threshold) {
-            for (int i = 0; i < singleCount; i++) {
-                if (!singles.get(i).tick()) {
-                    singles.markDead(i);
-                }
-            }
-            runGroupTasksSerial(frame);
-        } else {
-            final int singlesAtStart = singleCount;
-            final ArrayList<GroupParticleTask> groupTasks = frame.particleTasks;
-            VicGpuTickExecutor.parallelForIndices(
-                    totalWork,
-                    workIndex -> {
-                        if (workIndex < singlesAtStart) {
-                            if (!singles.get(workIndex).tick()) {
-                                singles.markDead(workIndex);
-                            }
-                        } else {
-                            groupTasks.get(workIndex - singlesAtStart).run();
-                        }
-                    });
-        }
-
+        new Frame(singles).tickGroups(shapeGroups, textGroups, modelGroups);
         singles.compact(singleRecycler);
-        finishPreparedGroups(frame, shapeGroups, textGroups, modelGroups);
-    }
-
-    private static void buildGroupParticleTasks(
-            GroupTickFrame frame,
-            List<ShapeParticleGroup> shapeGroups,
-            List<TextParticleGroup> textGroups,
-            List<ModelParticleGroup> modelGroups) {
-        for (int g = 0, shapeGroupCount = shapeGroups.size(); g < shapeGroupCount; g++) {
-            ShapeParticleGroup group = shapeGroups.get(g);
-            if (!group.beginGroupTick()) {
-                continue;
-            }
-            frame.preparedShapes.add(group);
-            int particleCount = group.liveParticleCount();
-            for (int i = 0; i < particleCount; i++) {
-                frame.particleTasks.add(new GroupParticleTask(group, i));
-            }
-        }
-
-        for (int g = 0, textGroupCount = textGroups.size(); g < textGroupCount; g++) {
-            TextParticleGroup group = textGroups.get(g);
-            if (!group.beginGroupTick()) {
-                continue;
-            }
-            frame.preparedTexts.add(group);
-            int particleCount = group.liveParticleCount();
-            for (int i = 0; i < particleCount; i++) {
-                frame.particleTasks.add(new GroupParticleTask(group, i));
-            }
-        }
-
-        for (int g = 0, modelGroupCount = modelGroups.size(); g < modelGroupCount; g++) {
-            ModelParticleGroup group = modelGroups.get(g);
-            if (!group.beginGroupTick()) {
-                continue;
-            }
-            frame.preparedModels.add(group);
-            int particleCount = group.liveParticleCount();
-            for (int i = 0; i < particleCount; i++) {
-                frame.particleTasks.add(new GroupParticleTask(group, i));
-            }
-        }
-    }
-
-    private static void runGroupTasksSerial(GroupTickFrame frame) {
-        for (int t = 0, n = frame.particleTasks.size(); t < n; t++) {
-            frame.particleTasks.get(t).run();
-        }
-    }
-
-    private static void finishPreparedGroups(
-            GroupTickFrame frame,
-            List<ShapeParticleGroup> shapeGroups,
-            List<TextParticleGroup> textGroups,
-            List<ModelParticleGroup> modelGroups) {
-        for (int i = 0, n = frame.preparedShapes.size(); i < n; i++) {
-            ShapeParticleGroup group = frame.preparedShapes.get(i);
-            if (!group.endGroupTick()) {
-                shapeGroups.remove(group);
-            }
-        }
-        for (int i = 0, n = frame.preparedTexts.size(); i < n; i++) {
-            TextParticleGroup group = frame.preparedTexts.get(i);
-            if (!group.endGroupTick()) {
-                textGroups.remove(group);
-            }
-        }
-        for (int i = 0, n = frame.preparedModels.size(); i < n; i++) {
-            ModelParticleGroup group = frame.preparedModels.get(i);
-            if (!group.endGroupTick()) {
-                modelGroups.remove(group);
-            }
-        }
-    }
-
-    private static void removeExpiredGroups(
-            List<ShapeParticleGroup> shapeGroups,
-            List<TextParticleGroup> textGroups,
-            List<ModelParticleGroup> modelGroups) {
-        for (Iterator<ShapeParticleGroup> it = shapeGroups.iterator(); it.hasNext(); ) {
-            ShapeParticleGroup g = it.next();
-            if (g.isEmptyGroup()) {
-                g.releaseToPool();
-                it.remove();
-            }
-        }
-        for (Iterator<TextParticleGroup> it = textGroups.iterator(); it.hasNext(); ) {
-            TextParticleGroup g = it.next();
-            if (g.isEmptyGroup()) {
-                g.releaseToPool();
-                it.remove();
-            }
-        }
-        for (Iterator<ModelParticleGroup> it = modelGroups.iterator(); it.hasNext(); ) {
-            ModelParticleGroup g = it.next();
-            if (g.isEmptyGroup()) {
-                g.releaseToPool();
-                it.remove();
-            }
-        }
     }
 }

@@ -3,13 +3,21 @@ plugins {
 }
 
 group = 'com.viccolor.viccolor'
-version = '0.0.0-placeholder'
+version = '1.0.0'
 
+repositories { mavenCentral() }
+dependencies { testImplementation 'junit:junit:4.13.2' }
+test { useJUnit() }
+
+// Use the root build JDK with the Java 17 API surface. No second Gradle toolchain is required.
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
-// Placeholder module — loader-independent code will be extracted here incrementally.
-// See docs/architecture/repository-overview.md
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+apply from: rootProject.file('gradle/unicode-test-classpath.gradle')

@@ -14,5 +14,6 @@ public enum VicParticleDedicatedParamKind {
     MODEL_FILE,
     POINTCLOUD_FILE,
     IMAGE_FILE,
+    SEQUENCE_ID,
     STRING
 }

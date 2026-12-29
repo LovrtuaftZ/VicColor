@@ -1,5 +1,6 @@
 package com.viccolor.viccolor.vicparticle;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.viccolor.viccolor.vicparticle.cpu.VicParticleAsyncTick;
 import com.viccolor.viccolor.vicparticle.cpu.VicParticleCpuConfig;
@@ -11,6 +12,7 @@ import com.viccolor.viccolor.vicparticle.gpu.VicGpuMemoryManager;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuParticleSimPool;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuParticleSpriteRegistry;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuPerformanceMonitor;
+import com.viccolor.viccolor.vicparticle.gpu.VicGpuRenderRouting;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuTickExecutor;
 import com.viccolor.viccolor.vicparticle.gpu.VicParticleRenderPack;
 import java.util.ArrayList;
@@ -49,6 +51,7 @@ public final class VicParticleManager {
     private static long worldTick;
     private static final Object TICK_LOCK = new Object();
     private static boolean cpuConfigLoaded;
+    private static boolean tickStarted;
     /** 本客户端 tick 是否已在 END 执行过 GPU compute（之后的 spawn 改走 CPU，避免错过当帧模拟）。 */
     private static boolean gpuComputeDoneThisClientTick;
     private static final ArrayList<VicParticleNetworkMessages.VicParticleSingleSpawnMessage> pendingSingles =
@@ -101,19 +104,24 @@ public final class VicParticleManager {
         ClientTickEvents.START_CLIENT_TICK.register(VicParticleManager::onClientTickStart);
         ClientTickEvents.END_CLIENT_TICK.register(VicParticleManager::onClientTickEnd);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> onClientStopping());
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clearAll());
         ClientPlayConnectionEvents.JOIN.register(
                 (handler, sender, client) -> client.execute(VicParticleTextWarmup::warmupIfNeeded));
     }
 
     private static void onClientTickStart(Minecraft mc) {
+        tickStarted = false;
         if (mc.level == null) {
+            // A connection can end before Minecraft ever installs a level.
+            if (mc.getConnection() == null) VicParticleClientNetworking.restoreLocalPresets();
             if (!singleBuckets.activeView().isEmpty()
                     || !groups.isEmpty()
                     || !textGroups.isEmpty()
                     || !modelGroups.isEmpty()) {
                 clearAll();
             }
+            return;
+        }
+        if (mc.isPaused()) {
             return;
         }
         if (!cpuConfigLoaded) {
@@ -125,11 +133,18 @@ public final class VicParticleManager {
             flushPendingSinglesLocked();
         }
         worldTick++;
+        tickStarted = true;
         VicParticleAsyncTick.submit(VicParticleManager::runParallelTick);
     }
 
     private static void onClientTickEnd(Minecraft mc) {
+        // Only finish a step we actually started. Opening a menu may change pause state mid-step.
+        if (!tickStarted) {
+            return;
+        }
+        tickStarted = false;
         if (mc.level == null) {
+            VicParticleAsyncTick.awaitFrame();
             return;
         }
         synchronized (TICK_LOCK) {
@@ -159,6 +174,7 @@ public final class VicParticleManager {
     }
 
     public static void clearAll() {
+        RenderSystem.assertOnRenderThread();
         VicParticleAsyncTick.cancelAndAwait();
         synchronized (TICK_LOCK) {
             clearAllLocked();
@@ -166,6 +182,7 @@ public final class VicParticleManager {
     }
 
     private static void clearAllLocked() {
+        tickStarted = false;
         pendingSingles.clear();
         gpuComputeDoneThisClientTick = false;
         singleBuckets.clear(VicParticleObjectPools::releaseSingle);
@@ -188,6 +205,7 @@ public final class VicParticleManager {
         VicGpuParticleSimPool.clearAll();
         VicGpuMemoryManager.scheduleShrinkAfterClear();
         com.viccolor.viccolor.scriptengine.ScriptEmitterManager.getInstance().clearAll();
+        VicParticleSequenceManager.clearAll();
         VicParticleRenderPack.clear();
         worldTick = 0L;
     }
@@ -229,20 +247,32 @@ public final class VicParticleManager {
         }
     }
 
+    /** Called under TICK_LOCK at group creation. Count only still-resident coordinate arrays. */
+    static boolean canCacheShape(int samples) {
+        long remaining = VicParticleCpuConfig.shapeCacheBytes() - 3L * Double.BYTES * samples;
+        if (remaining < 0) {
+            return false;
+        }
+        for (ShapeParticleGroup group : groups) {
+            remaining -= group.cachedCoordinateBytes();
+            if (remaining < 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static boolean ensureShapeSpawnCapacity(int sampleRate) {
+        if (sampleRate < 1 || sampleRate > MAX_SHAPE_PARTICLES) {
+            LOGGER.warn("VicColor: group size {} outside [1, {}]", sampleRate, MAX_SHAPE_PARTICLES);
+            return false;
+        }
         while (groups.size() + textGroups.size() + modelGroups.size() >= MAX_ACTIVE_GROUPS) {
             disposeOldestGroup();
         }
         while (countShapeParticles() + sampleRate > MAX_SHAPE_PARTICLES
                 && (!groups.isEmpty() || !textGroups.isEmpty() || !modelGroups.isEmpty())) {
             disposeOldestGroup();
-        }
-        if (countShapeParticles() + sampleRate > MAX_SHAPE_PARTICLES) {
-            LOGGER.warn(
-                    "VicColor GPU shape: particle cap {} exceeded (need {})",
-                    MAX_SHAPE_PARTICLES,
-                    sampleRate);
-            return false;
         }
         return true;
     }
@@ -272,6 +302,9 @@ public final class VicParticleManager {
         }
         synchronized (TICK_LOCK) {
             flushPendingSinglesLocked();
+            if (VicGpuRenderRouting.usesQuadState()) {
+                return;
+            }
             VicGpuComputePipeline.syncLegacyGpuSimBeforeDraw(singleBuckets);
             if (VicGpuParticleSimPool.isCpuBufferDirty()) {
                 VicGpuParticleSimPool.syncDirtyGpuSimInstancesForRender(singlesView());
@@ -444,50 +477,14 @@ public final class VicParticleManager {
                 msg.transformSpec().resolve(ORIGIN_PIVOT, ORIGIN_PIVOT);
 
         ArrayList<ShapeParticle> list = VicParticleObjectPools.obtainShapeGroupList(msg.sampleRate());
-        VicParticleBindings scratch = new VicParticleBindings();
-        scratch.originX = msg.originX();
-        scratch.originY = msg.originY();
-        scratch.originZ = msg.originZ();
-        scratch.maxAge = msg.maxAge();
-        scratch.speedScale = msg.speedScale();
-        scratch.sampleRate = msg.sampleRate();
-        scratch.sampleStart = msg.sampleStart();
-        scratch.sampleEnd = msg.sampleEnd();
-        scratch.sampleStep = sampleStep;
-        transform.bindTo(scratch);
-        scratch.particleType = msg.particleType().toString().hashCode();
-        scratch.worldTick = worldTick;
-
-        double[] pos = new double[3];
         for (int i = 0; i < msg.sampleRate(); i++) {
-            scratch.sampleIndex = i;
             double t_sample = msg.sampleStart() + i * sampleStep;
-            scratch.t_sample = t_sample;
-
-            scratch.shapeX = VicParticleExpressionUtil.evalOrZero(sx, scratch);
-            scratch.shapeY = VicParticleExpressionUtil.evalOrZero(sy, scratch);
-            scratch.shapeZ = VicParticleExpressionUtil.evalOrZero(sz, scratch);
-
-            VicParticleTransform.computeFinalWorldPosition(
-                    scratch.shapeX,
-                    scratch.shapeY,
-                    scratch.shapeZ,
-                    transform,
-                    scratch.originX,
-                    scratch.originY,
-                    scratch.originZ,
-                    pos);
-
             double pathProgress =
                     VicParticleShapeDraw.pathProgressFromTSample(
                             t_sample, msg.sampleStart(), msg.sampleEnd());
             ShapeParticle sp =
                     VicParticleObjectPools.obtainShape(
                             msg.particleType(), i, t_sample, pathProgress);
-            sp.instance.setWorldPosition(pos[0], pos[1], pos[2]);
-            if (msg.drawDuration() != 0) {
-                sp.instance.hide();
-            }
             list.add(sp);
         }
 
@@ -583,29 +580,7 @@ public final class VicParticleManager {
                 new VicParticleTextFacing.Spec(msg.facingYawRad(), msg.facingPitchRad()));
 
         ArrayList<TextParticle> list = VicParticleObjectPools.obtainTextGroupList(samples.size());
-        VicParticleBindings scratch = new VicParticleBindings();
-        scratch.originX = msg.originX();
-        scratch.originY = msg.originY();
-        scratch.originZ = msg.originZ();
-        scratch.maxAge = msg.maxAge();
-        scratch.speedScale = msg.speedScale();
-        scratch.sampleRate = samples.size();
-        transform.bindTo(scratch);
-        scratch.particleType = msg.particleType().toString().hashCode();
-        scratch.worldTick = worldTick;
-
-        double[] pos = new double[3];
         for (VicParticleTextSample sample : samples) {
-            VicParticleTransform.computeTextFinalWorldPosition(
-                    sample.localX(),
-                    sample.localY(),
-                    sample.localZ(),
-                    transform,
-                    scratch.originX,
-                    scratch.originY,
-                    scratch.originZ,
-                    pos);
-
             TextParticle tp =
                     VicParticleObjectPools.obtainText(
                             msg.particleType(),
@@ -615,10 +590,6 @@ public final class VicParticleManager {
                             sample.sampleIndex(),
                             sample.tSample(),
                             sample.pathProgress());
-            tp.instance.setWorldPosition(pos[0], pos[1], pos[2]);
-            if (msg.drawDuration() > 0) {
-                tp.instance.hide();
-            }
             list.add(tp);
         }
 
@@ -698,6 +669,7 @@ public final class VicParticleManager {
                         msg.alphaThreshold(),
                         msg.rowSpacing(),
                         msg.colSpacing());
+        if (samples.isEmpty()) VicParticleDiagnostics.missing(msg.dataFile(), "config/viccolor/images/");
         spawnPointDisplayFromSamples(msg, samples, true);
     }
 
@@ -708,6 +680,11 @@ public final class VicParticleManager {
                                 msg.dataFile(), msg.modelScale(), msg.pointStep(), msg.maxPoints())
                         : VicParticleMeshModelLoader.load(
                                 msg.dataFile(), msg.modelScale(), msg.pointStep(), msg.maxPoints());
+        if (samples.isEmpty()) {
+            VicParticleDiagnostics.missing(msg.dataFile(), pointcloud
+                    ? "config/viccolor/pointclouds/ · config/viccolor/models/"
+                    : "config/viccolor/models/");
+        }
         spawnPointDisplayFromSamples(msg, samples, pointcloud);
     }
 
@@ -738,29 +715,7 @@ public final class VicParticleManager {
                                 ORIGIN_PIVOT);
 
         ArrayList<ModelParticle> list = VicParticleObjectPools.obtainModelGroupList(samples.size());
-        VicParticleBindings scratch = new VicParticleBindings();
-        scratch.originX = msg.originX();
-        scratch.originY = msg.originY();
-        scratch.originZ = msg.originZ();
-        scratch.maxAge = msg.maxAge();
-        scratch.speedScale = msg.speedScale();
-        scratch.sampleRate = samples.size();
-        transform.bindTo(scratch);
-        scratch.particleType = msg.particleType().toString().hashCode();
-        scratch.worldTick = worldTick;
-
-        double[] pos = new double[3];
         for (VicParticleModelSample sample : samples) {
-            VicParticleTransform.computeFinalWorldPosition(
-                    sample.localX(),
-                    sample.localY(),
-                    sample.localZ(),
-                    transform,
-                    scratch.originX,
-                    scratch.originY,
-                    scratch.originZ,
-                    pos);
-
             ModelParticle mp =
                     VicParticleObjectPools.obtainModel(
                             msg.particleType(),
@@ -774,11 +729,7 @@ public final class VicParticleManager {
                             sample.vertexG(),
                             sample.vertexB(),
                             sample.vertexA());
-            mp.instance.snapWorldPosition(pos[0], pos[1], pos[2]);
             mp.instance.snapRender = snapRenderPositions;
-            if (msg.drawDuration() > 0) {
-                mp.instance.hide();
-            }
             list.add(mp);
         }
 

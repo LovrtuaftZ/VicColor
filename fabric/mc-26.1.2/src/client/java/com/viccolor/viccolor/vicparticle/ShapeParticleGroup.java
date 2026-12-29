@@ -3,18 +3,18 @@ package com.viccolor.viccolor.vicparticle;
 import com.viccolor.viccolor.vicparticle.cpu.VicParticleGroupTickFrame;
 import com.viccolor.viccolor.vicparticle.cpu.VicParticleObjectPools;
 import com.viccolor.viccolor.vicparticle.cpu.VicParticleTickContext;
+import com.viccolor.viccolor.vicparticle.cpu.VicParticleTickGroup;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuComputeConfig;
 import com.viccolor.viccolor.vicparticle.gpu.VicEffectLodGate;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuParticleInstance;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuRenderBatch;
-import com.viccolor.viccolor.vicparticle.gpu.VicParticleRenderPack;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.core.particles.SimpleParticleType;
 
 /** 粒子组：采样 + 形状 + 自转/公转；groupT 驱动全局色（GPU 路径，由全局调度器并行 tick 组内粒子）。 */
-public final class ShapeParticleGroup {
+public final class ShapeParticleGroup implements VicParticleTickGroup {
 
     private final SimpleParticleType particleType;
     private final ArrayList<ShapeParticle> particles;
@@ -49,6 +49,12 @@ public final class ShapeParticleGroup {
     private final boolean globalScaleUnity;
     private final int particleTypeHash;
     private final int maxAge;
+    /** Indexed by the original sample index, even when the live list is compacted. */
+    private final double[] localXYZ;
+
+    long cachedCoordinateBytes() {
+        return localXYZ == null ? 0L : (long) localXYZ.length * Double.BYTES;
+    }
 
     private VicParticleGroupTickFrame currentFrame;
     private boolean currentDrawActive;
@@ -144,12 +150,20 @@ public final class ShapeParticleGroup {
                         && exprGlobalA.isUnityDefault();
         globalScaleUnity = exprGlobalScale.isUnityDefault();
 
-        for (ShapeParticle sp : this.particles) {
-            sp.instance.lifetime =
-                    VicParticleAge.usesVicMaxAge(maxAge)
-                            ? VicParticleAge.lifetimeFor(maxAge)
-                            : Integer.MAX_VALUE;
+        localXYZ = exprShapeX.isSampleInvariant()
+                        && exprShapeY.isSampleInvariant()
+                        && exprShapeZ.isSampleInvariant()
+                        && VicParticleManager.canCacheShape(sampleRate)
+                ? new double[3 * sampleRate]
+                : null;
+        // Initialize the visible frame through exactly the same path as later ticks, without aging.
+        prepareFrame();
+        for (int index = 0; index < particles.size(); index++) {
+            particles.get(index).instance.lifetime = VicParticleAge.usesVicMaxAge(maxAge)
+                    ? VicParticleAge.lifetimeFor(maxAge) : Integer.MAX_VALUE;
+            tickParticleAt(index, currentFrame, currentDrawActive);
         }
+        currentFrame = null;
     }
 
     public List<ShapeParticle> particlesView() {
@@ -220,11 +234,19 @@ public final class ShapeParticleGroup {
         }
 
         groupT++;
+        prepareFrame();
+        return true;
+    }
+
+    private void prepareFrame() {
+        double drawP = VicParticleShapeDraw.drawProgress(groupT, drawDuration);
+        currentDrawActive = VicParticleShapeDraw.usesPathAnimation(drawDuration, fadeDuration);
+        bindings.drawProgress = drawP;
         bindings.groupT = groupT;
         bindings.worldTick = VicParticleManager.worldTick();
         bindings.particleType = particleTypeHash;
 
-        transform.tickMotion(
+        transform.updateMotion(
                 bindings.speedScale,
                 exprWholeOffsetX,
                 exprWholeOffsetY,
@@ -232,7 +254,8 @@ public final class ShapeParticleGroup {
                 exprSelfRotX,
                 exprSelfRotY,
                 exprSelfRotZ,
-                bindings);
+                bindings,
+                groupT == 0);
         transform.bindTo(bindings);
 
         globalR = VicParticleExpressionUtil.evalColorChannel(exprGlobalR, bindings);
@@ -246,10 +269,6 @@ public final class ShapeParticleGroup {
 
         globalScaleMul = VicParticleExpressionUtil.evalScaleChannel(exprGlobalScale, bindings);
         bindings.globalScale = globalScaleMul;
-
-        double drawP = VicParticleShapeDraw.drawProgress(groupT, drawDuration);
-        currentDrawActive = VicParticleShapeDraw.usesPathAnimation(drawDuration, fadeDuration);
-        bindings.drawProgress = drawP;
 
         currentFrame =
                 VicParticleGroupTickFrame.capture(
@@ -274,7 +293,6 @@ public final class ShapeParticleGroup {
                         drawDuration,
                         fadeDuration,
                         maxAge);
-        return true;
     }
 
     /** 由 {@link com.viccolor.viccolor.vicparticle.cpu.VicParticleGlobalTickScheduler} 全局并行调用。 */
@@ -289,10 +307,7 @@ public final class ShapeParticleGroup {
     public boolean endGroupTick() {
         currentFrame = null;
         compactDeadParticles();
-        if (particles.isEmpty()) {
-            return false;
-        }
-        if (VicParticleAge.usesVicMaxAge(maxAge) && groupT >= maxAge) {
+        if (particles.isEmpty() || (VicParticleAge.usesVicMaxAge(maxAge) && groupT >= maxAge)) {
             releaseToPool();
             return false;
         }
@@ -306,9 +321,11 @@ public final class ShapeParticleGroup {
             return;
         }
 
-        gpu.advanceAge();
-        if (!gpu.isAlive()) {
-            return;
+        if (frame.groupT != 0) {
+            gpu.advanceAge();
+            if (!gpu.isAlive()) {
+                return;
+            }
         }
 
         VicParticleBindings b = VicParticleTickContext.bindings();
@@ -319,9 +336,21 @@ public final class ShapeParticleGroup {
         b.t_sample = sp.t_sample;
         b.pathProgress = sp.pathProgress;
 
-        b.shapeX = VicParticleExpressionUtil.evalOrZero(exprShapeX, b);
-        b.shapeY = VicParticleExpressionUtil.evalOrZero(exprShapeY, b);
-        b.shapeZ = VicParticleExpressionUtil.evalOrZero(exprShapeZ, b);
+        int offset = 3 * sp.sampleIndex;
+        if (localXYZ != null && frame.groupT != 0) {
+            b.shapeX = localXYZ[offset];
+            b.shapeY = localXYZ[offset + 1];
+            b.shapeZ = localXYZ[offset + 2];
+        } else {
+            b.shapeX = exprShapeX.evalMotion(b);
+            b.shapeY = exprShapeY.evalMotion(b);
+            b.shapeZ = exprShapeZ.evalMotion(b);
+            if (localXYZ != null) {
+                localXYZ[offset] = b.shapeX;
+                localXYZ[offset + 1] = b.shapeY;
+                localXYZ[offset + 2] = b.shapeZ;
+            }
+        }
 
         VicParticleTransform.computeFinalWorldPosition(
                 b.shapeX,
@@ -333,7 +362,11 @@ public final class ShapeParticleGroup {
                 frame.originZ,
                 posScratch);
 
-        gpu.setWorldPosition(posScratch[0], posScratch[1], posScratch[2]);
+        if (frame.groupT == 0) {
+            gpu.snapWorldPosition(posScratch[0], posScratch[1], posScratch[2]);
+        } else {
+            gpu.setWorldPosition(posScratch[0], posScratch[1], posScratch[2]);
+        }
 
         double reveal =
                 VicParticleShapeDraw.combinedReveal(
@@ -343,7 +376,7 @@ public final class ShapeParticleGroup {
                         frame.lifetime,
                         frame.fadeDuration,
                         frame.drawFeather);
-        if (drawActive && reveal <= 0d) {
+        if (frame.groupT != 0 && drawActive && reveal <= 0d) {
             gpu.hide();
             return;
         }

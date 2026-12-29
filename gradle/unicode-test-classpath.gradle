@@ -1,0 +1,24 @@
+import java.nio.charset.Charset
+
+def needsManifestClasspath = System.getProperty('os.name').startsWith('Windows') &&
+        !Charset.defaultCharset().equals(Charset.forName(System.getProperty('native.encoding', 'UTF-8')))
+tasks.withType(Test).configureEach {
+    // On Windows the launcher reads @argfiles in the native code page. Gradle writes them
+    // in the daemon charset. Keep Unicode classpath entries in URI form in this case.
+    if (needsManifestClasspath) {
+        File pathJar
+        doFirst {
+            if (!classpath.asPath.chars().anyMatch { ch -> ch > 127 }) return
+            def manifest = new java.util.jar.Manifest()
+            manifest.mainAttributes.putValue('Manifest-Version', '1.0')
+            manifest.mainAttributes.putValue('Class-Path', classpath.files.collect {
+                it.toURI().toASCIIString()
+            }.join(' '))
+            pathJar = File.createTempFile('viccolor-test-', '.jar')
+            pathJar.deleteOnExit()
+            new java.util.jar.JarOutputStream(new FileOutputStream(pathJar), manifest).close()
+            classpath = files(pathJar)
+        }
+        doLast { pathJar?.delete() }
+    }
+}

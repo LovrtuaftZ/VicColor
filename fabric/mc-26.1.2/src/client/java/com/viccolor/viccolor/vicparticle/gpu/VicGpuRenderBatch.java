@@ -22,6 +22,9 @@ public final class VicGpuRenderBatch {
     private static boolean loggedErrorFallback;
 
     private final Map<SimpleParticleType, List<VicGpuParticleInstance>> buckets = new LinkedHashMap<>();
+    // A group usually has a single particle type. Reuse its storage but never retain the
+    // instances across frames or pin an unusually large one-off allocation.
+    private List<VicGpuParticleInstance> spare;
     /** 主 BATCH 为 true；模型/文本独立 pass 为 false，勿与 worker pack / legacy single 混桶。 */
     private final boolean includeWorkerPack;
     private int totalInstances;
@@ -48,7 +51,13 @@ public final class VicGpuRenderBatch {
 
     public void add(VicGpuParticleInstance instance) {
         if (instance != null && instance.isVisible()) {
-            buckets.computeIfAbsent(instance.particleType, k -> new ArrayList<>()).add(instance);
+            var bucket = buckets.get(instance.particleType);
+            if (bucket == null) {
+                bucket = spare == null ? new ArrayList<>() : spare;
+                spare = null;
+                buckets.put(instance.particleType, bucket);
+            }
+            bucket.add(instance);
             totalInstances++;
         }
     }
@@ -75,57 +84,38 @@ public final class VicGpuRenderBatch {
         VicGpuBufferStorage.invalidatePersistentBindings();
     }
 
+    /** 原版提取需要前后帧与双精度位置，只读取本次收集的实例。 */
     public void extractToQuadState(QuadParticleRenderState quadState, Minecraft mc, Camera camera, float partialTick) {
-        if (quadState == null) {
-            return;
+        submitQuads(quadState, mc, camera, partialTick);
+    }
+
+    /** 在清空批次前返回本组实际写入的四边形数。 */
+    int drainToQuadState(QuadParticleRenderState quadState, Minecraft mc, Camera camera, float partialTick) {
+        int submitted = submitQuads(quadState, mc, camera, partialTick);
+        if (!buckets.isEmpty() && totalInstances <= 65_536) {
+            spare = buckets.values().iterator().next();
+            spare.clear();
         }
-        Set<SimpleParticleType> types = new LinkedHashSet<>(buckets.keySet());
-        if (includeWorkerPack && VicGpuComputeConfig.enableWorkerRenderPack()) {
-            for (VicParticleRenderPack.BillboardBucket bucket :
-                    VicParticleRenderPack.snapshot().billboardBuckets()) {
-                types.add(bucket.particleType());
-            }
+        clear();
+        return submitted;
+    }
+
+    private int submitQuads(QuadParticleRenderState quadState, Minecraft mc, Camera camera, float partialTick) {
+        if (quadState == null || camera == null || buckets.isEmpty()) {
+            return 0;
         }
-        if (types.isEmpty()) {
-            return;
-        }
-        lastBillboardPath = VicGpuPerformanceMonitor.BillboardPath.LEGACY;
-        for (SimpleParticleType type : types) {
-            List<VicGpuParticleInstance> instances = buckets.getOrDefault(type, List.of());
-            VicParticleRenderPack.BillboardBucket packBucket =
-                    includeWorkerPack && VicGpuComputeConfig.enableWorkerRenderPack()
-                            ? VicParticleRenderPack.billboardBucket(type)
-                            : null;
-            boolean hasPack = packBucket != null && packBucket.count() > 0;
-            if (instances.isEmpty() && !hasPack) {
-                continue;
-            }
-            VicGpuParticleSpriteBinding binding = VicGpuParticleSpriteRegistry.resolve(mc, type);
-            for (VicGpuParticleInstance instance : instances) {
-                VicGpuQuadParticleBuilder.addInstance(quadState, instance, binding, camera, partialTick);
-            }
-            if (hasPack) {
-                float[] world = packBucket.instanceWorld();
-                int[] lights = packBucket.packedLights();
-                int count = packBucket.count();
-                for (int index = 0; index < count; index++) {
-                    int worldBase = index * 8;
-                    VicGpuQuadParticleBuilder.addBillboard(
-                            quadState,
-                            binding,
-                            camera,
-                            world[worldBase],
-                            world[worldBase + 1],
-                            world[worldBase + 2],
-                            world[worldBase + 3],
-                            world[worldBase + 4],
-                            world[worldBase + 5],
-                            world[worldBase + 6],
-                            world[worldBase + 7],
-                            lights[index]);
+        lastBillboardPath = VicGpuPerformanceMonitor.BillboardPath.QUAD_STATE;
+        int submitted = 0;
+        for (var bucket : buckets.entrySet()) {
+            VicGpuParticleSpriteBinding binding = VicGpuParticleSpriteRegistry.resolve(mc, bucket.getKey());
+            for (VicGpuParticleInstance instance : bucket.getValue()) {
+                if (instance.isVisible()) {
+                    VicGpuQuadParticleBuilder.addInstance(quadState, instance, binding, camera, partialTick);
+                    submitted++;
                 }
             }
         }
+        return submitted;
     }
 
     public void extractRenderState(

@@ -73,7 +73,11 @@ public final class ScriptManager {
     private volatile Value loadEffectFn;
     private volatile Value unloadEffectFn;
     private volatile Value clearEffectsFn;
-    private volatile ExecutorService worker;
+    private ExecutorService worker;
+    // Never close a Graal context on the render thread while the worker is evaluating it.
+    // A disconnect invalidates callbacks immediately and queues disposal ahead of the next world.
+    private volatile long generation;
+    private long workerGeneration;
     private Consumer<Runnable> mainThreadScheduler = Runnable::run;
     private BooleanSupplier graalEngineCacheEnabled = () -> true;
 
@@ -107,17 +111,17 @@ public final class ScriptManager {
     }
 
     /** 若尚未启动则请求后台预热（幂等）。 */
-    public void requestWarmupIfNeeded() {
+    public synchronized void requestWarmupIfNeeded() {
         if (state.compareAndSet(ScriptEngineState.IDLE, ScriptEngineState.WARMING_UP)) {
             startWarmupWorker();
         }
     }
 
     /** 进世界后主动触发后台预热。 */
-    public void startWarmupAsync(Runnable onReadyMainThread) {
+    public synchronized void startWarmupAsync(Runnable onReadyMainThread) {
         if (!state.compareAndSet(ScriptEngineState.IDLE, ScriptEngineState.WARMING_UP)) {
             if (state.get() == ScriptEngineState.READY && onReadyMainThread != null) {
-                runOnMainThread(onReadyMainThread);
+                callback(generation, onReadyMainThread);
             }
             return;
         }
@@ -125,38 +129,35 @@ public final class ScriptManager {
     }
 
     /** 后台预编译指定特效（非阻塞，仅 worker 线程访问 GraalPy）。 */
-    public void preloadEffectAsync(String effectId) {
+    public synchronized void preloadEffectAsync(String effectId) {
         if (state.get() != ScriptEngineState.READY) {
             return;
         }
-        ensureWorker();
         String normalized = ScriptEffectPaths.normalizeId(effectId);
-        worker.execute(() -> loadEffectOnWorker(normalized));
+        submit(() -> loadEffectOnWorker(normalized));
     }
 
     /** 后台预编译 effects 目录下全部脚本（非阻塞）。 */
-    public void preloadAllEffectsAsync() {
+    public synchronized void preloadAllEffectsAsync() {
         if (state.get() != ScriptEngineState.READY) {
             return;
         }
-        ensureWorker();
-        worker.execute(this::preloadAllEffectsOnWorker);
+        submit(this::preloadAllEffectsOnWorker);
     }
 
     /**
      * 在 worker 线程执行整批 {@code emit(ctx)}，完成后于主线程回调结果。
      * 调用方须保证 {@code onCompleteMainThread} 中的 GPU/粒子操作在主线程执行。
      */
-    public void submitEmitTick(EmitTickBatch batch, Consumer<EmitTickResult> onCompleteMainThread) {
+    public synchronized void submitEmitTick(EmitTickBatch batch, Consumer<EmitTickResult> onCompleteMainThread) {
         if (state.get() != ScriptEngineState.READY || batch == null || batch.snapshots().isEmpty()) {
             return;
         }
-        ensureWorker();
-        worker.execute(
+        submit(
                 () -> {
                     EmitTickResult result = executeEmitTickOnWorker(batch);
                     if (onCompleteMainThread != null) {
-                        runOnMainThread(() -> onCompleteMainThread.accept(result));
+                        callback(workerGeneration, () -> onCompleteMainThread.accept(result));
                     }
                 });
     }
@@ -168,17 +169,23 @@ public final class ScriptManager {
         if (state.get() != ScriptEngineState.READY || batch == null || batch.snapshots().isEmpty()) {
             return null;
         }
-        ensureWorker();
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<EmitTickResult> resultRef = new AtomicReference<>();
-        worker.execute(
-                () -> {
+        long token = generation;
+        synchronized (this) {
+            if (state.get() != ScriptEngineState.READY || token != generation) return null;
+            ensureWorker();
+            worker.execute(() -> {
                     try {
-                        resultRef.set(executeEmitTickOnWorker(batch));
+                        if (generation == token) {
+                            workerGeneration = token;
+                            resultRef.set(executeEmitTickOnWorker(batch));
+                        }
                     } finally {
                         latch.countDown();
                     }
-                });
+            });
+        }
         try {
             if (!latch.await(Math.max(1L, timeoutMillis), TimeUnit.MILLISECONDS)) {
                 LOGGER.warn(
@@ -191,7 +198,7 @@ public final class ScriptManager {
             Thread.currentThread().interrupt();
             return null;
         }
-        return resultRef.get();
+        return generation == token ? resultRef.get() : null;
     }
 
     private EmitTickResult executeEmitTickOnWorker(EmitTickBatch batch) {
@@ -207,20 +214,18 @@ public final class ScriptManager {
     }
 
     private void startWarmupWorker(Runnable onReadyMainThread) {
-        ensureWorker();
-        worker.execute(
+        submit(
                 () -> {
                     long startNanos = System.nanoTime();
                     try {
                         warmupRuntimeInternal();
-                        state.set(ScriptEngineState.READY);
-                        unavailableReason.set(null);
+                        if (!publish(ScriptEngineState.READY, null)) return;
                         long elapsedMs = (System.nanoTime() - startNanos) / 1_000_000L;
                         LOGGER.info(
                                 "VicColor Script Engine runtime warmed up in {} ms (shared context, worker emit)",
                                 elapsedMs);
                         if (onReadyMainThread != null) {
-                            runOnMainThread(onReadyMainThread);
+                            callback(workerGeneration, onReadyMainThread);
                         }
                     } catch (Throwable throwable) {
                         failWarmup(throwable);
@@ -276,8 +281,7 @@ public final class ScriptManager {
     }
 
     private void failWarmup(Throwable throwable) {
-        unavailableReason.set(throwable.getMessage());
-        state.set(ScriptEngineState.FAILED);
+        if (!publish(ScriptEngineState.FAILED, throwable.getMessage())) return;
         synchronized (this) {
             effects.clear();
         }
@@ -298,20 +302,20 @@ public final class ScriptManager {
 
     /** @deprecated 使用 {@link #startWarmupAsync}；保留供同步回退。 */
     public void initialize() {
-        if (state.get() == ScriptEngineState.READY) {
-            return;
+        java.util.concurrent.Future<?> ready;
+        synchronized (this) {
+            if (state.get() == ScriptEngineState.READY || state.get() == ScriptEngineState.WARMING_UP
+                    || state.get() == ScriptEngineState.RELOADING) return;
+            state.set(ScriptEngineState.WARMING_UP);
+            startWarmupWorker();
+            ready = worker.submit(() -> {});
         }
-        if (state.get() == ScriptEngineState.WARMING_UP) {
-            return;
-        }
-        state.set(ScriptEngineState.WARMING_UP);
         try {
-            warmupRuntimeInternal();
-            state.set(ScriptEngineState.READY);
-            unavailableReason.set(null);
-            LOGGER.info("VicColor Script Engine initialized (shared context, worker emit)");
-        } catch (Throwable throwable) {
-            failWarmup(throwable);
+            ready.get();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (java.util.concurrent.ExecutionException ex) {
+            throw new IllegalStateException(ex.getCause());
         }
     }
 
@@ -323,7 +327,7 @@ public final class ScriptManager {
         return effects.size();
     }
 
-    public void reloadAllEffectsAsync(Runnable onCompleteMainThread) {
+    public synchronized void reloadAllEffectsAsync(Runnable onCompleteMainThread) {
         ScriptEngineState current = state.get();
         if (current != ScriptEngineState.READY && current != ScriptEngineState.FAILED) {
             return;
@@ -331,8 +335,7 @@ public final class ScriptManager {
         if (!state.compareAndSet(current, ScriptEngineState.RELOADING)) {
             return;
         }
-        ensureWorker();
-        worker.execute(
+        submit(
                 () -> {
                     long startNanos = System.nanoTime();
                     try {
@@ -341,8 +344,7 @@ public final class ScriptManager {
                         }
                         ScriptEffectPaths.ensureEffectsDirectory();
                         ReloadStats stats = reloadChangedEffectsOnWorker();
-                        state.set(ScriptEngineState.READY);
-                        unavailableReason.set(null);
+                        if (!publish(ScriptEngineState.READY, null)) return;
                         LOGGER.info(
                                 "VicColor Script Engine: reloaded {} effects ({} recompiled, {} unchanged, {} ms)",
                                 stats.loadedCount(),
@@ -350,7 +352,7 @@ public final class ScriptManager {
                                 stats.unchangedCount(),
                                 (System.nanoTime() - startNanos) / 1_000_000L);
                         if (onCompleteMainThread != null) {
-                            runOnMainThread(onCompleteMainThread);
+                            callback(workerGeneration, onCompleteMainThread);
                         }
                     } catch (Throwable throwable) {
                         failWarmup(throwable);
@@ -359,11 +361,18 @@ public final class ScriptManager {
     }
 
     public synchronized void shutdown() {
-        if (worker != null) {
-            worker.shutdownNow();
-            worker = null;
-        }
+        if (state.get() == ScriptEngineState.IDLE) return;
+        long closed = ++generation;
         effects.clear();
+        state.set(ScriptEngineState.IDLE);
+        unavailableReason.set(null);
+        if (worker != null) worker.execute(() -> disposeOnWorker(closed));
+    }
+
+    private void disposeOnWorker(long closed) {
+        synchronized (this) {
+            effects.clear();
+        }
         closeSharedContext();
         if (engine != null) {
             try {
@@ -376,8 +385,13 @@ public final class ScriptManager {
         loadEffectFn = null;
         unloadEffectFn = null;
         clearEffectsFn = null;
-        state.set(ScriptEngineState.IDLE);
-        unavailableReason.set(null);
+        synchronized (this) {
+            // No new world has requested a worker in the meantime.
+            if (generation == closed && state.get() == ScriptEngineState.IDLE && worker != null) {
+                worker.shutdown();
+                worker = null;
+            }
+        }
     }
 
     private EmitterEmitOutput executeSnapshotOnWorker(EmitterSnapshot snapshot) {
@@ -453,6 +467,7 @@ public final class ScriptManager {
             LoadedEffect compiled = compileEffectOnWorker(normalized, source);
             unloadEffectOnWorkerUnsafe(normalized);
             synchronized (this) {
+                if (workerGeneration != generation) return false;
                 effects.put(normalized, compiled);
             }
             LOGGER.debug(
@@ -522,6 +537,7 @@ public final class ScriptManager {
             LoadedEffect compiled = compileEffectOnWorker(normalized, source);
             unloadEffectOnWorkerUnsafe(normalized);
             synchronized (this) {
+                if (workerGeneration != generation) return false;
                 effects.put(normalized, compiled);
             }
             LOGGER.debug(
@@ -596,8 +612,27 @@ public final class ScriptManager {
         }
     }
 
-    private void runOnMainThread(Runnable runnable) {
-        mainThreadScheduler.accept(runnable);
+    private synchronized void submit(Runnable operation) {
+        ensureWorker();
+        long token = generation;
+        worker.execute(() -> {
+            if (generation != token) return;
+            workerGeneration = token;
+            operation.run();
+        });
+    }
+
+    private synchronized boolean publish(ScriptEngineState next, String reason) {
+        if (generation != workerGeneration) return false;
+        unavailableReason.set(reason);
+        state.set(next);
+        return true;
+    }
+
+    private void callback(long token, Runnable runnable) {
+        mainThreadScheduler.accept(() -> {
+            if (generation == token) runnable.run();
+        });
     }
 
     /** 同步热重载（仅供服务端命令触发前的回退路径）。 */

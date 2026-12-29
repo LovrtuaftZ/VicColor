@@ -18,6 +18,9 @@ public final class VicParticleCpuConfig {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String CONFIG_FILE_NAME = "viccolor_cpu.properties";
     private static final String KEY_MIN_PARALLEL = "min_parallel_threshold";
+    private static final String KEY_SHAPE_CACHE_MIB = "static_shape_cache_mib";
+    private static final int DEFAULT_SHAPE_CACHE_MIB = 32;
+    private static volatile int shapeCacheMiB = DEFAULT_SHAPE_CACHE_MIB;
 
     /** 代码内默认：低于此粒子/work 总量时走单线程，避免小批量并行开销。 */
     public static final int DEFAULT_MIN_PARALLEL_THRESHOLD = 256;
@@ -28,6 +31,11 @@ public final class VicParticleCpuConfig {
 
     public static int minParallelThreshold() {
         return minParallelThreshold;
+    }
+
+    /** Total live local XYZ payload. Zero disables this optional cache. */
+    public static long shapeCacheBytes() {
+        return (long) shapeCacheMiB << 20;
     }
 
     /** 运行时覆盖（供调试或后续 UI 设置）。 */
@@ -49,8 +57,9 @@ public final class VicParticleCpuConfig {
         }
         applyProperties(props);
         LOGGER.info(
-                "VicColor CPU config: min_parallel_threshold={} (file: {})",
+                "VicColor CPU config: min_parallel_threshold={} static_shape_cache_mib={} (file: {})",
                 minParallelThreshold,
+                shapeCacheMiB,
                 path);
     }
 
@@ -59,6 +68,15 @@ public final class VicParticleCpuConfig {
     }
 
     private static void applyProperties(Properties props) {
+        shapeCacheMiB = DEFAULT_SHAPE_CACHE_MIB;
+        String budget = props.getProperty(KEY_SHAPE_CACHE_MIB);
+        if (budget != null) {
+            try {
+                shapeCacheMiB = Math.clamp(Integer.parseInt(budget.trim()), 0, 256);
+            } catch (NumberFormatException ex) {
+                LOGGER.warn("VicColor CPU config: invalid {}={}, using {}", KEY_SHAPE_CACHE_MIB, budget, shapeCacheMiB);
+            }
+        }
         String raw = props.getProperty(KEY_MIN_PARALLEL);
         if (raw != null) {
             try {
@@ -85,6 +103,8 @@ public final class VicParticleCpuConfig {
                             + KEY_MIN_PARALLEL
                             + "="
                             + DEFAULT_MIN_PARALLEL_THRESHOLD
+                            + "\n# Total MiB of static shape coordinates. 0 disables caching.\n"
+                            + KEY_SHAPE_CACHE_MIB + "=" + DEFAULT_SHAPE_CACHE_MIB
                             + "\n";
             Files.writeString(path, content, StandardCharsets.UTF_8);
         } catch (IOException ex) {

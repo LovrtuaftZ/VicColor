@@ -2,11 +2,17 @@ package com.viccolor.viccolor.preset;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.viccolor.viccolor.vicparticle.VicParticleNetworkMessages;
+import com.viccolor.viccolor.vfx.FxError;
+import com.viccolor.viccolor.vfx.FxStudioScreen;
+import com.viccolor.viccolor.vfx.FxText;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,28 +24,33 @@ import net.minecraft.world.item.Items;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
 import java.io.IOException;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 public final class VicColorPresetExportScreen extends Screen {
 
-    private static final int BG_COLOR = 0xD92A2A2A;
-    private static final int BUTTON_COLOR = 0x00000000;
-    private static final int BUTTON_HOVER_COLOR = 0x663F3F3F;
+    private static final String MENU = "screen.viccolor.particle_menu.";
+    private static final int BG_COLOR = 0xF41C2129;
+    private static final int BUTTON_COLOR = 0xFF333B46;
+    private static final int BUTTON_HOVER_COLOR = 0xFF435776;
     private static final int TEXT_WHITE = 0xFFFFFFFF;
     private static final int TEXT_BLUE = 0xFF8FB7FF;
     private static final int TEXT_GRAY = 0xFF9A9A9A;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private final Screen parent;
+    private final VicColorPreset original;
+    private String initialName = "", initialCommand = "";
     private final List<Identifier> minecraftItemIds = new ArrayList<>();
 
     private EditBox fileNameField;
@@ -66,96 +77,150 @@ public final class VicColorPresetExportScreen extends Screen {
     private FlatActionButton conditionalButton;
     private FlatActionButton modeButton;
     private FlatActionButton tagButton;
+    private FlatActionButton visualButton;
     private PresetIconGridWidget iconGridWidget;
-    private FlatActionButton exportButton;
-    private FlatActionButton backButton;
-    private final Map<AbstractWidget, Integer> scrollableWidgetY = new HashMap<>();
+
+    private final Map<AbstractWidget, Integer> scrollableWidgetY = new LinkedHashMap<>();
     private final Map<Identifier, String> iconLocalizedNameMap = new HashMap<>();
 
     public VicColorPresetExportScreen(Screen parent) {
-        super(Component.literal("导出自定义粒子"));
+        this(parent, null);
+    }
+
+    /** Open a new editable copy. The user still chooses whether and where to save it. */
+    public static VicColorPresetExportScreen forEffect(Screen parent, String name, String command) {
+        var screen = new VicColorPresetExportScreen(parent);
+        screen.initialName = name;
+        screen.initialCommand = command;
+        return screen;
+    }
+
+    public VicColorPresetExportScreen(Screen parent, VicColorPreset original) {
+        super(Component.translatable(MENU + (original == null ? "new_preset" : "edit_copy")));
         this.parent = parent;
+        this.original = original;
+        if (original != null) {
+            blockType = original.getBlockType();
+            tag = original.getCategoryTag();
+            conditional = original.isConditional();
+            alwaysActive = original.isAlwaysActive();
+        }
     }
 
     @Override
     protected void init() {
         super.init();
-        panelWidth = Math.min(468, this.width - 40);
-        panelHeight = Math.min(320, this.height - 40);
+        // A resize or an overwrite prompt rebuilds the widgets. Keep the in-progress draft.
+        String name = fileNameField != null ? fileNameField.getValue() : original == null ? initialName
+                : Component.translatable(MENU + "copy_name", original.getName()).getString();
+        String command = commandField != null ? commandField.getValue() : original == null ? initialCommand : original.getCommand();
+        String query = iconSearchField == null ? "" : iconSearchField.getValue();
+        Identifier icon = iconGridWidget != null ? getSelectedIconId() : original == null ? null
+                : Identifier.tryParse(original.getIcon());
+        panelWidth = Math.min(468, this.width - 24);
+        panelHeight = Math.min(346, this.height - 24);
         panelX = (this.width - panelWidth) / 2;
         panelY = (this.height - panelHeight) / 2;
-        viewportTop = panelY + 34;
-        viewportHeight = panelHeight - 48;
-        contentHeight = 456;
+        viewportTop = panelY + 26;
+        viewportHeight = panelHeight - 62;
+        contentHeight = 346;
         scrollAmount = clampScroll(scrollAmount);
         scrollableWidgetY.clear();
 
         collectMinecraftItems();
+        if (icon != null) {
+            if (!minecraftItemIds.contains(icon)) minecraftItemIds.add(icon);
+            iconIndex = minecraftItemIds.indexOf(icon);
+        }
+        int fieldX = panelX + Math.min(94, panelWidth / 4);
+        int fieldWidth = panelX + panelWidth - 22 - fieldX;
+        int third = (fieldWidth - 8) / 3;
 
-        fileNameField = new EditBox(this.font, panelX + 120, viewportTop + 8, panelWidth - 154, 18, Component.literal("file_name"));
-        fileNameField.setValue("");
+        fileNameField = new EditBox(this.font, fieldX, viewportTop + 8, fieldWidth, 18, Component.translatable(MENU + "file_name"));
+        fileNameField.setMaxLength(128);
+        fileNameField.setValue(name);
         commandField = new PresetCommandMultiLineEditBox(
                 this.minecraft,
                 this.font,
-                panelX + 120,
+                fieldX,
                 viewportTop + 32,
-                panelWidth - 154,
+                fieldWidth,
                 78,
-                Component.literal("输入完整指令"),
-                Component.literal("command"));
-        commandField.setValue("");
-        commandField.setCharacterLimit(2048);
+                Component.translatable(MENU + "command_hint"),
+                Component.translatable(MENU + "command"));
+        commandField.setCharacterLimit(VicParticleNetworkMessages.MAX_PRESET_COMMAND);
+        commandField.setValue(command);
         addScrollableWidget(fileNameField, 8);
         addScrollableWidget(commandField, 32);
 
-        blockTypeButton = new FlatActionButton(panelX + 120, viewportTop + 116, 108, 18, Component.literal("方块:" + blockType), b -> {
+        blockTypeButton = new FlatActionButton(fieldX, viewportTop + 116, third, 18, blockLabel(), b -> {
             blockType = nextBlockType(blockType);
-            b.setMessage(Component.literal("方块:" + blockType));
+            b.setMessage(blockLabel());
         });
         addScrollableWidget(blockTypeButton, 116);
 
-        conditionalButton = new FlatActionButton(panelX + 232, viewportTop + 116, 70, 18, Component.literal("条件:否"), b -> {
+        conditionalButton = new FlatActionButton(fieldX + third + 4, viewportTop + 116, third, 18, conditionalLabel(), b -> {
             conditional = !conditional;
-            b.setMessage(Component.literal("条件:" + (conditional ? "是" : "否")));
+            b.setMessage(conditionalLabel());
         });
         addScrollableWidget(conditionalButton, 116);
 
-        modeButton = new FlatActionButton(panelX + 306, viewportTop + 116, 78, 18, Component.literal("模式:红石"), b -> {
+        modeButton = new FlatActionButton(fieldX + 2 * (third + 4), viewportTop + 116, third, 18, modeLabel(), b -> {
             alwaysActive = !alwaysActive;
-            b.setMessage(Component.literal(alwaysActive ? "模式:常开" : "模式:红石"));
+            b.setMessage(modeLabel());
         });
         addScrollableWidget(modeButton, 116);
 
-        tagButton = new FlatActionButton(panelX + 120, viewportTop + 140, 92, 18, Component.literal("类型:图案"), b -> {
+        tagButton = new FlatActionButton(fieldX, viewportTop + 140, third, 18, tagLabel(), b -> {
             tag = VicColorPreset.cycleTag(tag);
-            b.setMessage(Component.literal("类型:" + VicColorPreset.tagDisplayLabel(tag)));
+            b.setMessage(tagLabel());
         });
         addScrollableWidget(tagButton, 140);
 
         iconGridWidget = new PresetIconGridWidget(
-                panelX + 120,
+                fieldX,
                 viewportTop + 188,
-                panelWidth - 154,
+                fieldWidth,
                 150,
                 minecraftItemIds,
                 iconIndex);
-        iconSearchField = new EditBox(this.font, panelX + 120, viewportTop + 166, panelWidth - 154, 18, Component.literal("icon_search"));
-        iconSearchField.setValue("");
+        iconSearchField = new EditBox(this.font, fieldX, viewportTop + 166, fieldWidth, 18, Component.translatable(MENU + "icon_search"));
+        iconSearchField.setValue(query);
         iconSearchField.setResponder(value -> refreshIconFilter());
         addScrollableWidget(iconSearchField, 166);
         addScrollableWidget(iconGridWidget, 188);
 
-        exportButton = new FlatActionButton(panelX + panelWidth - 180, viewportTop + 374, 80, 20, Component.literal("确认导出"), b -> exportPreset());
-        backButton = new FlatActionButton(panelX + panelWidth - 90, viewportTop + 374, 70, 20, Component.literal("返回"), b -> onClose());
-        addScrollableWidget(exportButton, 374);
-        addScrollableWidget(backButton, 374);
+        int footer = panelY + panelHeight - 28;
+        visualButton = new FlatActionButton(panelX + panelWidth - 166, panelY + 5, 76, 17,
+                FxText.msg("ui.visual"), b -> openVisualCopy());
+        visualButton.setTooltip(Tooltip.create(FxText.msg("ui.visual_hint")));
+        addRenderableWidget(visualButton);
+        int actionWidth = Math.min(106, (panelWidth - 36) / 3);
+        FlatActionButton save = new FlatActionButton(panelX + 12, footer, actionWidth, 20,
+                Component.translatable(MENU + "save_local"), b -> exportPreset(true));
+        save.setTooltip(Tooltip.create(Component.translatable(MENU + "save_hint")));
+        addRenderableWidget(save);
+        addRenderableWidget(new FlatActionButton(panelX + 18 + actionWidth, footer, actionWidth, 20,
+                Component.translatable(MENU + "export_to"), b -> exportPreset(false)));
+        addRenderableWidget(new FlatActionButton(panelX + panelWidth - 12 - actionWidth, footer, actionWidth, 20,
+                Component.translatable("gui.back"), b -> onClose()));
 
         refreshIconFilter();
         applyScrollLayout();
     }
 
+    private void openVisualCopy() {
+        try {
+            minecraft.setScreen(FxStudioScreen.forPreset(this, commandField.getValue(), next -> {
+                if (next.length() > VicParticleNetworkMessages.MAX_PRESET_COMMAND)
+                    throw new FxError("preset","length",Integer.toString(VicParticleNetworkMessages.MAX_PRESET_COMMAND));
+                commandField.setValue(next);
+            }));
+        } catch (FxError invalid) { showError(FxText.error(invalid)); }
+    }
+
     private void addScrollableWidget(AbstractWidget widget, int contentY) {
-        this.addRenderableWidget(widget);
+        this.addWidget(widget);
         scrollableWidgetY.put(widget, contentY);
     }
 
@@ -268,24 +333,31 @@ public final class VicColorPresetExportScreen extends Screen {
         iconGridWidget.setIconIds(filtered, previous);
     }
 
-    private void exportPreset() {
+    private Component blockLabel() {
+        return Component.translatable(MENU + "block_" + blockType);
+    }
+
+    private Component conditionalLabel() {
+        return Component.translatable(MENU + (conditional ? "conditional" : "unconditional"));
+    }
+
+    private Component modeLabel() {
+        return Component.translatable(MENU + (alwaysActive ? "always_active" : "redstone"));
+    }
+
+    private Component tagLabel() {
+        return Component.translatable(MENU + tag);
+    }
+
+    private void exportPreset(boolean local) {
         String fileName = sanitizeFileName(fileNameField.getValue());
         String command = commandField.getValue() == null ? "" : commandField.getValue().trim();
         if (fileName.isBlank()) {
-            showError("文件名不能为空，只能包含小写字母/数字/_/-");
+            showError(Component.translatable(MENU + "missing_name"));
             return;
         }
         if (command.isBlank()) {
-            showError("指令内容不能为空");
-            return;
-        }
-
-        Path initialDir = PresetExportHistory.loadLastDirectory();
-        if (initialDir == null) {
-            initialDir = ParticlePresetManager.getCustomPresetDir();
-        }
-        Path selectedDirectory = chooseDirectory(initialDir);
-        if (selectedDirectory == null) {
+            showError(Component.translatable(MENU + "missing_command"));
             return;
         }
 
@@ -300,18 +372,49 @@ public final class VicColorPresetExportScreen extends Screen {
         data.alwaysActive = alwaysActive;
 
         try {
-            Files.createDirectories(selectedDirectory);
+            Path selectedDirectory = ParticlePresetManager.getCustomPresetDir();
+            if (!local) {
+                Path last = PresetExportHistory.loadLastDirectory();
+                selectedDirectory = chooseDirectory(last == null ? selectedDirectory : last);
+                if (selectedDirectory == null) return;
+            }
             Path output = selectedDirectory.resolve(fileName + ".pvic");
-            try (Writer writer = Files.newBufferedWriter(output, StandardCharsets.UTF_8)) {
-                GSON.toJson(data, writer);
+            if (Files.exists(output)) {
+                minecraft.setScreen(new ConfirmScreen(confirmed -> {
+                    minecraft.setScreen(this);
+                    if (confirmed) writePreset(output, data, local, true);
+                }, Component.translatable(MENU + "confirm_overwrite"),
+                        Component.translatable(MENU + "confirm_path", output.toString())));
+            } else {
+                writePreset(output, data, local, false);
             }
-            PresetExportHistory.saveLastDirectory(selectedDirectory);
-            if (minecraft != null && minecraft.player != null) {
-                minecraft.player.sendSystemMessage(
-                        Component.literal("已导出: " + output).withStyle(ChatFormatting.GREEN));
+        } catch (InvalidPathException exception) {
+            showError(Component.translatable(MENU + "save_error", exception.getMessage()));
+        }
+    }
+
+    private void writePreset(Path output, ExportPresetData data, boolean local, boolean overwrite) {
+        try {
+            Files.createDirectories(output.getParent());
+            Path temporary = Files.createTempFile(output.getParent(), ".viccolor-", ".tmp");
+            try {
+                Files.writeString(temporary, GSON.toJson(data), StandardCharsets.UTF_8);
+                if (overwrite) {
+                    Files.move(temporary, output, StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    Files.move(temporary, output);
+                }
+            } finally {
+                Files.deleteIfExists(temporary);
             }
+            if (!local) PresetExportHistory.saveLastDirectory(output.getParent());
+            if (minecraft.player != null) {
+                minecraft.player.sendSystemMessage(Component.translatable(MENU + "saved", output.toString())
+                        .withStyle(ChatFormatting.GREEN));
+            }
+            if (local) onClose();
         } catch (IOException exception) {
-            showError("导出失败: " + exception.getMessage());
+            showError(Component.translatable(MENU + "save_error", exception.getMessage()));
         }
     }
 
@@ -322,7 +425,7 @@ public final class VicColorPresetExportScreen extends Screen {
         } else {
             defaultPath = ParticlePresetManager.getCustomPresetDir().toAbsolutePath().toString();
         }
-        String selected = TinyFileDialogs.tinyfd_selectFolderDialog("选择导出目录", defaultPath);
+        String selected = TinyFileDialogs.tinyfd_selectFolderDialog(Component.translatable(MENU + "export_to").getString(), defaultPath);
         if (selected == null || selected.isBlank()) {
             return null;
         }
@@ -340,9 +443,9 @@ public final class VicColorPresetExportScreen extends Screen {
         return minecraftItemIds.get(iconIndex);
     }
 
-    private void showError(String message) {
+    private void showError(Component message) {
         if (minecraft != null && minecraft.player != null) {
-            minecraft.player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.RED));
+            minecraft.player.sendSystemMessage(message.copy().withStyle(ChatFormatting.RED));
         }
     }
 
@@ -426,38 +529,26 @@ public final class VicColorPresetExportScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, BG_COLOR);
-        graphics.text(this.font, Component.literal("导出自定义 pvic"), panelX + 12, panelY + 12, TEXT_BLUE);
+        visualButton.visible = FxStudioScreen.acceptsPreset(commandField.getValue());
+        graphics.text(font, getTitle(), panelX + 12, panelY + 10, TEXT_BLUE);
+        String length = commandField.getValue().length() + " / " + VicParticleNetworkMessages.MAX_PRESET_COMMAND;
+        graphics.text(font, length, panelX + panelWidth - 14 - font.width(length), panelY + 10, TEXT_GRAY);
 
-        int offset = (int) Math.round(scrollAmount);
-        int yFile = viewportTop + 13 - offset;
-        int yCommand = viewportTop + 37 - offset;
-        int yIconSearch = viewportTop + 170 - offset;
-        int yIcon = viewportTop + 192 - offset;
-        int yHint = viewportTop + 360 - offset;
-        if (yFile >= viewportTop - 10 && yFile <= viewportTop + viewportHeight) {
-            graphics.text(this.font, Component.literal("文件名"), panelX + 20, yFile, TEXT_WHITE);
-        }
-        if (yCommand >= viewportTop - 10 && yCommand <= viewportTop + viewportHeight) {
-            graphics.text(this.font, Component.literal("指令"), panelX + 20, yCommand, TEXT_WHITE);
-        }
-        if (yIconSearch >= viewportTop - 10 && yIconSearch <= viewportTop + viewportHeight) {
-            graphics.text(this.font, Component.literal("图标搜索"), panelX + 20, yIconSearch, TEXT_WHITE);
-        }
-        if (yIcon >= viewportTop - 10 && yIcon <= viewportTop + viewportHeight) {
-            graphics.text(this.font, Component.literal("图标"), panelX + 20, yIcon, TEXT_WHITE);
-        }
-        if (yHint >= viewportTop - 10 && yHint <= viewportTop + viewportHeight) {
-            graphics.text(this.font, Component.literal("仅导出 pvic，导出时每次都会询问目录"), panelX + 20, yHint, TEXT_GRAY);
-        }
-
-        int clipLeft = panelX + 8;
-        int clipTop = viewportTop;
-        int clipRight = panelX + panelWidth - 14;
-        int clipBottom = viewportTop + viewportHeight;
-        graphics.enableScissor(clipLeft, clipTop, clipRight, clipBottom);
         int barX = scrollbarX();
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.enableScissor(panelX + 8, viewportTop, panelX + panelWidth - 14, viewportTop + viewportHeight);
+        int y = viewportTop - (int) Math.round(scrollAmount);
+        int x = panelX + 12;
+        graphics.text(font, Component.translatable(MENU + "file_name"), x, y + 13, TEXT_WHITE);
+        graphics.text(font, Component.translatable(MENU + "command"), x, y + 37, TEXT_WHITE);
+        graphics.text(font, Component.translatable(MENU + "settings"), x, y + 121, TEXT_WHITE);
+        graphics.text(font, Component.translatable(MENU + "category"), x, y + 145, TEXT_WHITE);
+        graphics.text(font, Component.translatable(MENU + "icon_search"), x, y + 170, TEXT_WHITE);
+        graphics.text(font, Component.translatable(MENU + "icon"), x, y + 192, TEXT_WHITE);
+        for (AbstractWidget widget : scrollableWidgetY.keySet()) {
+            widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        }
         graphics.disableScissor();
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
         graphics.fill(barX, viewportTop, barX + scrollbarWidth(), viewportTop + viewportHeight, 0x332A2A2A);
         int thumbY = scrollbarThumbY();
@@ -495,7 +586,9 @@ public final class VicColorPresetExportScreen extends Screen {
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             int bg = isHoveredOrFocused() ? BUTTON_HOVER_COLOR : BUTTON_COLOR;
             graphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, bg);
-            graphics.text(font, this.getMessage(), this.getX() + 6, this.getY() + 6, isHoveredOrFocused() ? TEXT_BLUE : TEXT_WHITE);
+            String label = font.plainSubstrByWidth(getMessage().getString(), width - 4);
+            graphics.text(font, label, getX() + (width - font.width(label)) / 2,
+                    getY() + (height - font.lineHeight) / 2, isHoveredOrFocused() ? TEXT_BLUE : TEXT_WHITE);
         }
     }
 

@@ -1,25 +1,18 @@
 # Contributing to VicColor
 
-Thank you for your interest in contributing.
+## Pick a target
 
-## Repository structure
+Use the [module and toolchain table](docs/architecture/repository-overview.md) to choose a game version and loader. The current source lines share `main`. Open a branch for the change and state the affected modules in the pull request.
 
-Read [docs/architecture/repository-overview.md](architecture/repository-overview.md) and [docs/architecture/仓库治理规则.md](architecture/仓库治理规则.md) before adding files.
+- **Fabric 26.1.2** uses JDK 25 at the repository root. Run `sh ./gradlew :fabric:mc-26.1.2:build :common:test` or `scripts\build-fabric-mc-26.1.2.bat`. Keep game APIs in the loader module and maintain Java 17 compatibility in `common`.
+- **Fabric 1.20.1** and **Forge 1.20.1** have separate JDK 17 builds. From the affected module run `sh ./gradlew build`, or run its helper from `scripts` on Windows. Verify the installable artifact for each affected target.
+- **Forge 26.1.2** is a planned port. Confirm the toolchain and the module's tests before listing a distributable build.
 
-## Development workflow
+## Prepare the change
 
-1. Pick the correct loader module (`fabric/mc-26.1.2` for new features, `fabric/mc-1.20.1` for LTS backports).
-2. Build from repository root: `./gradlew :fabric:mc-26.1.2:build`
-3. Do not commit build outputs, IDE files, or temporary logs.
+- Each module has its own `mod_version` in `gradle.properties`. For a release, update just that target's version, documentation and changelog. Identify candidate builds by commit and JAR checksum.
+- Keep game profiles, personal projects, credentials, captures, build outputs and logs out of Git. Public examples belong in `examples/projects/local/`. See the [repository guidelines](docs/architecture/仓库治理规则.md).
+- For a new 2.0 project, update the resource, `FxLibrary.CATALOG`, thumbnail, both language files and [catalogue](docs/development/viccolor-2.md). Compare in-game preview with shared playback.
+- For changes to rendering or client lifecycle, test a world change, save and quit, rejoin and close the window with an active effect. Include loader and GPU details along with observed results. Redact personal data from any logs.
 
-## Branch strategy (planned)
-
-```
-main → development → feature/* → release/* → hotfix/*
-```
-
-Long-term maintenance branches: `mc1.20-lts`, `mc1.21-lts`, `mc26-lts`.
-
-## Pull requests
-
-Use the PR template in `.github/PULL_REQUEST_TEMPLATE.md`. Architecture-only refactors must not change gameplay behavior.
+Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Include the exact commands or manual steps used for verification.

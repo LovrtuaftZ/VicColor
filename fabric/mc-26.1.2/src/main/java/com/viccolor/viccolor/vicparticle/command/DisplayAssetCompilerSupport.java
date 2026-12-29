@@ -134,6 +134,30 @@ public final class DisplayAssetCompilerSupport {
                 VicParticleCommandDefaults.FORMULA_DASH);
     }
 
+    /**
+     * 序列贴图面片：世界宽度 = {@link VicParticleCommandDefaults#SEQUENCE_DEFAULT_WIDTH_BLOCKS} ×
+     * {@code scale}（默认 scale=1 → 16 格宽，适合 1080p 观影）。
+     */
+    public static VicParticleNetworkMessages.VicParticleSequenceSpawnPacket compileSequencePacket(
+            CommandContext<CommandSourceStack> ctx, String sequenceId, double fps, int loop)
+            throws CommandSyntaxException {
+        VicParticleResolvedContext prefix = VicParticleResolvedContext.resolveShape(ctx);
+        // 默认 maxAge=0：循环一直播，或播完（loop=0）后移除；可用 timing 前缀覆盖
+        VicParticleTimingArgs timing = VicParticleTimingArgs.resolve(ctx, 0);
+        double scaleMul = prefix.scale() > 0d ? prefix.scale() : 1.0d;
+        double width = VicParticleCommandDefaults.SEQUENCE_DEFAULT_WIDTH_BLOCKS * scaleMul;
+        return new VicParticleNetworkMessages.VicParticleSequenceSpawnPacket(
+                prefix.particleId(),
+                prefix.origin().x,
+                prefix.origin().y,
+                prefix.origin().z,
+                sequenceId,
+                timing.lifetime(),
+                width,
+                fps > 0d ? fps : VicParticleCommandDefaults.SEQUENCE_FPS,
+                loop);
+    }
+
     public static VicParticleNetworkMessages.VicParticleTextSpawnPacket compileTextPacket(
             CommandContext<CommandSourceStack> ctx,
             String textContent,

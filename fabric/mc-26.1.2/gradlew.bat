@@ -38,8 +38,6 @@ for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi
 @rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
 set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m"
 
-@rem VicColor: Loom 1.16 需要 Java 21+；未设置 JAVA_HOME 时默认使用 JDK 25
-
 @rem Find java.exe
 if defined JAVA_HOME goto findJavaFromJavaHome
 

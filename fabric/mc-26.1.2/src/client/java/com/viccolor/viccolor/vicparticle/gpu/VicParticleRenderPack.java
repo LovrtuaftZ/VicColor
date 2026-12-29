@@ -50,8 +50,11 @@ public final class VicParticleRenderPack {
         READY.set(Snapshot.EMPTY);
     }
 
-    /** 在 {@link VicParticleManager} worker tick 末尾调用（已持有 TICK_LOCK）。 */
+    /** 旧实例化后端的 tick 末快照。Quad 路径固定返回空快照，不分配或遍历粒子。 */
     public static void buildAfterTick(long worldTick) {
+        if (VicGpuRenderRouting.usesQuadState()) {
+            return;
+        }
         if (!VicGpuComputeConfig.enableWorkerRenderPack()) {
             READY.set(Snapshot.EMPTY);
             return;

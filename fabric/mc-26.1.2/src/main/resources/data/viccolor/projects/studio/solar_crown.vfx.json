@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "studio:solar_crown",
+  "seed": 7,
+  "layers": [
+    {
+      "id": "ember",
+      "template": "viccolor:rift",
+      "start": "0t",
+      "params": {
+        "radius": 2.4,
+        "life": "10s",
+        "arms": 8,
+        "spin": -31,
+        "turns": -0.38,
+        "glow": 0.9,
+        "depth": 0.65,
+        "width": 0.17,
+        "count": 600,
+        "size": 0.12,
+        "color": "#FFB21E",
+        "accent": "#FF395C",
+        "fade": "1s",
+        "reveal": "0.5s",
+        "texture": "diamond"
+      }
+    },
+    {
+      "id": "corona",
+      "template": "viccolor:rift",
+      "start": "0t",
+      "params": {
+        "radius": 0.85,
+        "arms": 3,
+        "spin": 88,
+        "color": "#FFF0B5",
+        "accent": "#FF8042",
+        "width": 0.1,
+        "depth": 0.65,
+        "count": 90,
+        "life": "10s",
+        "fade": "1s",
+        "reveal": "0.5s",
+        "size": 0.07,
+        "seed": 91
+      }
+    },
+    {
+      "id": "shards",
+      "template": "viccolor:burst",
+      "start": "10t",
+      "params": {
+        "radius": 0.74,
+        "gravity": 0,
+        "speed": 0.43,
+        "life": "9.5s",
+        "fade": "3s",
+        "color": "#FFBA6BA0",
+        "count": 85,
+        "size": 0.11,
+        "glow": 1.5,
+        "texture": "flare"
+      }
+    }
+  ]
+}

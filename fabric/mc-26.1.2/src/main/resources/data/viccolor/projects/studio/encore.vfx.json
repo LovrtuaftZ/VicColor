@@ -1,0 +1,428 @@
+{
+  "version": 4,
+  "id": "studio:encore",
+  "seed": 6744,
+  "layers": [
+    {
+      "id": "lift_0",
+      "template": "viccolor:fountain",
+      "start": "0t",
+      "params": {
+        "emit": "6t",
+        "rate": 16,
+        "speed": 10,
+        "angle": 2,
+        "gravity": 0,
+        "size": 0.49,
+        "color": "#FC3E81",
+        "material": "light",
+        "texture": "flare",
+        "blend": "alpha",
+        "glow": 1.28,
+        "fade": "16t",
+        "streak": "12t",
+        "tail": "#941DBE",
+        "copies": 9,
+        "spacing": 11.2,
+        "layout": "line",
+        "stagger": "3t",
+        "life": "33t"
+      },
+      "x-viccolor-title": "升空1",
+      "curves": {
+        "z": [
+          ["0t", -5]
+        ]
+      }
+    },
+    {
+      "id": "flower_0",
+      "template": "viccolor:burst",
+      "start": "31t",
+      "params": {
+        "count": 99,
+        "speed": 5.43,
+        "radius": 0.21,
+        "size": 0.62,
+        "color": "#FC3E81",
+        "material": "neon",
+        "texture": "star",
+        "blend": "add",
+        "fade": "24t",
+        "glow": 1.35,
+        "gravity": 2.9,
+        "streak": "8t",
+        "tail": "#941DBE",
+        "copies": 9,
+        "spacing": 11.2,
+        "layout": "line",
+        "stagger": "3t",
+        "life": "65t"
+      },
+      "x-viccolor-title": "花火1",
+      "curves": {
+        "y": [
+          ["0t", 15]
+        ],
+        "z": [
+          ["0t", -5]
+        ],
+        "scale": [
+          ["0t", 0.16, "smooth"],
+          ["23t", 1.06, "smooth"],
+          ["65t", 1.12]
+        ]
+      }
+    },
+    {
+      "id": "dust_0",
+      "template": "viccolor:burst",
+      "start": "35t",
+      "params": {
+        "count": 72,
+        "speed": 3.77,
+        "radius": 0.4,
+        "size": 0.41,
+        "color": "#FFEDD3DF",
+        "material": "light",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "24t",
+        "glow": 1.56,
+        "gravity": 2.1,
+        "copies": 9,
+        "spacing": 11.2,
+        "layout": "line",
+        "stagger": "3t",
+        "life": "57t"
+      },
+      "x-viccolor-title": "散星1",
+      "curves": {
+        "y": [
+          ["0t", 15]
+        ],
+        "z": [
+          ["0t", -5]
+        ]
+      }
+    },
+    {
+      "id": "lift_1",
+      "template": "viccolor:fountain",
+      "start": "35t",
+      "params": {
+        "emit": "6t",
+        "rate": 16,
+        "speed": 15,
+        "angle": 2,
+        "gravity": 0,
+        "size": 0.49,
+        "color": "#3AA5FF",
+        "material": "light",
+        "texture": "flare",
+        "blend": "alpha",
+        "glow": 1.28,
+        "fade": "16t",
+        "streak": "12t",
+        "tail": "#3D29B7",
+        "copies": 8,
+        "spacing": 11.2,
+        "layout": "line",
+        "stagger": "3t",
+        "life": "33t"
+      },
+      "x-viccolor-title": "升空2",
+      "curves": {
+        "z": [
+          ["0t", 1]
+        ]
+      }
+    },
+    {
+      "id": "flower_1",
+      "template": "viccolor:burst",
+      "start": "66t",
+      "params": {
+        "count": 99,
+        "speed": 5.97,
+        "radius": 0.21,
+        "size": 0.62,
+        "color": "#3AA5FF",
+        "material": "neon",
+        "texture": "star",
+        "blend": "add",
+        "fade": "24t",
+        "glow": 1.35,
+        "gravity": 2.9,
+        "streak": "8t",
+        "tail": "#3D29B7",
+        "copies": 8,
+        "spacing": 11.2,
+        "layout": "line",
+        "stagger": "3t",
+        "life": "65t"
+      },
+      "x-viccolor-title": "花火2",
+      "curves": {
+        "y": [
+          ["0t", 23]
+        ],
+        "z": [
+          ["0t", 1]
+        ],
+        "scale": [
+          ["0t", 0.16, "smooth"],
+          ["23t", 1.06, "smooth"],
+          ["65t", 1.12]
+        ]
+      }
+    },
+    {
+      "id": "dust_1",
+      "template": "viccolor:burst",
+      "start": "70t",
+      "params": {
+        "count": 72,
+        "speed": 3.77,
+        "radius": 0.4,
+        "size": 0.41,
+        "color": "#FFEDD3DF",
+        "material": "light",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "24t",
+        "glow": 1.56,
+        "gravity": 2.1,
+        "copies": 8,
+        "spacing": 11.2,
+        "layout": "line",
+        "stagger": "3t",
+        "life": "57t"
+      },
+      "x-viccolor-title": "散星2",
+      "curves": {
+        "y": [
+          ["0t", 23]
+        ],
+        "z": [
+          ["0t", 1]
+        ]
+      }
+    },
+    {
+      "id": "lift_2",
+      "template": "viccolor:fountain",
+      "start": "70t",
+      "params": {
+        "emit": "6t",
+        "rate": 16,
+        "speed": 21,
+        "angle": 2,
+        "gravity": 0,
+        "size": 0.49,
+        "color": "#FFCA4C",
+        "material": "light",
+        "texture": "flare",
+        "blend": "alpha",
+        "glow": 1.28,
+        "fade": "16t",
+        "streak": "12t",
+        "tail": "#FF493C",
+        "copies": 7,
+        "spacing": 11.2,
+        "layout": "line",
+        "stagger": "3t",
+        "life": "33t"
+      },
+      "x-viccolor-title": "升空3",
+      "curves": {
+        "z": [
+          ["0t", 7]
+        ]
+      }
+    },
+    {
+      "id": "flower_2",
+      "template": "viccolor:burst",
+      "start": "101t",
+      "params": {
+        "count": 99,
+        "speed": 6.51,
+        "radius": 0.21,
+        "size": 0.62,
+        "color": "#FFCA4C",
+        "material": "neon",
+        "texture": "star",
+        "blend": "add",
+        "fade": "24t",
+        "glow": 1.35,
+        "gravity": 2.9,
+        "streak": "8t",
+        "tail": "#FF493C",
+        "copies": 7,
+        "spacing": 11.2,
+        "layout": "line",
+        "stagger": "3t",
+        "life": "65t"
+      },
+      "x-viccolor-title": "花火3",
+      "curves": {
+        "y": [
+          ["0t", 31]
+        ],
+        "z": [
+          ["0t", 7]
+        ],
+        "scale": [
+          ["0t", 0.16, "smooth"],
+          ["23t", 1.06, "smooth"],
+          ["65t", 1.12]
+        ]
+      }
+    },
+    {
+      "id": "dust_2",
+      "template": "viccolor:burst",
+      "start": "105t",
+      "params": {
+        "count": 72,
+        "speed": 3.77,
+        "radius": 0.4,
+        "size": 0.41,
+        "color": "#FFEDD3DF",
+        "material": "light",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "24t",
+        "glow": 1.56,
+        "gravity": 2.1,
+        "copies": 7,
+        "spacing": 11.2,
+        "layout": "line",
+        "stagger": "3t",
+        "life": "57t"
+      },
+      "x-viccolor-title": "散星3",
+      "curves": {
+        "y": [
+          ["0t", 31]
+        ],
+        "z": [
+          ["0t", 7]
+        ]
+      }
+    },
+    {
+      "id": "final",
+      "template": "viccolor:field",
+      "start": "119t",
+      "params": {
+        "color": "#FFF2A7",
+        "accent": "#F34E8B",
+        "radius": 41,
+        "depth": 32,
+        "shape": "bloom",
+        "count": 168960,
+        "plane": "xy",
+        "spin": 18,
+        "flow": 114,
+        "size": 0.094,
+        "arms": 49,
+        "turns": 1.2,
+        "noise": 0.16,
+        "glow": 0.68,
+        "reveal": "25t",
+        "fade": "24t",
+        "life": "96t"
+      },
+      "x-viccolor-title": "锦簇花火",
+      "curves": {
+        "y": [
+          ["0t", 33]
+        ],
+        "z": [
+          ["0t", 14]
+        ],
+        "scale": [
+          ["0t", 0.36, "smooth"],
+          ["21t", 0.83, "smooth"],
+          ["36t", 1, "smooth"],
+          ["96t", 1.17]
+        ],
+        "alpha": [
+          ["0t", 0, "sine"],
+          ["24t", 0.43, "sine"],
+          ["48t", 0.69, "sine"],
+          ["72t", 0.44, "sine"],
+          ["96t", 0.06]
+        ]
+      }
+    },
+    {
+      "id": "gold",
+      "template": "viccolor:burst",
+      "start": "134t",
+      "params": {
+        "count": 431,
+        "speed": 9,
+        "radius": 0.16,
+        "size": 0.63,
+        "color": "#FFC165",
+        "material": "light",
+        "texture": "spark",
+        "blend": "alpha",
+        "fade": "24t",
+        "glow": 1.49,
+        "gravity": 2.9,
+        "streak": "9t",
+        "tail": "#FF5085",
+        "life": "82t"
+      },
+      "x-viccolor-title": "金色礼赞",
+      "curves": {
+        "y": [
+          ["0t", 34]
+        ],
+        "z": [
+          ["0t", 4]
+        ]
+      }
+    },
+    {
+      "id": "flash",
+      "template": "viccolor:burst",
+      "start": "137t",
+      "params": {
+        "count": 1,
+        "speed": 0,
+        "radius": 0,
+        "size": 3.1,
+        "color": "#FFE1A5",
+        "material": "light",
+        "texture": "flare",
+        "blend": "add",
+        "fade": "33t",
+        "glow": 1.72,
+        "gravity": 0,
+        "spread": 1.95,
+        "life": "42t"
+      },
+      "x-viccolor-title": "谢幕",
+      "curves": {
+        "y": [
+          ["0t", 34]
+        ],
+        "z": [
+          ["0t", 4]
+        ],
+        "size": [
+          ["0t", 0.4, "sine"],
+          ["10t", 2.2, "sine"],
+          ["21t", 1.1, "sine"],
+          ["32t", 0.27, "sine"],
+          ["42t", 0.02]
+        ]
+      }
+    }
+  ]
+}

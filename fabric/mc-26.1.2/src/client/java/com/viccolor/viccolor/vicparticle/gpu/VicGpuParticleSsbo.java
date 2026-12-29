@@ -312,12 +312,12 @@ final class VicGpuParticleSsbo {
         GlStateManager._glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
     }
 
-    /** Compute 完成后将 GPU 读缓冲同步到 CPU staging（legacy 全量 readback）。 */
-    void downloadParticleBuffer(int activeSlots) {
+    /** Compute 完成后同步到 CPU，容量异常时返回 false，防止把旧缓冲当作本 tick 的结果。 */
+    boolean downloadParticleBuffer(int activeSlots) {
         if (activeSlots <= 0) {
-            return;
+            return true;
         }
-        downloadParticleBufferFromGpu(readParticleSsbo(), activeSlots);
+        return downloadParticleBufferFromGpu(readParticleSsbo(), activeSlots);
     }
 
     void uploadDrawIndices(int indexCount) {
@@ -396,7 +396,8 @@ final class VicGpuParticleSsbo {
 
     private int readParticleSsbo() {
         ensureGpuBuffers();
-        return readIndex == 0 ? particleSsboA : particleSsboB;
+        // 重载后关闭 ping-pong 时，上一帧可能停在 B，但写缓冲已固定为 A。
+        return !pingPongEnabled() || readIndex == 0 ? particleSsboA : particleSsboB;
     }
 
     private int writeParticleSsbo() {
@@ -420,7 +421,7 @@ final class VicGpuParticleSsbo {
         GlStateManager._glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
     }
 
-    private void downloadParticleBufferFromGpu(int bufferId, int activeSlots) {
+    private boolean downloadParticleBufferFromGpu(int bufferId, int activeSlots) {
         ensureGpuBuffers();
         int bytes = activeSlots * VicGpuParticleRecordLayout.RECORD_BYTES;
         int gpuBytes = queryBufferSizeBytes(bufferId);
@@ -431,16 +432,20 @@ final class VicGpuParticleSsbo {
                     gpuBytes,
                     bytes,
                     activeSlots);
-            return;
+            return false;
         }
         particleCpuBuffer.clear();
         particleCpuBuffer.limit(bytes);
         GlStateManager._glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, bufferId);
+        // glGetBufferSubData 是缓冲读回，不能仅依赖相邻 compute 之间的 SHADER_STORAGE 屏障。
+        GL43.glMemoryBarrier(GL43.GL_BUFFER_UPDATE_BARRIER_BIT);
+        VicGpuSyncAudit.onSimMemoryBarrier();
         GL43.glGetBufferSubData(GL43.GL_SHADER_STORAGE_BUFFER, 0, particleCpuBuffer);
         GlStateManager._glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
         VicGpuSimReadbackAudit.onParticleReadback(bytes);
         particleCpuBuffer.position(0);
         particleCpuBuffer.limit(bytes);
+        return true;
     }
 
     /** ping-pong 写缓冲扩容；零读回 growth 时 glCopyBufferSubData 保留已有 sim 状态。 */

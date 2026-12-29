@@ -4,6 +4,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -19,6 +20,8 @@ import net.minecraft.network.chat.Component;
 public final class VicParticleEffectArgumentType implements ArgumentType<String> {
 
     private static final VicParticleEffectArgumentType INSTANCE = new VicParticleEffectArgumentType();
+    private static final DynamicCommandExceptionType MISSING = new DynamicCommandExceptionType(
+            id -> Component.translatable("commands.viccolor.vicparticle.effect_missing", id));
     private static final SimpleCommandExceptionType EXPECTED =
             new SimpleCommandExceptionType(
                     Component.translatable("commands.viccolor.vicparticle.effect_expected"));
@@ -44,8 +47,9 @@ public final class VicParticleEffectArgumentType implements ArgumentType<String>
             throw EXPECTED.createWithContext(reader);
         }
         String id = reader.getString().substring(start, reader.getCursor());
-        if (!ScriptEffectPaths.effectExists(id)) {
-            throw EXPECTED.createWithContext(reader);
+        if (id.length() > VicParticleNetworkMessages.MAX_EXPR || !ScriptEffectPaths.effectExists(id)) {
+            reader.setCursor(start);
+            throw MISSING.createWithContext(reader, id.substring(0, Math.min(id.length(), 100)));
         }
         return ScriptEffectPaths.normalizeId(id);
     }

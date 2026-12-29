@@ -47,7 +47,9 @@ public final class VicParticleGpuSimEligibility {
         if (!VicGpuComputePipeline.isRuntimeEnabled()) {
             return Optional.empty();
         }
-        if (motionPresetLiteralGpu) {
+        // 固定运动预设不意味着颜色与尺寸也固定，动态通道仍须编译或回退 CPU。
+        if (motionPresetLiteralGpu
+                && allLiteralOnly(exprColorR, exprColorG, exprColorB, exprColorA, exprParticleScale)) {
             return Optional.of(
                     new VicGpuSingleGpuProfile(VicGpuSingleGpuProfile.LITERAL_PROGRAM_ID, false));
         }

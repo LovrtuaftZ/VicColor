@@ -97,7 +97,11 @@ public final class VicParticleStats {
                 String.format(
                         " cpuTick=%.2fms route=%s",
                         stats.cpuTickMs(), stats.renderRoute()));
-        if (stats.frustumCull()) {
+        if (stats.billboardPath() == VicGpuPerformanceMonitor.BillboardPath.QUAD_STATE) {
+            lines.add(String.format(
+                    " quads: alive=%d skipped=%d submitted=%d",
+                    stats.cullScanned(), stats.cullCulled(), stats.cullVisible()));
+        } else if (stats.frustumCull()) {
             lines.add(
                     String.format(
                             " cull: on visible=%d culled=%d indirect=%d (scanned=%d)",

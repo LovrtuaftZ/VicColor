@@ -47,12 +47,14 @@ loom {
 }
 
 dependencies {
+    implementation project(':common')
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     def graalVersion = '24.1.2'
     def bouncyVersion = '1.78.1'
+    testImplementation 'junit:junit:4.13.2'
 
     lib 'net.objecthunter:exp4j:0.4.8'
     lib "org.graalvm.polyglot:polyglot:${graalVersion}"
@@ -88,19 +90,108 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 25
 }
 
+// Test spawn packets and the client-side CPU state in a separate game directory.
+sourceSets.test.compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.client.runtimeClasspath
+
+// Keep the workshop files in their published format. They are fixtures only for the test runtime.
+tasks.named('processTestResources') {
+    from(rootProject.file('examples/projects/local')) {
+        include '*.vfx.json'
+        into 'workshop'
+    }
+}
+
+test {
+    dependsOn ':common:test'
+    exclude '**/VicParticleBenchmark.class'
+}
+
+// Hardware timings should be collected on demand in a fresh process, outside the normal test suite.
+tasks.register('particleBenchmark', Test) {
+    group = 'verification'
+    description = 'Measure VicColor spawn, CPU update and quad extraction in an isolated JVM.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    include '**/VicParticleBenchmark.class'
+    systemProperty 'viccolor.benchmark.cacheMiB', providers.gradleProperty('vicShapeCacheMiB').getOrElse('32')
+    testLogging.showStandardStreams = true
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf('Measurements are specific to the current machine') { true }
+}
+
+apply from: rootProject.file('gradle/unicode-test-classpath.gradle')
+
+tasks.withType(Test).configureEach {
+    boolean benchmark = name == 'particleBenchmark'
+    useJUnit()
+    workingDir = layout.buildDirectory.dir(benchmark ? 'particle-benchmark' : 'particle-test').get().asFile
+    doFirst { workingDir.mkdirs() }
+    systemProperty 'java.awt.headless', 'true'
+    maxHeapSize = benchmark ? '2g' : '1g'
+}
+
 java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
 }
 
+// Truffle 和 GraalPy 在多个依赖里提供同一个 SPI。直接对整个 fat jar 去重会丢失
+// DebuggerInstrumentProvider 等条目，导致发行版启动时不可用，开发环境却能正常运行。
+def serviceDirectory = layout.buildDirectory.dir('generated/viccolor/services')
+def mergeVicServices = tasks.register('mergeVicServices') {
+    def libraries = configurations.lib
+    inputs.files(libraries)
+    outputs.dir(serviceDirectory)
+    doLast {
+        File directory = serviceDirectory.get().asFile
+        project.delete(directory)
+        def services = new TreeMap<String, Set<String>>()
+        libraries.each { library ->
+            new java.util.zip.ZipFile(library).withCloseable { archive ->
+                archive.entries().each { entry ->
+                    // Retain each library's own notices even when several archives use the same path.
+                    if (!entry.directory && entry.name ==~ /(?i)(META-INF\/)?(LICEN[SC]E|NOTICE|COPYRIGHT|THIRD[-_ ]?PARTY)[^\/\\]*/) {
+                        def notice = new File(directory, "META-INF/licenses/${library.name}/${entry.name}")
+                        notice.parentFile.mkdirs()
+                        archive.getInputStream(entry).withCloseable { input ->
+                            notice.withOutputStream { output -> output << input }
+                        }
+                    }
+                    if (entry.name ==~ /META-INF\/services\/[\w.$]+/) {
+                        def providers = services.computeIfAbsent(entry.name) { new LinkedHashSet<String>() }
+                        archive.getInputStream(entry).withReader('UTF-8') { reader ->
+                            reader.eachLine { line ->
+                                String provider = line.replaceFirst(/#.*/, '').trim()
+                                if (provider) providers.add(provider)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        services.each { path, providers ->
+            def file = new File(directory, path)
+            file.parentFile.mkdirs()
+            file.setText(providers.join('\n') + '\n', 'UTF-8')
+        }
+    }
+}
+
+tasks.named('sourcesJar') {
+    from(rootProject.file('LICENSE'))
+    from(project(':common').sourceSets.main.allSource)
+}
+
 jar {
+    from(rootProject.file('LICENSE'))
+    from(project(':common').sourceSets.main.output)
     dependsOn configurations.lib
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from {
-        configurations.lib.collect {
-            zipTree(it)
-        }
+    from(mergeVicServices)
+    from({ configurations.lib.collect { zipTree(it) } }) {
+        exclude 'META-INF/services/**', 'LICENSE'
     }
     // 嵌入 BouncyCastle 等已签名 JAR 时必须剔除签名元数据，否则运行时读取
     // viccolor.mixins.json 等资源会触发 Invalid signature file digest。

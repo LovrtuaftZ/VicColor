@@ -34,18 +34,8 @@ public final class VicParticleImageArgumentType implements ArgumentType<String> 
 
     @Override
     public String parse(StringReader reader) throws CommandSyntaxException {
-        reader.skipWhitespace();
-        if (!reader.canRead()) {
-            throw EMPTY.createWithContext(reader);
-        }
-        int start = reader.getCursor();
-        while (reader.canRead() && !Character.isWhitespace(reader.peek())) {
-            reader.skip();
-        }
-        if (reader.getCursor() == start) {
-            throw EMPTY.createWithContext(reader);
-        }
-        return reader.getString().substring(start, reader.getCursor());
+        return VicParticleArgumentStrings.readResource(
+                reader, EMPTY, VicParticleNetworkMessages.MAX_DATA_FILE, false);
     }
 
     @Override
@@ -53,7 +43,7 @@ public final class VicParticleImageArgumentType implements ArgumentType<String> 
             CommandContext<S> context, SuggestionsBuilder builder) {
         return VicParticleConfigFileSuggestions.suggestIds(
                 builder,
-                "sprite.png",
+                null,
                 VicParticleConfigFileSuggestions.scanFileNames(
                         VicParticleImagePaths.imagesDirectory(),
                         ".png",
@@ -61,7 +51,8 @@ public final class VicParticleImageArgumentType implements ArgumentType<String> 
                         ".jpeg",
                         ".gif",
                         ".bmp",
-                        ".webp"));
+                        ".webp"),
+                this);
     }
 
     @Override

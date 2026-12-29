@@ -1,0 +1,136 @@
+{
+  "version": 3,
+  "id": "studio:blush",
+  "seed": 923,
+  "layers": [
+    {
+      "id": "heart",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "heart",
+        "color": "#FF407FEC",
+        "accent": "#FFB9CF",
+        "plane": "view",
+        "radius": 0.63,
+        "depth": 0.086,
+        "lobes": 3,
+        "twist": 2,
+        "strands": 2,
+        "spin": 0,
+        "flow": 55,
+        "count": 160,
+        "beads": 7,
+        "width": 0.046,
+        "size": 0.109,
+        "texture": "star",
+        "material": "neon",
+        "glow": 1.12,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "120t"
+      },
+      "x-viccolor-title": "心跳",
+      "curves": {
+        "scale": [
+          ["0t", 0.28, "smooth"],
+          ["14t", 1.12, "smooth"],
+          ["21t", 1, "smooth"],
+          ["31t", 1.12, "smooth"],
+          ["38t", 0.96, "smooth"],
+          ["57t", 1, "smooth"],
+          ["66t", 1.14, "smooth"],
+          ["73t", 0.96, "smooth"],
+          ["85t", 1.12, "smooth"],
+          ["93t", 1, "smooth"],
+          ["106t", 1, "smooth"],
+          ["120t", 0.42]
+        ],
+        "y": [
+          ["0t", -0.22, "sine"],
+          ["30t", 0.06, "sine"],
+          ["60t", 0, "sine"],
+          ["90t", 0.08, "sine"],
+          ["120t", 0.31]
+        ]
+      }
+    },
+    {
+      "id": "echo",
+      "template": "viccolor:weave",
+      "start": "8t",
+      "params": {
+        "shape": "heart",
+        "color": "#FF7C9CCE",
+        "accent": "#FFDF94",
+        "plane": "view",
+        "radius": 0.37,
+        "depth": 0.034,
+        "lobes": 2,
+        "twist": 1,
+        "strands": 1,
+        "spin": 0,
+        "flow": -52,
+        "count": 120,
+        "beads": 0,
+        "width": 0.027,
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "110t"
+      },
+      "x-viccolor-title": "心声",
+      "curves": {
+        "scale": [
+          ["0t", 0.42, "sine"],
+          ["28t", 1, "sine"],
+          ["55t", 0.88, "sine"],
+          ["82t", 1.12, "sine"],
+          ["110t", 0.9]
+        ],
+        "roll": [
+          ["0t", -10, "sine"],
+          ["37t", 7, "sine"],
+          ["73t", -4, "sine"],
+          ["110t", 9]
+        ],
+        "y": [
+          ["0t", 0.02]
+        ]
+      }
+    },
+    {
+      "id": "dust",
+      "template": "viccolor:burst",
+      "start": "3t",
+      "params": {
+        "count": 27,
+        "speed": 0.39,
+        "radius": 0.48,
+        "size": 0.088,
+        "color": "#FFBCA3CA",
+        "material": "neon",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "18t",
+        "glow": 1,
+        "gravity": -0.14,
+        "life": "36t"
+      },
+      "x-viccolor-title": "星尘",
+      "plays": 3,
+      "gap": "3t",
+      "curves": {
+        "alpha": [
+          ["0t", 0, "smooth"],
+          ["10t", 0.92, "smooth"],
+          ["24t", 0.75, "smooth"],
+          ["36t", 0]
+        ]
+      }
+    }
+  ]
+}

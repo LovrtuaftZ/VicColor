@@ -1,6 +1,9 @@
 package com.viccolor.viccolor.vicparticle;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.objecthunter.exp4j.Expression;
 import net.objecthunter.exp4j.ExpressionBuilder;
 
@@ -9,7 +12,19 @@ import net.objecthunter.exp4j.ExpressionBuilder;
  */
 public final class VicParticleCompiledFormula {
 
-    final Optional<Expression> expression;
+    // exp4j mutations must never cross worker threads. Retain only a bounded set per worker.
+    private static final ThreadLocal<Map<Expression, Expression>> WORKER_EXPRESSIONS =
+            ThreadLocal.withInitial(() -> new LinkedHashMap<>(32, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<Expression, Expression> entry) {
+                    return size() > 32;
+                }
+            });
+    private static final Set<String> SAMPLE_INPUTS = Set.of(
+            "t_sample", "sampleIndex", "sampleRate", "sampleStart", "sampleEnd", "sampleStep");
+    private final Expression template;
+    private final VicParticleBindings.Variable[] inputs;
+    private final boolean sampleInvariant;
     private final Double literal;
     private final String rawSource;
     /** 非空非字面量公式且 exp4j 编译失败时为 true。 */
@@ -17,7 +32,12 @@ public final class VicParticleCompiledFormula {
 
     private VicParticleCompiledFormula(
             Optional<Expression> expression, Double literal, String rawSource, boolean compileFailed) {
-        this.expression = expression;
+        template = expression.orElse(null);
+        Set<String> names = template == null ? Set.of() : template.getVariableNames();
+        inputs = names.stream().map(VicParticleBindings.VARIABLES::get).filter(java.util.Objects::nonNull)
+                .toArray(VicParticleBindings.Variable[]::new);
+        // Only pure math functions are registered by VicParticleExpressionUtil.
+        sampleInvariant = !compileFailed && SAMPLE_INPUTS.containsAll(names);
         this.literal = literal;
         this.rawSource = rawSource;
         this.compileFailed = compileFailed;
@@ -54,7 +74,8 @@ public final class VicParticleCompiledFormula {
 
     private static Optional<Double> tryParseLiteral(String s) {
         try {
-            return Optional.of(Double.parseDouble(s));
+            double value = Double.parseDouble(s);
+            return Double.isFinite(value) ? Optional.of(value) : Optional.empty();
         } catch (NumberFormatException ex) {
             return Optional.empty();
         }
@@ -62,22 +83,22 @@ public final class VicParticleCompiledFormula {
 
     /** 运动缺省 0；颜色缺省 1。 */
     public boolean isDefaultChannel() {
-        return expression.isEmpty() && literal != null;
+        return template == null && literal != null;
     }
 
     /** 是否使用用户给出的整体平移公式（非 {@code -}/{@code _} 缺省）。 */
     public boolean usesMotionFormula() {
-        return expression.isPresent() || (literal != null && !isDefaultChannel());
+        return template != null || (literal != null && !isDefaultChannel());
     }
 
     /** global 四通道均为缺省 1.0、无变量表达式。 */
     public boolean isUnityDefault() {
-        return expression.isEmpty() && literal != null && Math.abs(literal - 1d) < 1e-12;
+        return template == null && literal != null && Math.abs(literal - 1d) < 1e-12;
     }
 
     /** 无 exp4j 变量、字面量或缺省通道（GPU Compute 可用）。 */
     public boolean isLiteralOnlyChannel() {
-        return !compileFailed && expression.isEmpty();
+        return !compileFailed && template == null;
     }
 
     /** 原始公式文本（GPU 编译签名用）。 */
@@ -94,14 +115,35 @@ public final class VicParticleCompiledFormula {
     }
 
     public boolean hasExpression() {
-        return expression.isPresent();
+        return template != null;
+    }
+
+    public boolean isSampleInvariant() {
+        return sampleInvariant;
+    }
+
+    private double evaluate(VicParticleBindings bindings, double fallback) {
+        if (template == null) {
+            return fallback;
+        }
+        Expression worker = WORKER_EXPRESSIONS.get().computeIfAbsent(template, Expression::new);
+        for (VicParticleBindings.Variable input : inputs) {
+            input.bind(worker, bindings);
+        }
+        try {
+            double result = worker.evaluate();
+            return Double.isFinite(result) ? result : fallback;
+        } catch (ArithmeticException ex) {
+            // A pole at one sample must not abort an entire animation or the client tick.
+            return fallback;
+        }
     }
 
     public double evalMotion(VicParticleBindings bindings) {
         if (literal != null) {
             return literal;
         }
-        return expression.map(ex -> VicParticleExpressionUtil.eval(ex, bindings)).orElse(0d);
+        return evaluate(bindings, 0d);
     }
 
     public float evalColorChannel(VicParticleBindings bindings) {
@@ -109,7 +151,7 @@ public final class VicParticleCompiledFormula {
         if (literal != null) {
             value = literal;
         } else {
-            value = expression.map(ex -> VicParticleExpressionUtil.eval(ex, bindings)).orElse(1d);
+            value = evaluate(bindings, 1d);
         }
         return clamp01(value);
     }
@@ -120,7 +162,7 @@ public final class VicParticleCompiledFormula {
         if (literal != null) {
             value = literal;
         } else {
-            value = expression.map(ex -> VicParticleExpressionUtil.eval(ex, bindings)).orElse(1d);
+            value = evaluate(bindings, 1d);
         }
         if (Double.isNaN(value) || Double.isInfinite(value)) {
             return 1f;

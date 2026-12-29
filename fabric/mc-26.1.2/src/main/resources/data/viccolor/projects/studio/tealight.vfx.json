@@ -1,0 +1,95 @@
+{
+  "version": 2,
+  "id": "studio:tealight",
+  "seed": 962,
+  "layers": [
+    {
+      "id": "shell",
+      "template": "viccolor:silk",
+      "start": "0t",
+      "params": {
+        "shape": "dome",
+        "color": "#FA6C287D",
+        "accent": "#FFD16AB8",
+        "radius": 0.52,
+        "depth": 0.75,
+        "plane": "xz",
+        "lobes": 9,
+        "spin": 12,
+        "flow": 60,
+        "bend": 0.2,
+        "twist": 0.05,
+        "width": 0.87,
+        "count": 56,
+        "material": "glass",
+        "glow": 0.71,
+        "blend": "alpha",
+        "reveal": "21t",
+        "fade": "22t",
+        "life": "160t"
+      },
+      "x-viccolor-title": "琥珀灯罩",
+      "curves": {
+        "y": [
+          ["0t", -0.27]
+        ]
+      }
+    },
+    {
+      "id": "insects",
+      "template": "viccolor:weave",
+      "start": "3t",
+      "params": {
+        "shape": "orbit",
+        "color": "#FF873096",
+        "accent": "#FFEFAFD2",
+        "plane": "xz",
+        "radius": 0.61,
+        "depth": 0.39,
+        "lobes": 1,
+        "twist": 1,
+        "strands": 3,
+        "spin": 42,
+        "flow": 138,
+        "count": 96,
+        "beads": 3,
+        "width": 0.011,
+        "size": 0.137,
+        "texture": "orb",
+        "material": "neon",
+        "glow": 1.32,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "156t"
+      },
+      "x-viccolor-title": "绕灯流萤"
+    },
+    {
+      "id": "ember",
+      "template": "viccolor:fountain",
+      "start": "8t",
+      "params": {
+        "emit": "125t",
+        "rate": 18,
+        "speed": 0.77,
+        "angle": 16,
+        "gravity": -0.03,
+        "size": 0.103,
+        "color": "#FFCA60",
+        "material": "neon",
+        "texture": "flare",
+        "blend": "alpha",
+        "glow": 1.2,
+        "fade": "13t",
+        "life": "26t"
+      },
+      "x-viccolor-title": "灯芯",
+      "curves": {
+        "y": [
+          ["0t", -0.26]
+        ]
+      }
+    }
+  ]
+}

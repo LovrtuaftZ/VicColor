@@ -1,6 +1,7 @@
 package com.viccolor.viccolor.vicparticle.gpu;
 
 import com.mojang.logging.LogUtils;
+import com.viccolor.viccolor.vfx.FxRenderer;
 import com.viccolor.viccolor.vicparticle.refresh.VicRefreshPointRenderer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.state.level.ParticlesRenderState;
@@ -15,6 +16,8 @@ public final class VicGpuParticleExtractBridge {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static boolean loggedDebugOnce;
+    private static final int MAX_REUSABLE_QUADS = 65_536;
+    private static QuadParticleRenderState previous;
 
     private VicGpuParticleExtractBridge() {}
 
@@ -22,28 +25,25 @@ public final class VicGpuParticleExtractBridge {
         if (particlesRenderState == null || camera == null) {
             return;
         }
-
-        QuadParticleRenderState quadState = new QuadParticleRenderState();
-        int billboardCount = VicGpuParticleRenderer.extractBillboards(quadState, camera, partialTick);
-        int refreshCount = VicRefreshPointRenderer.extractPoints(quadState, camera, partialTick);
-
-        if (quadState.isEmpty()) {
-            VicGpuPerformanceMonitor.recordBillboardFrame(
-                    VicGpuPerformanceMonitor.BillboardPath.NONE, 0);
-            VicGpuPerformanceMonitor.recordRefreshFrame(
-                    VicGpuPerformanceMonitor.RefreshPath.NONE, 0, 0, 0, 0);
+        if (VicRenderFrameGuard.wasBillboardRendered() && VicRenderFrameGuard.wasRefreshRendered()) {
             return;
         }
 
-        particlesRenderState.add(quadState);
+        QuadParticleRenderState quadState = acquireState();
+        int billboardCount = VicGpuParticleRenderer.extractBillboards(quadState, camera, partialTick);
+        int refreshCount = VicRefreshPointRenderer.extractPoints(quadState, camera, partialTick);
+        int rodCount = FxRenderer.extractRods(quadState, camera, partialTick);
 
-        int total = billboardCount + refreshCount;
-        VicGpuPerformanceMonitor.recordBillboardFrame(
-                VicGpuPerformanceMonitor.BillboardPath.LEGACY, billboardCount);
-        if (refreshCount > 0) {
-            VicGpuPerformanceMonitor.recordRefreshFrame(
-                    VicGpuPerformanceMonitor.RefreshPath.REFRESH_BUFFER, refreshCount, 0, 0, 0);
+        VicGpuPerformanceMonitor.recordRefreshFrame(
+                refreshCount > 0
+                        ? VicGpuPerformanceMonitor.RefreshPath.REFRESH_BUFFER
+                        : VicGpuPerformanceMonitor.RefreshPath.NONE,
+                refreshCount, 0, 0, 0);
+        if (quadState.isEmpty()) {
+            return;
         }
+
+        submit(particlesRenderState, quadState, billboardCount + refreshCount + rodCount);
 
         if (VicGpuComputeConfig.debug() && !loggedDebugOnce) {
             loggedDebugOnce = true;
@@ -54,7 +54,25 @@ public final class VicGpuParticleExtractBridge {
         }
     }
 
+    // LevelRenderer owns a submitted state until ParticlesRenderState.reset() clears it.
+    // Never clear an in-flight frame here, even when a second camera extracts in the same tick.
+    static QuadParticleRenderState acquireState() {
+        var state = previous;
+        previous = null;
+        return state != null && state.isEmpty() ? state : new QuadParticleRenderState();
+    }
+
+    static void submit(ParticlesRenderState owner, QuadParticleRenderState state, int count) {
+        owner.add(state);
+        previous = count <= MAX_REUSABLE_QUADS ? state : null;
+    }
+
+    static void reset() {
+        previous = null;
+    }
+
     static void onShaderPackToggled() {
+        reset();
         loggedDebugOnce = false;
     }
 }

@@ -480,9 +480,11 @@ public final class VicParticleAssetDefinitions {
                     VicParticleAssetCategory.IMAGE,
                     "sequence",
                     VicParticleAssetKind.IMAGE,
-                    VicParticleDedicatedParamDef.stringRequired("sequenceId"),
-                    VicParticleDedicatedParamDef.dbl("fps", 24.0),
-                    VicParticleDedicatedParamDef.integer("loop", 1));
+                    VicParticleDedicatedParamDef.sequenceId("sequenceId"),
+                    VicParticleDedicatedParamDef.dbl(
+                            "fps", VicParticleCommandDefaults.SEQUENCE_FPS),
+                    VicParticleDedicatedParamDef.integer(
+                            "loop", VicParticleCommandDefaults.SEQUENCE_LOOP));
 
     public static final VicParticleAssetSubStyleDef HUD_TEXT =
             register(

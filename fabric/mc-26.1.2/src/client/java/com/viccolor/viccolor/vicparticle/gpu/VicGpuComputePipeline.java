@@ -3,6 +3,7 @@ package com.viccolor.viccolor.vicparticle.gpu;
 import com.viccolor.viccolor.vicparticle.SingleParticle;
 import com.viccolor.viccolor.vicparticle.VicParticleManager;
 import com.viccolor.viccolor.vicparticle.cpu.VicParticleLifecycleBuckets;
+import com.viccolor.viccolor.vicparticle.cpu.VicParticleObjectPools;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL43;
 
@@ -45,11 +46,16 @@ public final class VicGpuComputePipeline {
      * ClientTick END（await 异步 CPU tick 之后）：按程序分派 compute 并同步实例。
      */
     public static void tickEndAndSync(VicParticleLifecycleBuckets<SingleParticle> singles) {
-        if (!isRuntimeEnabled()) {
+        if (singles.size() == 0) {
             return;
         }
         int activeSlots = VicGpuParticleSimPool.highWaterMark();
         if (activeSlots <= 0) {
+            return;
+        }
+        if (!isRuntimeEnabled()) {
+            // F3+T 切换配置或重载着色器失败时，上一 tick 的结果仍保存在 Java 实例。
+            resumeCpuSimulation(singles);
             return;
         }
 
@@ -59,16 +65,31 @@ public final class VicGpuComputePipeline {
             return;
         }
 
-        VicGpuParticleSimPool.uploadForCompute(activeSlots);
-
-        int[] programIds = VicGpuParticleSimPool.collectActiveProgramIds();
         long worldTick = VicParticleManager.worldTick();
+        if (VicGpuRenderRouting.usesQuadState() && VicGpuParticleSimPool.isCpuBufferDirty()) {
+            // 这一 tick 中途到达的 single 尚未经历时钟推进，寿命为 1 时也应能显示第 0 帧。
+            for (int i = 0; i < singles.size(); i++) {
+                SingleParticle particle = singles.get(i);
+                if (particle.usesGpuSim() && particle.gpuSimStartTick() == worldTick) {
+                    VicGpuParticleSimPool.deferNewbornSlot(particle.gpuSimSlot());
+                }
+            }
+        }
+        int[] programIds = VicGpuParticleSimPool.collectActiveProgramIds();
+        if (programIds.length == 0) {
+            // 本帧只有刚出生的实例，恢复 CPU 标志即可，避免无效的上传和读回。
+            syncAllGpuSingles(singles);
+            return;
+        }
+        VicGpuParticleSimPool.uploadForCompute(activeSlots);
         int groups = (activeSlots + 63) / 64;
 
         for (int programId : programIds) {
             VicGpuBoundComputeProgram program = VicGpuComputeProgramCache.program(programId);
             if (program == null || !program.isValid()) {
-                continue;
+                runtimeEnabled = false;
+                resumeCpuSimulation(singles);
+                return;
             }
             VicGpuGlDebugLabels.pushGroup("VicColor sim compute");
             try {
@@ -88,20 +109,35 @@ public final class VicGpuComputePipeline {
             VicGpuParticleSimPool.ssbo().swapPingPongAfterCompute();
         }
 
-        VicGpuSimReadbackAudit.onComputeDispatch(activeSlots);
-
         if (VicGpuComputeConfig.enableSimZeroReadback()) {
-            if (VicGpuComputeConfig.useGpuSimSsboDrawPath()) {
-                syncGpuSinglesLifecycleOnly(singles, worldTick);
-            } else {
-                // Iris Legacy：tick 末仅 lifecycle；位置 readback 推迟到 prepareClientRender（紧邻绘制，混场更稳）
-                syncGpuSinglesLifecycleOnly(singles, worldTick);
-            }
+            syncGpuSinglesLifecycleOnly(singles, worldTick);
         } else {
-            VicGpuParticleSimPool.ssbo().downloadParticleBuffer(activeSlots);
+            if (!VicGpuParticleSimPool.ssbo().downloadParticleBuffer(activeSlots)) {
+                runtimeEnabled = false;
+                resumeCpuSimulation(singles);
+                return;
+            }
             syncAllGpuSingles(singles);
             VicGpuParticleSimPool.onGpuReadbackSynced();
         }
+        VicGpuSimReadbackAudit.onComputeDispatch(activeSlots);
+    }
+
+    /** CPU 调度器本 tick 跳过了 GPU 粒子。在主线程移交槽位并补一次未执行的更新。 */
+    private static void resumeCpuSimulation(VicParticleLifecycleBuckets<SingleParticle> singles) {
+        singles.prepareDeadFlags();
+        for (int i = 0; i < singles.size(); i++) {
+            SingleParticle particle = singles.get(i);
+            if (!particle.usesGpuSim()) {
+                continue;
+            }
+            boolean tickDue = particle.gpuSimStartTick() < VicParticleManager.worldTick();
+            particle.resumeCpuAfterGpu();
+            if (!particle.instance().isAlive() || (tickDue && !particle.tick())) {
+                singles.markDead(i);
+            }
+        }
+        singles.compact(VicParticleObjectPools::releaseSingle);
     }
 
     /**
@@ -160,22 +196,30 @@ public final class VicGpuComputePipeline {
 
     private static void syncAllGpuSingles(VicParticleLifecycleBuckets<SingleParticle> singles) {
         int count = singles.size();
+        boolean hasDeaths = false;
         for (int i = 0; i < count; i++) {
             SingleParticle particle = singles.get(i);
             if (!particle.usesGpuSim()) {
                 continue;
             }
             int slot = particle.gpuSimSlot();
-            if (!VicGpuParticleSimPool.isSlotActive(slot)) {
-                particle.releaseGpuSim();
-                continue;
+            if (VicGpuParticleSimPool.isSlotActive(slot)) {
+                VicGpuParticleSimPool.syncSlotToInstance(slot, particle.instance());
+            } else {
+                particle.instance().remove();
             }
-            VicGpuParticleSimPool.syncSlotToInstance(slot, particle.instance());
             if (!particle.instance().isAlive()) {
-                particle.releaseGpuSim();
+                // 所有死亡标志读取完才能归还槽位，避免同批后续粒子失去槽位后又从 CPU 复活。
+                if (!hasDeaths) {
+                    singles.prepareDeadFlags();
+                    hasDeaths = true;
+                }
+                singles.markDead(i);
             }
         }
-        VicGpuParticleSimPool.compactDeadSlots();
+        if (hasDeaths) {
+            singles.compact(VicParticleObjectPools::releaseSingle);
+        }
     }
 
     /**
@@ -184,7 +228,7 @@ public final class VicGpuComputePipeline {
      */
     public static void resyncLiveGpuSinglesAfterDrawPathChange(
             VicParticleLifecycleBuckets<SingleParticle> singles) {
-        if (!isRuntimeEnabled()) {
+        if (VicGpuRenderRouting.usesQuadState() || !isRuntimeEnabled()) {
             return;
         }
         int activeSlots = VicGpuParticleSimPool.highWaterMark();

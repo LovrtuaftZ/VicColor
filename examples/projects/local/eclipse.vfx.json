@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "id": "local:eclipse",
+  "seed": 38,
+  "layers": [
+    {
+      "id": "rise",
+      "template": "viccolor:fountain",
+      "start": "0t",
+      "params": {
+        "life": "32t",
+        "rate": 64,
+        "emit": "2.2s",
+        "speed": 8.4,
+        "gravity": 10.8,
+        "angle": 14,
+        "size": 0.084,
+        "glow": 1.1,
+        "texture": "diamond",
+        "streak": "7t",
+        "color": "#99F9FF",
+        "tail": "#3563FB",
+        "fade": "0.6s",
+        "seed": 42
+      }
+    },
+    {
+      "id": "tide",
+      "template": "viccolor:rift",
+      "start": "3t",
+      "params": {
+        "life": "88t",
+        "radius": 3.68,
+        "arms": 5,
+        "spin": 55,
+        "turns": 0.87,
+        "plane": "xz",
+        "depth": 0.7,
+        "width": 0.17,
+        "count": 275,
+        "size": 0.095,
+        "color": "#51FBD8",
+        "accent": "#4570FF",
+        "glow": 0.98,
+        "veil": 0,
+        "reveal": "1.35s",
+        "seed": 127
+      },
+      "curves": {
+        "opacity": [
+          [
+            "0t",
+            0.06
+          ],
+          [
+            "18t",
+            1
+          ],
+          [
+            "44t",
+            0.92
+          ],
+          [
+            "63t",
+            0.42
+          ],
+          [
+            "88t",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sun",
+      "template": "viccolor:rift",
+      "start": "13t",
+      "params": {
+        "life": "78t",
+        "radius": 3.16,
+        "arms": 3,
+        "spin": 32,
+        "turns": 1.26,
+        "depth": 1.15,
+        "width": 0.3,
+        "veil": 0.94,
+        "count": 430,
+        "texture": "flare",
+        "size": 0.115,
+        "color": "#FFD893",
+        "accent": "#FF385E",
+        "glow": 1.08,
+        "reveal": "1.65s",
+        "fade": ".55s",
+        "seed": 81
+      }
+    },
+    {
+      "id": "dial",
+      "template": "viccolor:ring",
+      "start": "21t",
+      "params": {
+        "life": "67t",
+        "radius": 3.37,
+        "plane": "view",
+        "count": 36,
+        "color": "#FFE2B6DE",
+        "reveal": "1.85s",
+        "direction": "reverse",
+        "texture": "diamond",
+        "size": 0.176,
+        "glow": 1.1,
+        "fade": ".5s"
+      }
+    },
+    {
+      "id": "stardust",
+      "template": "viccolor:burst",
+      "start": "32t",
+      "params": {
+        "life": "58t",
+        "radius": 1.62,
+        "speed": 0.68,
+        "gravity": 0,
+        "count": 110,
+        "texture": "star",
+        "size": 0.09,
+        "color": "#C4ECFF",
+        "glow": 1.12,
+        "seed": 30
+      },
+      "curves": {
+        "opacity": [
+          [
+            "0t",
+            0
+          ],
+          [
+            "12t",
+            0.8
+          ],
+          [
+            "33t",
+            1
+          ],
+          [
+            "58t",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "heart",
+      "template": "viccolor:rift",
+      "start": "52t",
+      "params": {
+        "life": "39t",
+        "radius": 0.91,
+        "arms": 7,
+        "spin": -124,
+        "turns": -0.36,
+        "width": 0.096,
+        "depth": 0.45,
+        "veil": 0.2,
+        "count": 95,
+        "size": 0.065,
+        "color": "#E7FEFF",
+        "accent": "#60BFFF",
+        "glow": 1.05,
+        "reveal": "1.05s",
+        "fade": ".45s",
+        "seed": 9
+      }
+    },
+    {
+      "id": "flash",
+      "template": "viccolor:burst",
+      "start": "76t",
+      "params": {
+        "life": "21t",
+        "count": 1,
+        "radius": 0,
+        "speed": 0,
+        "gravity": 0,
+        "size": 2.2,
+        "texture": "flare",
+        "color": "#FFF8D6",
+        "glow": 2.1,
+        "blend": "add"
+      },
+      "curves": {
+        "opacity": [
+          [
+            "0t",
+            0
+          ],
+          [
+            "4t",
+            0.32
+          ],
+          [
+            "7t",
+            1
+          ],
+          [
+            "10t",
+            0.35
+          ],
+          [
+            "21t",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "gold",
+      "template": "viccolor:burst",
+      "start": "82t",
+      "params": {
+        "life": "46t",
+        "radius": 0.54,
+        "count": 124,
+        "speed": 4.37,
+        "gravity": 2.4,
+        "size": 0.186,
+        "streak": "14t",
+        "color": "#FFE7AC",
+        "tail": "#FF375A",
+        "texture": "star",
+        "glow": 1.25,
+        "fade": "1.2s",
+        "seed": 72
+      }
+    },
+    {
+      "id": "rose",
+      "template": "viccolor:burst",
+      "start": "85t",
+      "params": {
+        "life": "47t",
+        "radius": 0.32,
+        "count": 87,
+        "speed": 3.34,
+        "gravity": 1.15,
+        "size": 0.155,
+        "streak": "9t",
+        "color": "#FF91D2",
+        "tail": "#5624FF",
+        "texture": "orb",
+        "glow": 1.15,
+        "fade": "1.2s",
+        "seed": 7
+      }
+    },
+    {
+      "id": "ashes",
+      "template": "viccolor:burst",
+      "start": "89t",
+      "params": {
+        "life": "55t",
+        "radius": 0.25,
+        "count": 122,
+        "speed": 2.33,
+        "gravity": 1.16,
+        "size": 0.098,
+        "texture": "diamond",
+        "color": "#94F4FF",
+        "glow": 1.15,
+        "fade": "1.5s",
+        "seed": 106
+      }
+    },
+    {
+      "id": "wave",
+      "template": "viccolor:rift",
+      "start": "88t",
+      "params": {
+        "life": "34t",
+        "radius": 5.4,
+        "plane": "xz",
+        "arms": 2,
+        "turns": 0.13,
+        "depth": 0.55,
+        "width": 0.1,
+        "spin": 38,
+        "veil": 0,
+        "count": 110,
+        "size": 0.09,
+        "color": "#59BAFF",
+        "accent": "#C8E7FF",
+        "glow": 1.1,
+        "reveal": ".8s",
+        "seed": 89
+      },
+      "curves": {
+        "opacity": [
+          [
+            "0t",
+            0
+          ],
+          [
+            "6t",
+            0.57
+          ],
+          [
+            "14t",
+            0.5
+          ],
+          [
+            "34t",
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -86,6 +86,11 @@ public final class VicParticleGroupTickFrame {
     }
 
     public void applyTo(VicParticleBindings bindings) {
+        // Scratch storage is shared by successive points on the same worker. No formula may
+        // observe the previous point's partially computed position or color.
+        bindings.shapeX = bindings.shapeY = bindings.shapeZ = 0d;
+        bindings.spatialR = bindings.spatialG = bindings.spatialB = bindings.spatialA = 0d;
+        bindings.spatialScale = bindings.particleScale = 0d;
         bindings.groupT = groupT;
         bindings.worldTick = worldTick;
         bindings.particleType = particleTypeHash;

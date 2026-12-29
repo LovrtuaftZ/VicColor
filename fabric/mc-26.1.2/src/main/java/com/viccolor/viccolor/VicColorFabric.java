@@ -5,9 +5,11 @@ import com.viccolor.viccolor.block.DecorativeEndGatewayEvents;
 import com.viccolor.viccolor.block.chroma.ChromaBlockColorC2SPayload;
 import com.viccolor.viccolor.block.chroma.ChromaBlockColorNetworking;
 import com.viccolor.viccolor.preset.ParticlePresetManager;
+import com.viccolor.viccolor.preset.VicColorPresetInteractionHandler;
 import com.viccolor.viccolor.registration.VicColorRegistries;
 import com.viccolor.viccolor.scriptengine.ScriptEffectPaths;
 import com.viccolor.viccolor.scriptengine.VicColorScriptCommands;
+import com.viccolor.viccolor.vfx.FxServer;
 import com.viccolor.viccolor.vicparticle.VicParticleC2SPayload;
 import com.viccolor.viccolor.vicparticle.VicParticleCommands;
 import com.viccolor.viccolor.vicparticle.VicParticleImagePaths;
@@ -35,6 +37,8 @@ public final class VicColorFabric implements ModInitializer {
         DecorativeEndGatewayEvents.register();
         ChromaBlockColorNetworking.registerServerReceiver();
         VicParticleNetworking.registerPayloadHandlers();
+        FxServer.register();
+        VicColorPresetInteractionHandler.register();
         ParticlePresetManager.getInstance().reloadAllPresets();
 
         CommandRegistrationCallback.EVENT.register(

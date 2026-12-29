@@ -66,7 +66,15 @@ public final class ScriptEffectPaths {
         if (effectId == null || effectId.isBlank()) {
             return false;
         }
-        return resolveEffectSource(normalizeId(effectId)).isPresent();
+        String id = normalizeId(effectId);
+        if (id.isBlank() || id.indexOf(':') >= 0) return false;
+        try {
+            // 解析和补全阶段只检查文件，实际读取留给脚本线程。
+            return Files.isRegularFile(effectsDirectory().resolve(id + ".py"))
+                    || ScriptEffectPaths.class.getClassLoader().getResource(BUILTIN_EFFECTS_ROOT + id + ".py") != null;
+        } catch (java.nio.file.InvalidPathException invalidName) {
+            return false;
+        }
     }
 
     public static Path resolveEffectFile(String effectId) {

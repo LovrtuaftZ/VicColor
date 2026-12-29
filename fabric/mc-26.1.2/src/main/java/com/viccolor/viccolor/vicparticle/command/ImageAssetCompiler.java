@@ -6,7 +6,7 @@ import com.viccolor.viccolor.vicparticle.VicParticleCommandDefaults;
 import com.viccolor.viccolor.vicparticle.VicParticleNetworkMessages;
 import net.minecraft.commands.CommandSourceStack;
 
-/** 将 image 语义参数编译为 {@link VicParticleNetworkMessages.VicParticleImageSpawnPacket}。 */
+/** 将 image 语义参数编译为网络包（sprite/icon → 点云；sequence → 贴图面片）。 */
 public final class ImageAssetCompiler {
 
     private ImageAssetCompiler() {}
@@ -15,11 +15,18 @@ public final class ImageAssetCompiler {
             CommandContext<CommandSourceStack> ctx, VicParticleAssetSubStyleDef def)
             throws CommandSyntaxException {
         return switch (def.id()) {
-            case "sprite" -> compileSprite(ctx);
             case "icon" -> compileIcon(ctx);
-            case "sequence" -> compileSequence(ctx);
             default -> compileSprite(ctx);
         };
+    }
+
+    public static VicParticleNetworkMessages.VicParticleSequenceSpawnPacket compileSequence(
+            CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        VicParticleDedicatedParamDef[] p = VicParticleAssetDefinitions.IMAGE_SEQUENCE.dedicatedParams();
+        String sequenceId = VicParticleDedicatedArgs.requiredString(ctx, p[0]);
+        double fps = VicParticleDedicatedArgs.dbl(ctx, p[1]);
+        int loop = VicParticleDedicatedArgs.integer(ctx, p[2]);
+        return DisplayAssetCompilerSupport.compileSequencePacket(ctx, sequenceId, fps, loop);
     }
 
     private static VicParticleNetworkMessages.VicParticleImageSpawnPacket compileSprite(
@@ -52,23 +59,6 @@ public final class ImageAssetCompiler {
                 VicParticleCommandDefaults.MODEL_MAX_POINTS,
                 VicParticleCommandDefaults.BRIGHTNESS,
                 alphaThreshold,
-                VicParticleCommandDefaults.IMAGE_ROW_SPACING,
-                VicParticleCommandDefaults.IMAGE_COL_SPACING);
-    }
-
-    private static VicParticleNetworkMessages.VicParticleImageSpawnPacket compileSequence(
-            CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        VicParticleDedicatedParamDef[] p = VicParticleAssetDefinitions.IMAGE_SEQUENCE.dedicatedParams();
-        String sequenceId = VicParticleDedicatedArgs.requiredString(ctx, p[0]);
-        VicParticleDedicatedArgs.dbl(ctx, p[1]);
-        VicParticleDedicatedArgs.integer(ctx, p[2]);
-        return DisplayAssetCompilerSupport.compileImagePacket(
-                ctx,
-                sequenceId,
-                VicParticleCommandDefaults.MODEL_POINT_STEP,
-                VicParticleCommandDefaults.MODEL_MAX_POINTS,
-                VicParticleCommandDefaults.BRIGHTNESS,
-                VicParticleCommandDefaults.ALPHA_THRESHOLD,
                 VicParticleCommandDefaults.IMAGE_ROW_SPACING,
                 VicParticleCommandDefaults.IMAGE_COL_SPACING);
     }

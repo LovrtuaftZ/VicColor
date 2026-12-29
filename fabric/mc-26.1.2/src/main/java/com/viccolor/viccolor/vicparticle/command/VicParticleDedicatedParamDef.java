@@ -8,6 +8,7 @@ import com.viccolor.viccolor.vicparticle.VicParticleCommandDefaults;
 import com.viccolor.viccolor.vicparticle.VicParticleFontArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleTextFacingEntityArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleImageArgumentType;
+import com.viccolor.viccolor.vicparticle.VicParticleSequenceArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleModelArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticlePointcloudArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleTextArgumentType;
@@ -31,7 +32,7 @@ public record VicParticleDedicatedParamDef(
                 name, VicParticleDedicatedParamKind.DOUBLE, defaultValue, 0, null);
     }
 
-    /** 必填 double（如伤害数字），与 {@code particle} 词法可区分。 */
+    /** 必填 double（如伤害数字），不接受可选参数的横杠占位。 */
     public static VicParticleDedicatedParamDef requiredDbl(String name) {
         return new VicParticleDedicatedParamDef(
                 name, VicParticleDedicatedParamKind.DOUBLE, REQUIRED_DOUBLE_SENTINEL, 0, null);
@@ -92,6 +93,11 @@ public record VicParticleDedicatedParamDef(
                 name, VicParticleDedicatedParamKind.IMAGE_FILE, 0d, 0, null);
     }
 
+    public static VicParticleDedicatedParamDef sequenceId(String name) {
+        return new VicParticleDedicatedParamDef(
+                name, VicParticleDedicatedParamKind.SEQUENCE_ID, 0d, 0, null);
+    }
+
     public static VicParticleDedicatedParamDef stringRequired(String name) {
         return new VicParticleDedicatedParamDef(
                 name, VicParticleDedicatedParamKind.STRING, 0d, 0, null);
@@ -104,7 +110,7 @@ public record VicParticleDedicatedParamDef(
 
     public boolean required() {
         return switch (kind) {
-            case TEXT, MODEL_FILE, POINTCLOUD_FILE, IMAGE_FILE -> true;
+            case TEXT, MODEL_FILE, POINTCLOUD_FILE, IMAGE_FILE, SEQUENCE_ID -> true;
             case STRING -> defaultString == null;
             case DOUBLE -> Double.isNaN(defaultDouble);
             default -> false;
@@ -145,6 +151,7 @@ public record VicParticleDedicatedParamDef(
             case MODEL_FILE -> "dragon";
             case POINTCLOUD_FILE -> "cloud";
             case IMAGE_FILE -> "sprite.png";
+            case SEQUENCE_ID -> "demo";
         };
     }
 
@@ -165,6 +172,7 @@ public record VicParticleDedicatedParamDef(
             case MODEL_FILE -> VicParticleModelArgumentType.modelFile();
             case POINTCLOUD_FILE -> VicParticlePointcloudArgumentType.pointcloudFile();
             case IMAGE_FILE -> VicParticleImageArgumentType.imageFile();
+            case SEQUENCE_ID -> VicParticleSequenceArgumentType.sequenceId();
             case STRING -> VicParticleDedicatedStringArgumentType.stringParam();
         };
     }
@@ -172,8 +180,19 @@ public record VicParticleDedicatedParamDef(
     public Collection<String> examples() {
         String def = defaultSuggestion();
         return switch (kind) {
-            case DOUBLE -> orderedExamples(def, "1.0", "2.0", "0.5", "1.5");
-            case INTEGER -> orderedExamples(def, "32", "64", "100", "200");
+            case DOUBLE -> switch (name) {
+                case "fps" -> orderedExamples(def, "20", "24", "30", "60");
+                case "number" -> orderedExamples(def, "1", "5", "10", "20");
+                case "alphaThreshold", "alpha", "fill", "flatten", "tension" ->
+                        orderedExamples(def, "0", "0.25", "0.5", "0.75", "1");
+                default -> orderedExamples(def, "1.0", "2.0", "0.5", "1.5");
+            };
+            case INTEGER -> switch (name) {
+                case "crit", "loop", "surfaceOnly" -> orderedExamples(def, "0", "1");
+                case "pixelStep", "pointStep", "rowSpacing", "colSpacing" ->
+                        orderedExamples(def, "1", "2", "4", "8");
+                default -> orderedExamples(def, "32", "64", "100", "200");
+            };
             case PLANE -> orderedExamples(def, "xy", "xz", "yz");
             case AXIS -> orderedExamples(def, "y", "x", "z");
             case SPIN_DIRECTION -> orderedExamples(def, "cw", "ccw");
@@ -184,6 +203,7 @@ public record VicParticleDedicatedParamDef(
             case MODEL_FILE -> orderedExamples(def, "dragon", "my_model.obj");
             case POINTCLOUD_FILE -> orderedExamples(def, "cloud", "scan.ply");
             case IMAGE_FILE -> orderedExamples(def, "sprite.png", "icon");
+            case SEQUENCE_ID -> orderedExamples(def, "demo", "intro", "viccolor:demo");
             case STRING -> orderedExamples(def, "123", "seq_01");
         };
     }

@@ -1,0 +1,250 @@
+{
+  "version": 4,
+  "id": "studio:lunarium",
+  "seed": 2362,
+  "layers": [
+    {
+      "id": "tide",
+      "template": "viccolor:sigil",
+      "start": "0t",
+      "params": {
+        "color": "#62FFF6",
+        "accent": "#7596FF",
+        "radius": 18.6,
+        "shape": "eclipse",
+        "plane": "xz",
+        "lobes": 8,
+        "runes": 48,
+        "spin": 11,
+        "flow": -17,
+        "size": 0.8742,
+        "width": 0.15,
+        "material": "light",
+        "texture": "corona",
+        "glow": 1.7,
+        "blend": "add",
+        "reveal": "29t",
+        "fade": "23t",
+        "life": "239t"
+      },
+      "x-viccolor-title": "潮轮",
+      "curves": {
+        "scale": [
+          ["0t", 0.04, "smooth"],
+          ["29t", 1.04, "smooth"],
+          ["43t", 1, "smooth"],
+          ["217t", 1, "smooth"],
+          ["239t", 0.8]
+        ]
+      }
+    },
+    {
+      "id": "crown",
+      "template": "viccolor:sigil",
+      "start": "18t",
+      "params": {
+        "color": "#AFEFFF",
+        "accent": "#AA7AFF",
+        "radius": 12.4,
+        "shape": "covenant",
+        "plane": "xz",
+        "lobes": 6,
+        "runes": 36,
+        "spin": -13,
+        "flow": 24,
+        "size": 0.5828,
+        "width": 0.117,
+        "material": "light",
+        "texture": "star",
+        "glow": 1.58,
+        "blend": "add",
+        "reveal": "29t",
+        "fade": "23t",
+        "life": "210t"
+      },
+      "x-viccolor-title": "升起的月环",
+      "curves": {
+        "y": [
+          ["0t", 0.2, "smooth"],
+          ["53t", 13.7, "smooth"],
+          ["154t", 15, "smooth"],
+          ["210t", 17]
+        ],
+        "scale": [
+          ["0t", 0.38, "sine"],
+          ["70t", 1, "sine"],
+          ["140t", 1, "sine"],
+          ["210t", 0.79]
+        ]
+      }
+    },
+    {
+      "id": "beam",
+      "template": "viccolor:field",
+      "start": "17t",
+      "params": {
+        "color": "#62D8FF74",
+        "accent": "#95FCFFB8",
+        "radius": 10.2,
+        "depth": 10,
+        "shape": "helix",
+        "count": 82000,
+        "plane": "xy",
+        "spin": 0,
+        "flow": -49,
+        "size": 0.119,
+        "arms": 9,
+        "turns": 0.58,
+        "noise": 0.33,
+        "glow": 1,
+        "reveal": "24t",
+        "fade": "29t",
+        "life": "210t"
+      },
+      "x-viccolor-title": "星潮柱",
+      "curves": {
+        "y": [
+          ["0t", 8.1]
+        ],
+        "scale": [
+          ["0t", 0.05, "sine"],
+          ["52t", 0.8, "sine"],
+          ["105t", 0.95, "sine"],
+          ["158t", 0.83, "sine"],
+          ["210t", 0.3]
+        ]
+      }
+    },
+    {
+      "id": "filament",
+      "template": "viccolor:weave",
+      "start": "12t",
+      "params": {
+        "shape": "helix",
+        "color": "#59FFF49D",
+        "accent": "#B88FFA9F",
+        "plane": "xz",
+        "radius": 6,
+        "depth": 7.3,
+        "lobes": 3,
+        "twist": 1,
+        "strands": 4,
+        "spin": 20,
+        "flow": 53,
+        "count": 200,
+        "beads": 12,
+        "width": 0.093,
+        "size": 0.84,
+        "texture": "star",
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "add",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "214t"
+      },
+      "x-viccolor-title": "旋潮",
+      "curves": {
+        "y": [
+          ["0t", 7.5]
+        ]
+      }
+    },
+    {
+      "id": "column",
+      "template": "viccolor:fountain",
+      "start": "17t",
+      "params": {
+        "emit": "164t",
+        "rate": 9,
+        "speed": 11,
+        "angle": 0,
+        "gravity": 0,
+        "size": 0.32,
+        "color": "#82FDF9C6",
+        "material": "neon",
+        "texture": "star",
+        "blend": "add",
+        "glow": 1.67,
+        "fade": "18t",
+        "copies": 12,
+        "layout": "ring",
+        "spacing": 7.15,
+        "stagger": "1t",
+        "streak": "14t",
+        "tail": "#3586FA74",
+        "life": "36t"
+      },
+      "x-viccolor-title": "月光立柱"
+    },
+    {
+      "id": "pearl",
+      "template": "viccolor:ring",
+      "start": "8t",
+      "params": {
+        "radius": 17.88,
+        "count": 85,
+        "size": 0.56,
+        "color": "#B2FCFFF6",
+        "plane": "xz",
+        "texture": "diamond",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 0.8,
+        "reveal": "16t",
+        "fade": "19t",
+        "life": "217t"
+      },
+      "x-viccolor-title": "银珠",
+      "curves": {
+        "y": [
+          ["0t", 0.21, "sine"],
+          ["54t", 0.75, "sine"],
+          ["108t", 0.42, "sine"],
+          ["163t", 0.83, "sine"],
+          ["217t", 0.26]
+        ],
+        "yaw": [
+          ["0t", 0],
+          ["217t", -88]
+        ]
+      }
+    },
+    {
+      "id": "moon",
+      "template": "viccolor:burst",
+      "start": "35t",
+      "params": {
+        "count": 320,
+        "speed": 0,
+        "radius": 2,
+        "size": 0.45,
+        "color": "#ABFCFFC8",
+        "material": "light",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "24t",
+        "glow": 1.13,
+        "gravity": 0,
+        "life": "190t"
+      },
+      "x-viccolor-title": "悬月",
+      "curves": {
+        "y": [
+          ["0t", 5.6, "sine"],
+          ["48t", 8.2, "sine"],
+          ["95t", 7.1, "sine"],
+          ["142t", 8.4, "sine"],
+          ["190t", 7.6]
+        ],
+        "scale": [
+          ["0t", 0.04, "smooth"],
+          ["29t", 1.04, "smooth"],
+          ["43t", 1, "smooth"],
+          ["168t", 1, "smooth"],
+          ["190t", 0.8]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "version": 3,
+  "id": "studio:moondew",
+  "seed": 949,
+  "layers": [
+    {
+      "id": "moon",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "crescent",
+        "color": "#5F8DFFC4",
+        "accent": "#FFCC77EB",
+        "plane": "view",
+        "radius": 0.62,
+        "depth": 0.05,
+        "lobes": 3,
+        "twist": 3,
+        "strands": 2,
+        "spin": 0,
+        "flow": 24,
+        "count": 192,
+        "beads": 4,
+        "width": 0.045,
+        "size": 0.0868,
+        "texture": "star",
+        "material": "neon",
+        "glow": 0.78,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "144t"
+      },
+      "x-viccolor-title": "弦月",
+      "curves": {
+        "roll": [
+          ["0t", -142, "sine"],
+          ["48t", -131, "sine"],
+          ["96t", -147, "sine"],
+          ["144t", -132]
+        ],
+        "x": [
+          ["0t", -0.12]
+        ],
+        "y": [
+          ["0t", 0.03]
+        ]
+      }
+    },
+    {
+      "id": "pendant",
+      "template": "viccolor:weave",
+      "start": "4t",
+      "params": {
+        "shape": "starpath",
+        "color": "#FFEBAA",
+        "accent": "#FFE6C3",
+        "plane": "view",
+        "radius": 0.19,
+        "depth": 0.0076,
+        "lobes": 4,
+        "twist": 1,
+        "strands": 1,
+        "spin": 0,
+        "flow": 93,
+        "count": 64,
+        "beads": 0,
+        "width": 0.036,
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "138t"
+      },
+      "x-viccolor-title": "悬星",
+      "curves": {
+        "x": [
+          ["0t", 0.14]
+        ],
+        "y": [
+          ["0t", 0.02, "sine"],
+          ["34t", 0.28, "sine"],
+          ["69t", 0.12, "sine"],
+          ["104t", 0.24, "sine"],
+          ["138t", 0.14]
+        ],
+        "roll": [
+          ["0t", -18],
+          ["138t", 72]
+        ]
+      }
+    },
+    {
+      "id": "dew",
+      "template": "viccolor:fountain",
+      "start": "4t",
+      "params": {
+        "emit": "102t",
+        "rate": 12,
+        "speed": 0.62,
+        "angle": 25,
+        "gravity": 0.85,
+        "size": 0.074,
+        "color": "#E7EAFF",
+        "material": "neon",
+        "texture": "diamond",
+        "blend": "alpha",
+        "glow": 0.99,
+        "fade": "17t",
+        "life": "35t"
+      },
+      "x-viccolor-title": "垂露",
+      "curves": {
+        "x": [
+          ["0t", 0.17]
+        ],
+        "y": [
+          ["0t", -0.15]
+        ],
+        "roll": [
+          ["0t", 180]
+        ]
+      }
+    }
+  ]
+}

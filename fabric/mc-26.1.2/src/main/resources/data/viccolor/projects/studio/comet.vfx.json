@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "studio:comet",
+  "seed": 7,
+  "layers": [
+    {
+      "id": "ribbon",
+      "template": "viccolor:trail",
+      "start": "0t",
+      "params": {
+        "width": 0.27,
+        "history": "1.2s",
+        "spacing": 0.08,
+        "life": "12s",
+        "color": "#66FBFF",
+        "accent": "#842DFF",
+        "glow": 1.2,
+        "taper": 0.5,
+        "opacity": 0.65
+      },
+      "curves": {
+        "width": [
+          [
+            "0t",
+            0.4
+          ],
+          [
+            "4t",
+            1
+          ],
+          [
+            "24t",
+            0.1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "core",
+      "template": "viccolor:trail",
+      "start": "0t",
+      "params": {
+        "width": 0.036,
+        "history": ".65s",
+        "life": "12s",
+        "color": "#F4FFFF",
+        "accent": "#41D0FF",
+        "glow": 1.1
+      }
+    }
+  ]
+}

@@ -1,0 +1,380 @@
+{
+  "version": 4,
+  "id": "studio:lanterns",
+  "seed": 6118,
+  "layers": [
+    {
+      "id": "lantern_0",
+      "template": "viccolor:burst",
+      "start": "0t",
+      "params": {
+        "count": 1,
+        "speed": 0,
+        "radius": 0,
+        "size": 1.21,
+        "color": "#FFAF51",
+        "material": "neon",
+        "texture": "hex",
+        "blend": "add",
+        "fade": "39t",
+        "glow": 1.36,
+        "gravity": 0,
+        "spread": 1.41,
+        "copies": 100,
+        "spacing": 5.4,
+        "layout": "grid",
+        "stagger": "1t",
+        "life": "157t"
+      },
+      "x-viccolor-title": "愿灯1",
+      "curves": {
+        "x": [
+          ["0t", -1, "sine"],
+          ["52t", 4, "sine"],
+          ["105t", -2, "sine"],
+          ["157t", 3]
+        ],
+        "y": [
+          ["0t", 0.29, "smooth"],
+          ["43t", 4, "smooth"],
+          ["98t", 16, "smooth"],
+          ["157t", 33]
+        ],
+        "z": [
+          ["0t", -3],
+          ["157t", 3]
+        ],
+        "size": [
+          ["0t", 0.02, "sine"],
+          ["31t", 1, "sine"],
+          ["63t", 0.82, "sine"],
+          ["94t", 1, "sine"],
+          ["126t", 0.91, "sine"],
+          ["157t", 1.2]
+        ]
+      }
+    },
+    {
+      "id": "fire_0",
+      "template": "viccolor:burst",
+      "start": "0t",
+      "params": {
+        "count": 3,
+        "speed": 0.084,
+        "radius": 0.11,
+        "size": 0.33,
+        "color": "#FFE7B1",
+        "material": "light",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "36t",
+        "glow": 1.42,
+        "gravity": 0.016,
+        "copies": 100,
+        "spacing": 5.4,
+        "layout": "grid",
+        "stagger": "1t",
+        "life": "157t"
+      },
+      "x-viccolor-title": "灯芯1",
+      "curves": {
+        "x": [
+          ["0t", -1, "sine"],
+          ["52t", 4, "sine"],
+          ["105t", -2, "sine"],
+          ["157t", 3]
+        ],
+        "y": [
+          ["0t", 0.29, "smooth"],
+          ["43t", 4, "smooth"],
+          ["98t", 16, "smooth"],
+          ["157t", 33]
+        ],
+        "z": [
+          ["0t", -3],
+          ["157t", 3]
+        ],
+        "size": [
+          ["0t", 0.02, "sine"],
+          ["31t", 0.72, "sine"],
+          ["63t", 0.98, "sine"],
+          ["94t", 0.7, "sine"],
+          ["126t", 1, "sine"],
+          ["157t", 0.9]
+        ]
+      }
+    },
+    {
+      "id": "lantern_1",
+      "template": "viccolor:burst",
+      "start": "8t",
+      "params": {
+        "count": 1,
+        "speed": 0,
+        "radius": 0,
+        "size": 1.09,
+        "color": "#FF773A",
+        "material": "neon",
+        "texture": "hex",
+        "blend": "add",
+        "fade": "39t",
+        "glow": 1.36,
+        "gravity": 0,
+        "spread": 1.41,
+        "copies": 81,
+        "spacing": 6.01,
+        "layout": "grid",
+        "stagger": "1t",
+        "life": "148t"
+      },
+      "x-viccolor-title": "愿灯2",
+      "curves": {
+        "x": [
+          ["0t", 0, "sine"],
+          ["49t", 3, "sine"],
+          ["99t", -3, "sine"],
+          ["148t", 4]
+        ],
+        "y": [
+          ["0t", 0.29, "smooth"],
+          ["43t", 10, "smooth"],
+          ["98t", 25, "smooth"],
+          ["148t", 42]
+        ],
+        "z": [
+          ["0t", -1],
+          ["148t", 6]
+        ],
+        "size": [
+          ["0t", 0.02, "sine"],
+          ["30t", 1, "sine"],
+          ["59t", 0.82, "sine"],
+          ["89t", 1, "sine"],
+          ["118t", 0.91, "sine"],
+          ["148t", 1.2]
+        ]
+      }
+    },
+    {
+      "id": "fire_1",
+      "template": "viccolor:burst",
+      "start": "8t",
+      "params": {
+        "count": 3,
+        "speed": 0.084,
+        "radius": 0.11,
+        "size": 0.33,
+        "color": "#FFE7B1",
+        "material": "light",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "36t",
+        "glow": 1.42,
+        "gravity": 0.016,
+        "copies": 81,
+        "spacing": 6.01,
+        "layout": "grid",
+        "stagger": "1t",
+        "life": "148t"
+      },
+      "x-viccolor-title": "灯芯2",
+      "curves": {
+        "x": [
+          ["0t", 0, "sine"],
+          ["49t", 3, "sine"],
+          ["99t", -3, "sine"],
+          ["148t", 4]
+        ],
+        "y": [
+          ["0t", 0.29, "smooth"],
+          ["43t", 10, "smooth"],
+          ["98t", 25, "smooth"],
+          ["148t", 42]
+        ],
+        "z": [
+          ["0t", -1],
+          ["148t", 6]
+        ],
+        "size": [
+          ["0t", 0.02, "sine"],
+          ["30t", 0.72, "sine"],
+          ["59t", 0.98, "sine"],
+          ["89t", 0.7, "sine"],
+          ["118t", 1, "sine"],
+          ["148t", 0.9]
+        ]
+      }
+    },
+    {
+      "id": "lantern_2",
+      "template": "viccolor:burst",
+      "start": "16t",
+      "params": {
+        "count": 1,
+        "speed": 0,
+        "radius": 0,
+        "size": 0.97,
+        "color": "#FFE29A",
+        "material": "neon",
+        "texture": "hex",
+        "blend": "add",
+        "fade": "39t",
+        "glow": 1.36,
+        "gravity": 0,
+        "spread": 1.41,
+        "copies": 64,
+        "spacing": 6.62,
+        "layout": "grid",
+        "stagger": "1t",
+        "life": "139t"
+      },
+      "x-viccolor-title": "愿灯3",
+      "curves": {
+        "x": [
+          ["0t", 1, "sine"],
+          ["46t", 2, "sine"],
+          ["93t", -4, "sine"],
+          ["139t", 5]
+        ],
+        "y": [
+          ["0t", 0.29, "smooth"],
+          ["43t", 16, "smooth"],
+          ["98t", 34, "smooth"],
+          ["139t", 51]
+        ],
+        "z": [
+          ["0t", 1],
+          ["139t", 9]
+        ],
+        "size": [
+          ["0t", 0.02, "sine"],
+          ["28t", 1, "sine"],
+          ["56t", 0.82, "sine"],
+          ["83t", 1, "sine"],
+          ["111t", 0.91, "sine"],
+          ["139t", 1.2]
+        ]
+      }
+    },
+    {
+      "id": "fire_2",
+      "template": "viccolor:burst",
+      "start": "16t",
+      "params": {
+        "count": 3,
+        "speed": 0.084,
+        "radius": 0.11,
+        "size": 0.33,
+        "color": "#FFE7B1",
+        "material": "light",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "36t",
+        "glow": 1.42,
+        "gravity": 0.016,
+        "copies": 64,
+        "spacing": 6.62,
+        "layout": "grid",
+        "stagger": "1t",
+        "life": "139t"
+      },
+      "x-viccolor-title": "灯芯3",
+      "curves": {
+        "x": [
+          ["0t", 1, "sine"],
+          ["46t", 2, "sine"],
+          ["93t", -4, "sine"],
+          ["139t", 5]
+        ],
+        "y": [
+          ["0t", 0.29, "smooth"],
+          ["43t", 16, "smooth"],
+          ["98t", 34, "smooth"],
+          ["139t", 51]
+        ],
+        "z": [
+          ["0t", 1],
+          ["139t", 9]
+        ],
+        "size": [
+          ["0t", 0.02, "sine"],
+          ["28t", 0.72, "sine"],
+          ["56t", 0.98, "sine"],
+          ["83t", 0.7, "sine"],
+          ["111t", 1, "sine"],
+          ["139t", 0.9]
+        ]
+      }
+    },
+    {
+      "id": "wind",
+      "template": "viccolor:fountain",
+      "start": "0t",
+      "params": {
+        "emit": "123t",
+        "rate": 9,
+        "speed": 5,
+        "angle": 24,
+        "gravity": -1.5,
+        "size": 0.18,
+        "color": "#FDC069C1",
+        "material": "light",
+        "texture": "star",
+        "blend": "alpha",
+        "glow": 1.19,
+        "fade": "18t",
+        "copies": 49,
+        "layout": "grid",
+        "spacing": 6.15,
+        "stagger": "1t",
+        "life": "62t"
+      },
+      "x-viccolor-title": "随风火星",
+      "curves": {
+        "y": [
+          ["0t", 0.17]
+        ]
+      }
+    },
+    {
+      "id": "cloud",
+      "template": "viccolor:field",
+      "start": "15t",
+      "params": {
+        "color": "#FF723F72",
+        "accent": "#FFB1489F",
+        "radius": 34,
+        "depth": 32,
+        "shape": "curtain",
+        "count": 6760,
+        "plane": "xy",
+        "spin": 0,
+        "flow": 29,
+        "size": 0.127,
+        "arms": 11,
+        "turns": 0.36,
+        "noise": 1.52,
+        "glow": 1,
+        "reveal": "24t",
+        "fade": "29t",
+        "life": "210t"
+      },
+      "x-viccolor-title": "飞萤",
+      "curves": {
+        "y": [
+          ["0t", 3, "sine"],
+          ["70t", 17, "sine"],
+          ["140t", 26, "sine"],
+          ["210t", 35]
+        ],
+        "alpha": [
+          ["0t", 0, "sine"],
+          ["52t", 0.72, "sine"],
+          ["105t", 0.79, "sine"],
+          ["158t", 0.32, "sine"],
+          ["210t", 0]
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,5 @@
 package com.viccolor.viccolor.vicparticle.gpu;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.viccolor.viccolor.scriptengine.ParticleRuntime;
@@ -10,7 +9,6 @@ import com.viccolor.viccolor.vicparticle.SingleParticle;
 import com.viccolor.viccolor.vicparticle.TextParticleGroup;
 import com.viccolor.viccolor.vicparticle.VicParticleManager;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuPerformanceMonitor.BillboardPath;
-import java.util.List;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
@@ -21,6 +19,7 @@ public final class VicGpuParticleRenderer {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final VicGpuRenderBatch BATCH = new VicGpuRenderBatch();
+    private static final VicGpuRenderBatch QUAD_BATCH = new VicGpuRenderBatch(false);
     /** 模型/点云组单独绘制，避免 12k 点云与动画模型混桶后视锥剔除误杀后者。 */
     private static final VicGpuRenderBatch MODEL_GROUP_BATCH = new VicGpuRenderBatch(false);
     /** 文本组单独绘制：需实时 facing + 半透明排序，且勿与 legacy single 的 worker pack 混桶。 */
@@ -47,39 +46,44 @@ public final class VicGpuParticleRenderer {
             return 0;
         }
 
-        collectBillboardInstances(camera);
-        if (BATCH.instanceCount() == 0
-                && VicParticleManager.liveModelGroupCount() == 0
-                && VicParticleManager.liveTextGroupCount() == 0
-                && VicParticleManager.liveShapeGroupCount() == 0) {
-            lastBillboardCount = 0;
-            return 0;
-        }
+        VicParticleManager.prepareClientRender();
+        VicEffectLodGate.beginFrameDraw(camera);
+        return extractLiveBillboards(quadState, mc, camera, partialTick);
+    }
 
+    /** 同一提取中按现有顺序逐组写入。批次只在本次调用中持有引用，对象池复用不会重播旧实例。 */
+    static int extractLiveBillboards(
+            QuadParticleRenderState quadState, Minecraft mc, Camera camera, float partialTick) {
+        try {
+            return submitLiveGroups(QUAD_BATCH, quadState, mc, camera, partialTick);
+        } finally {
+            QUAD_BATCH.clear();
+        }
+    }
+
+    private static int submitLiveGroups(VicGpuRenderBatch batch, QuadParticleRenderState quadState,
+            Minecraft mc, Camera camera, float partialTick) {
+        int alive = 0;
+        int submitted = 0;
         for (ModelParticleGroup group : VicParticleManager.modelGroupsView()) {
-            MODEL_GROUP_BATCH.clear();
-            group.collectVisibleInstances(MODEL_GROUP_BATCH);
-            MODEL_GROUP_BATCH.extractToQuadState(quadState, mc, camera, partialTick);
+            alive += group.liveParticleCount();
+            group.collectVisibleInstances(batch);
+            submitted += batch.drainToQuadState(quadState, mc, camera, partialTick);
         }
         for (TextParticleGroup group : VicParticleManager.textGroupsView()) {
-            TEXT_GROUP_BATCH.clear();
-            group.collectVisibleInstances(TEXT_GROUP_BATCH);
-            TEXT_GROUP_BATCH.extractToQuadState(quadState, mc, camera, partialTick);
+            alive += group.liveParticleCount();
+            group.collectVisibleInstances(batch);
+            submitted += batch.drainToQuadState(quadState, mc, camera, partialTick);
         }
         for (ShapeParticleGroup group : VicParticleManager.groupsView()) {
-            SHAPE_GROUP_BATCH.clear();
-            group.collectVisibleInstances(SHAPE_GROUP_BATCH);
-            SHAPE_GROUP_BATCH.extractToQuadState(quadState, mc, camera, partialTick);
+            alive += group.liveParticleCount();
+            group.collectVisibleInstances(batch);
+            submitted += batch.drainToQuadState(quadState, mc, camera, partialTick);
         }
-        if (BATCH.instanceCount() > 0) {
-            BATCH.extractToQuadState(quadState, mc, camera, partialTick);
-        }
-
-        lastBillboardCount =
-                BATCH.instanceCount()
-                        + MODEL_GROUP_BATCH.instanceCount()
-                        + TEXT_GROUP_BATCH.instanceCount()
-                        + SHAPE_GROUP_BATCH.instanceCount();
+        alive += collectSinglesAndScripts(batch);
+        submitted += batch.drainToQuadState(quadState, mc, camera, partialTick);
+        lastBillboardCount = submitted;
+        VicGpuPerformanceMonitor.recordQuadFrame(alive, submitted);
         return lastBillboardCount;
     }
 
@@ -106,7 +110,10 @@ public final class VicGpuParticleRenderer {
             return;
         }
 
-        collectBillboardInstances(camera);
+        VicParticleManager.prepareClientRender();
+        VicEffectLodGate.beginFrameDraw(camera);
+        BATCH.clear();
+        collectSinglesAndScripts(BATCH);
         if (BATCH.instanceCount() == 0
                 && VicParticleManager.liveModelGroupCount() == 0
                 && VicParticleManager.liveTextGroupCount() == 0
@@ -245,26 +252,18 @@ public final class VicGpuParticleRenderer {
         return totals;
     }
 
-    private static void collectBillboardInstances(Camera camera) {
-        VicParticleManager.prepareClientRender();
-        BATCH.clear();
-        VicEffectLodGate.beginFrameDraw(camera);
-
-        List<SingleParticle> singles = VicParticleManager.singlesView();
-        for (SingleParticle single : singles) {
+    private static int collectSinglesAndScripts(VicGpuRenderBatch batch) {
+        int alive = 0;
+        for (SingleParticle single : VicParticleManager.singlesView()) {
             VicGpuParticleInstance instance = single.instance();
-            // GPU sim single（Sodium draw-sync）须走实时 BATCH + renderX 插值，勿 defer 到 tick 末 worker pack。
-            if (VicGpuComputeConfig.enableWorkerRenderPack()
-                    && instance.gpuSimSlot < 0
-                    && VicParticleRenderPack.isCpuBillboard(instance)
-                    && VicParticleRenderPack.hasBillboardBucketForTick(
-                            instance.particleType, VicParticleManager.worldTick())) {
-                continue;
+            if (instance.isAlive()) {
+                alive++;
+                batch.add(instance);
             }
-            BATCH.add(instance);
         }
-
-        ParticleRuntime.getInstance().collectVisibleGpuInstances(BATCH::add);
+        ParticleRuntime scripts = ParticleRuntime.getInstance();
+        scripts.collectVisibleGpuInstances(batch::add);
+        return alive + scripts.liveCount();
     }
 
     public static int lastRenderedCount() {
@@ -273,6 +272,11 @@ public final class VicGpuParticleRenderer {
 
     public static int lastBillboardCount() {
         return lastBillboardCount;
+    }
+
+    static void resetFrameStats() {
+        lastBillboardCount = 0;
+        VicGpuPerformanceMonitor.resetFrameStats();
     }
 
     static void onShaderPackToggled() {

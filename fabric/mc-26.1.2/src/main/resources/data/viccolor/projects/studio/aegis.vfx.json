@@ -1,0 +1,190 @@
+{
+  "version": 3,
+  "id": "studio:aegis",
+  "seed": 1001,
+  "layers": [
+    {
+      "id": "dome",
+      "template": "viccolor:silk",
+      "start": "0t",
+      "params": {
+        "shape": "dome",
+        "color": "#2FC4FA7F",
+        "accent": "#7DFFF99F",
+        "radius": 3.62,
+        "depth": 3.33,
+        "plane": "xz",
+        "lobes": 16,
+        "spin": 10,
+        "flow": 48,
+        "bend": 0.23,
+        "twist": 0.06,
+        "width": 0.92,
+        "count": 52,
+        "material": "glass",
+        "glow": 0.77,
+        "blend": "alpha",
+        "reveal": "30t",
+        "fade": "22t",
+        "life": "180t"
+      },
+      "x-viccolor-title": "琉璃罩",
+      "curves": {
+        "scale": [
+          ["0t", 0.6, "smooth"],
+          ["22t", 1.05, "smooth"],
+          ["36t", 1, "smooth"],
+          ["157t", 1, "smooth"],
+          ["180t", 0.7]
+        ],
+        "y": [
+          ["0t", 0.12]
+        ]
+      }
+    },
+    {
+      "id": "ribs",
+      "template": "viccolor:silk",
+      "start": "6t",
+      "params": {
+        "shape": "dome",
+        "color": "#4979FF55",
+        "accent": "#DDF4FF85",
+        "radius": 3.48,
+        "depth": 3.5,
+        "plane": "xz",
+        "lobes": 8,
+        "spin": -15,
+        "flow": 36,
+        "bend": 0.04,
+        "twist": -0.11,
+        "width": 0.19,
+        "count": 46,
+        "material": "neon",
+        "glow": 1,
+        "blend": "alpha",
+        "reveal": "21t",
+        "fade": "22t",
+        "life": "172t"
+      },
+      "x-viccolor-title": "逆转护壁",
+      "curves": {
+        "y": [
+          ["0t", 0.04]
+        ]
+      }
+    },
+    {
+      "id": "rune",
+      "template": "viccolor:ring",
+      "start": "0t",
+      "params": {
+        "radius": 3.57,
+        "count": 88,
+        "size": 0.235,
+        "color": "#61BDEACC",
+        "plane": "xz",
+        "texture": "hex",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 1.37,
+        "reveal": "16t",
+        "fade": "19t",
+        "life": "180t"
+      },
+      "x-viccolor-title": "护符",
+      "curves": {
+        "y": [
+          ["0t", 0.1]
+        ],
+        "yaw": [
+          ["0t", 0],
+          ["180t", -113]
+        ]
+      }
+    },
+    {
+      "id": "lock",
+      "template": "viccolor:weave",
+      "start": "7t",
+      "params": {
+        "shape": "starpath",
+        "color": "#62FDFFC0",
+        "accent": "#767FFFC8",
+        "plane": "xz",
+        "radius": 3.48,
+        "depth": 0.05,
+        "lobes": 6,
+        "twist": 6,
+        "strands": 1,
+        "spin": 8,
+        "flow": 30,
+        "count": 144,
+        "beads": 12,
+        "width": 0.067,
+        "size": 0.27,
+        "texture": "star",
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "165t"
+      },
+      "x-viccolor-title": "六芒锁",
+      "curves": {
+        "y": [
+          ["0t", 0.13]
+        ]
+      }
+    },
+    {
+      "id": "halo",
+      "template": "viccolor:weave",
+      "start": "9t",
+      "params": {
+        "shape": "orbit",
+        "color": "#39CBEDB3",
+        "accent": "#BFFBFFC3",
+        "plane": "xz",
+        "radius": 3.48,
+        "depth": 0.18,
+        "lobes": 1,
+        "twist": 1,
+        "strands": 1,
+        "spin": -25,
+        "flow": 3,
+        "count": 192,
+        "beads": 22,
+        "width": 0.042,
+        "size": 0.12,
+        "texture": "star",
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "80t"
+      },
+      "x-viccolor-title": "升降波纹",
+      "plays": 2,
+      "gap": "0t",
+      "curves": {
+        "y": [
+          ["0t", 0.21, "sine"],
+          ["20t", 0.68, "sine"],
+          ["40t", 1.4, "sine"],
+          ["60t", 2.34, "sine"],
+          ["80t", 3.4]
+        ],
+        "scale": [
+          ["0t", 0.97, "sine"],
+          ["20t", 0.96, "sine"],
+          ["40t", 0.89, "sine"],
+          ["60t", 0.73, "sine"],
+          ["80t", 0.15]
+        ]
+      }
+    }
+  ]
+}

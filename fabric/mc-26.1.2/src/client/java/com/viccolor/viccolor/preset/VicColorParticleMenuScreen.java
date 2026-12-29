@@ -5,12 +5,16 @@ import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
 import com.viccolor.viccolor.vicparticle.VicParticleClientNetworking;
 import com.viccolor.viccolor.vicparticle.VicParticleNetworkMessages;
 import com.viccolor.viccolor.vicparticle.VicParticleNetworking;
+import com.viccolor.viccolor.vfx.FxStudioScreen;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 
@@ -23,7 +27,7 @@ import java.util.Map;
 
 public final class VicColorParticleMenuScreen extends Screen {
 
-    private static final int BG_COLOR = 0xD92A2A2A; // #2A2A2A @ 0.85 alpha
+    private static final int BG_COLOR = 0xF41C2129;
     private static final int BUTTON_COLOR = 0x00000000;
     private static final int BUTTON_HOVER_COLOR = 0x663F3F3F;
     private static final int TEXT_WHITE = 0xFFFFFFFF;
@@ -35,11 +39,13 @@ public final class VicColorParticleMenuScreen extends Screen {
     private static final int TEXT_BUILTIN = 0xFFBFC9FF;
     private static final int TEXT_CUSTOM = 0xFF7FD58A;
     private static final int THUMB_SIZE = 16;
+    private static final int ACTION_WIDTH = 38;
+    private static final String MENU = "screen.viccolor.particle_menu.";
     private static final int THUMB_LEFT_PADDING = 5;
 
     private final List<VicColorPreset> presets = new ArrayList<>();
     private final List<VicColorPreset> filteredPresets = new ArrayList<>();
-    private final List<FlatPresetButton> presetButtons = new ArrayList<>();
+    private final List<Button> presetButtons = new ArrayList<>();
     private final Map<VicColorPreset, Identifier> presetThumbnails = new HashMap<>();
     private final PresetThumbnailResolver thumbnailResolver = new PresetThumbnailResolver();
     private int scrollOffset;
@@ -59,10 +65,15 @@ public final class VicColorParticleMenuScreen extends Screen {
         super(Component.translatable("screen.viccolor.particle_menu.title"));
     }
 
+    public void refreshPresets() {
+        rebuildWidgets();
+    }
+
     @Override
     protected void init() {
         super.init();
         this.clearWidgets();
+        presetButtons.clear();
         this.panelWidth = Math.min(420, this.width - 40);
         this.panelHeight = Math.min(320, this.height - 40);
         this.panelX = (this.width - panelWidth) / 2;
@@ -72,27 +83,37 @@ public final class VicColorParticleMenuScreen extends Screen {
         this.listHeight = panelHeight - 92;
         this.visibleRows = Math.max(1, listHeight / ROW_HEIGHT);
 
-        ParticlePresetManager.getInstance().reloadAllPresets();
+        if (!VicParticleClientNetworking.hasServerPresets()) {
+            ParticlePresetManager.getInstance().reloadAllPresets();
+        }
         this.presets.clear();
         this.presets.addAll(ParticlePresetManager.getInstance().getAllPresets());
         reloadThumbnails();
         rebuildFilteredPresets();
         this.scrollOffset = Math.min(this.scrollOffset, maxScrollOffset());
 
+        int actionWidth = (panelWidth - 36) / 3;
         this.addRenderableWidget(new FlatActionButton(
                 panelX + 14,
                 panelY + 24,
-                (panelWidth - 32) / 2,
+                actionWidth,
                 18,
                 Component.translatable("screen.viccolor.particle_menu.open_folder"),
                 button -> openCustomPresetFolder()));
         this.addRenderableWidget(new FlatActionButton(
-                panelX + 18 + (panelWidth - 32) / 2,
+                panelX + 18 + actionWidth,
                 panelY + 24,
-                (panelWidth - 32) / 2,
+                actionWidth,
                 18,
-                Component.literal("导出自定义"),
+                Component.translatable(MENU + "export"),
                 button -> openExportScreen()));
+        this.addRenderableWidget(new FlatActionButton(
+                panelX + 22 + actionWidth * 2,
+                panelY + 24,
+                actionWidth,
+                18,
+                Component.translatable("vfx.viccolor.ui.title").withColor(0x65EBD3),
+                button -> minecraft.setScreen(new FxStudioScreen(this))));
         this.addRenderableWidget(new SourceFilterButton(panelX + 14, panelY + 46, 40, SourceFilter.ALL));
         this.addRenderableWidget(new SourceFilterButton(panelX + 56, panelY + 46, 48, SourceFilter.BUILTIN));
         this.addRenderableWidget(new SourceFilterButton(panelX + 106, panelY + 46, 48, SourceFilter.CUSTOM));
@@ -101,7 +122,7 @@ public final class VicColorParticleMenuScreen extends Screen {
     }
 
     private void reloadThumbnails() {
-        thumbnailResolver.releaseCustomTextures(this.minecraft);
+        thumbnailResolver.releaseTextures(this.minecraft);
         presetThumbnails.clear();
         if (this.minecraft == null) {
             return;
@@ -112,7 +133,7 @@ public final class VicColorParticleMenuScreen extends Screen {
     }
 
     private void rebuildPresetButtons() {
-        for (FlatPresetButton button : presetButtons) {
+        for (Button button : presetButtons) {
             this.removeWidget(button);
         }
         presetButtons.clear();
@@ -123,12 +144,24 @@ public final class VicColorParticleMenuScreen extends Screen {
             FlatPresetButton button = new FlatPresetButton(
                     panelX + 14,
                     listTop + i * ROW_HEIGHT,
-                    panelWidth - 28,
+                    panelWidth - 36 - 2 * ACTION_WIDTH,
                     ROW_HEIGHT - 2,
                     preset,
                     b -> givePresetToPlayer(preset));
             presetButtons.add(button);
             this.addRenderableWidget(button);
+            int playX = panelX + panelWidth - 14 - ACTION_WIDTH;
+            var edit = new FlatActionButton(playX - ACTION_WIDTH - 4, listTop + i * ROW_HEIGHT,
+                    ACTION_WIDTH, ROW_HEIGHT - 2, Component.translatable(MENU + "edit"),
+                    b -> minecraft.setScreen(new VicColorPresetExportScreen(this, preset)));
+            edit.setTooltip(Tooltip.create(Component.translatable(MENU + "edit_hint", preset.getName())));
+            presetButtons.add(edit);
+            this.addRenderableWidget(edit);
+            var play = new FlatActionButton(playX, listTop + i * ROW_HEIGHT,
+                    ACTION_WIDTH, ROW_HEIGHT - 2, Component.translatable(MENU + "play"), b -> playPreset(preset));
+            play.setTooltip(Tooltip.create(Component.translatable(MENU + "play_hint", preset.getName())));
+            presetButtons.add(play);
+            this.addRenderableWidget(play);
         }
     }
 
@@ -180,8 +213,24 @@ public final class VicColorParticleMenuScreen extends Screen {
         }
     }
 
+    private void playPreset(VicColorPreset preset) {
+        if (minecraft == null || minecraft.player == null || minecraft.getConnection() == null) return;
+        // The server resolves the stored definition. Never paste its contents into the chat command.
+        String command = "execute positioned ^ ^ ^5 run particlevic preset play " + preset.getName();
+        if (command.length() > 256 || command.contains("\n") || command.contains("\r")) {
+            minecraft.player.sendSystemMessage(Component.translatable(MENU + "invalid_name"));
+            return;
+        }
+        minecraft.getConnection().sendCommand(command);
+        this.onClose();
+    }
+
     private void givePresetToPlayer(VicColorPreset preset) {
         if (minecraft == null || minecraft.player == null || minecraft.getConnection() == null) {
+            return;
+        }
+        if (!minecraft.player.canUseGameMasterBlocks()) {
+            minecraft.player.sendSystemMessage(Component.translatable(MENU + "item_permission"));
             return;
         }
         FriendlyByteBuf payload = new FriendlyByteBuf(Unpooled.buffer());
@@ -200,22 +249,22 @@ public final class VicColorParticleMenuScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, BG_COLOR);
-        graphics.text(this.font, Component.literal("VicColor Particle Menu"), panelX + 14, panelY + 10, TEXT_BLUE);
+        graphics.text(this.font, this.getTitle(), panelX + 14, panelY + 10, TEXT_BLUE);
         graphics.text(
                 this.font,
-                Component.translatable("screen.viccolor.particle_menu.hint"),
+                this.font.plainSubstrByWidth(Component.translatable(MENU + "hint").getString(), panelWidth - 28),
                 panelX + 14,
                 panelY + panelHeight - 12,
                 TEXT_GRAY);
-graphics.text(
+        graphics.text(
                 this.font,
-                Component.literal("分类: " + sourceFilter.label + "  标签: " + tagFilter.label),
+                Component.translatable(MENU + "filter", Component.translatable(MENU + tagFilter.label)),
                 panelX + 160,
                 panelY + 50,
                 TEXT_GRAY);
 
         if (filteredPresets.isEmpty()) {
-    graphics.text(
+            graphics.text(
                     this.font,
                     Component.translatable("screen.viccolor.particle_menu.empty"),
                     panelX + 14,
@@ -233,7 +282,7 @@ graphics.text(
 
     @Override
     public void removed() {
-        thumbnailResolver.releaseCustomTextures(this.minecraft);
+        thumbnailResolver.releaseTextures(this.minecraft);
         presetThumbnails.clear();
         super.removed();
     }
@@ -245,17 +294,25 @@ graphics.text(
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            graphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, isHoveredOrFocused() ? BUTTON_HOVER_COLOR : BUTTON_COLOR);
-    graphics.text(font, this.getMessage(), this.getX() + 6, this.getY() + 5, isHoveredOrFocused() ? TEXT_BLUE : TEXT_WHITE);
+            int bg = isHoveredOrFocused() ? 0xFF435776 : 0xFF333B46;
+            graphics.fill(getX(), getY(), getRight(), getBottom(), bg);
+            int x = getX() + (width - font.width(getMessage())) / 2;
+            graphics.text(font, getMessage(), x, getY() + (height - 9) / 2, isHoveredOrFocused() ? TEXT_WHITE : TEXT_BLUE);
         }
     }
 
     private final class FlatPresetButton extends Button {
         private final VicColorPreset preset;
+        private final ItemStack icon;
 
         private FlatPresetButton(int x, int y, int width, int height, VicColorPreset preset, OnPress onPress) {
             super(x, y, width, height, Component.literal(preset.getName()), onPress, DEFAULT_NARRATION);
             this.preset = preset;
+            Identifier item = Identifier.tryParse(preset.getIcon());
+            icon = item == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(item));
+            boolean canGive = minecraft.player != null && minecraft.player.canUseGameMasterBlocks();
+            setTooltip(Tooltip.create(canGive ? Component.translatable(MENU + "item_hint", preset.getName())
+                    : Component.translatable(MENU + "item_permission")));
         }
 
         @Override
@@ -266,16 +323,21 @@ graphics.text(
             int thumbY = this.getY() + (this.height - THUMB_SIZE) / 2;
             Identifier thumbnail = presetThumbnails.get(preset);
             if (thumbnail != null) {
-                graphics.blit(thumbnail, thumbX, thumbY, 0, 0, THUMB_SIZE, THUMB_SIZE, THUMB_SIZE, THUMB_SIZE);
+                graphics.blit(thumbnail, thumbX, thumbY, thumbX + THUMB_SIZE, thumbY + THUMB_SIZE,
+                        0f, 1f, 0f, 1f);
+            } else if (!icon.isEmpty()) {
+                graphics.fakeItem(icon, thumbX, thumbY);
             } else {
                 drawPlaceholder(graphics, thumbX, thumbY, THUMB_SIZE);
             }
             int textX = thumbX + THUMB_SIZE + 6;
-    graphics.text(font, this.getMessage(), textX, this.getY() + 6, isHoveredOrFocused() ? TEXT_BLUE : color);
-            Component sourceLabel = Component.literal(preset.isBuiltin() ? "内置" : "自定义");
+            Component sourceLabel = Component.translatable(MENU + (preset.isBuiltin() ? "builtin" : "custom"));
             int sourceColor = preset.isBuiltin() ? TEXT_BUILTIN : TEXT_CUSTOM;
             int labelWidth = font.width(sourceLabel);
-    graphics.text(font, sourceLabel, this.getX() + this.width - labelWidth - 6, this.getY() + 6, sourceColor);
+            int labelX = this.getX() + this.width - labelWidth - 6;
+            String name = font.plainSubstrByWidth(preset.getName(), Math.max(0, labelX - textX - 6));
+            graphics.text(font, name, textX, this.getY() + 6, isHoveredOrFocused() ? TEXT_BLUE : color);
+            graphics.text(font, sourceLabel, labelX, this.getY() + 6, sourceColor);
         }
 
         private int resolveNameColor(VicColorPreset preset) {
@@ -305,7 +367,7 @@ graphics.text(
         private final SourceFilter filter;
 
         private SourceFilterButton(int x, int y, int width, SourceFilter filter) {
-            super(x, y, width, 18, Component.literal(filter.label), b -> {}, DEFAULT_NARRATION);
+            super(x, y, width, 18, Component.translatable(MENU + filter.label), b -> {}, DEFAULT_NARRATION);
             this.filter = filter;
         }
 
@@ -323,7 +385,7 @@ graphics.text(
             int bg = active ? 0x66404C6B : (isHoveredOrFocused() ? BUTTON_HOVER_COLOR : BUTTON_COLOR);
             graphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, bg);
             int color = active ? TEXT_BLUE : TEXT_WHITE;
-    graphics.text(font, this.getMessage(), this.getX() + 6, this.getY() + 5, color);
+            graphics.text(font, this.getMessage(), this.getX() + 6, this.getY() + 5, color);
         }
     }
 
@@ -357,9 +419,9 @@ graphics.text(
     }
 
     private enum SourceFilter {
-        ALL("全部"),
-        BUILTIN("内置"),
-        CUSTOM("自定义");
+        ALL("all"),
+        BUILTIN("builtin"),
+        CUSTOM("custom");
 
         private final String label;
 
@@ -377,10 +439,10 @@ graphics.text(
     }
 
     private enum TagFilter {
-        ALL("全部"),
-        PATTERN("图案"),
-        ANIMATION("动画"),
-        TEXT("文本");
+        ALL("all"),
+        PATTERN("pattern"),
+        ANIMATION("animation"),
+        TEXT("text");
 
         private final String label;
 

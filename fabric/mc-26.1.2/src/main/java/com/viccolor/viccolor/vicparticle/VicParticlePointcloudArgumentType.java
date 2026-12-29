@@ -35,18 +35,8 @@ public final class VicParticlePointcloudArgumentType implements ArgumentType<Str
 
     @Override
     public String parse(StringReader reader) throws CommandSyntaxException {
-        reader.skipWhitespace();
-        if (!reader.canRead()) {
-            throw EMPTY.createWithContext(reader);
-        }
-        int start = reader.getCursor();
-        while (reader.canRead() && !Character.isWhitespace(reader.peek())) {
-            reader.skip();
-        }
-        if (reader.getCursor() == start) {
-            throw EMPTY.createWithContext(reader);
-        }
-        return reader.getString().substring(start, reader.getCursor());
+        return VicParticleArgumentStrings.readResource(
+                reader, EMPTY, VicParticleNetworkMessages.MAX_DATA_FILE, false);
     }
 
     @Override
@@ -59,7 +49,7 @@ public final class VicParticlePointcloudArgumentType implements ArgumentType<Str
         files.addAll(
                 VicParticleConfigFileSuggestions.scanFileNames(
                         VicParticlePointcloudPaths.legacyModelsDirectory(), ".ply", ".xyz", ".csv"));
-        return VicParticleConfigFileSuggestions.suggestIds(builder, "cloud", files);
+        return VicParticleConfigFileSuggestions.suggestIds(builder, null, files, this);
     }
 
     @Override

@@ -1,7 +1,7 @@
 # VicColor Effect 作者指南（P7 · 1.4.7）
 
 > 面向特效作者：选路径、写脚本、用 GPU preset、避坑。  
-> 玩家命令详解见 [README-cn.md](../README-cn.md)。
+> 当前版本请参阅[公式与预设指令](../development/viccolor-particles.md)和[游戏内创作手册](../development/viccolor-2.md)。
 
 ---
 

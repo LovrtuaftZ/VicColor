@@ -10,6 +10,7 @@ import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -30,7 +31,7 @@ public final class PresetThumbnailResolver {
 
     private static final String BUILTIN_THUMB_ROOT = "textures/gui/pvic_thumb/";
 
-    private final Set<Identifier> dynamicCustomTextures = new HashSet<>();
+    private final Set<Identifier> dynamicTextures = new HashSet<>();
 
     public Identifier loadThumbnail(Minecraft minecraft, VicColorPreset preset) {
         if (minecraft == null || preset == null) {
@@ -42,14 +43,14 @@ public final class PresetThumbnailResolver {
         return loadCustomThumbnail(minecraft, preset.getFileStem());
     }
 
-    public void releaseCustomTextures(Minecraft minecraft) {
-        if (minecraft == null || dynamicCustomTextures.isEmpty()) {
+    public void releaseTextures(Minecraft minecraft) {
+        if (minecraft == null || dynamicTextures.isEmpty()) {
             return;
         }
-        for (Identifier id : dynamicCustomTextures) {
+        for (Identifier id : dynamicTextures) {
             minecraft.getTextureManager().release(id);
         }
-        dynamicCustomTextures.clear();
+        dynamicTextures.clear();
     }
 
     private Identifier loadBuiltinThumbnail(Minecraft minecraft, String fileStem) {
@@ -60,11 +61,13 @@ public final class PresetThumbnailResolver {
         if (resource == null) {
             return null;
         }
-        if (minecraft.getResourceManager().getResource(resource).isEmpty()) {
+        var entry = minecraft.getResourceManager().getResource(resource);
+        if (entry.isEmpty()) return null;
+        try (InputStream input = entry.get().open()) {
+            return registerThumbnail(minecraft, "builtin/" + fileStem, input);
+        } catch (IOException ignored) {
             return null;
         }
-        minecraft.getTextureManager().getTexture(resource);
-        return resource;
     }
 
     private Identifier loadCustomThumbnail(Minecraft minecraft, String fileStem) {
@@ -76,15 +79,8 @@ public final class PresetThumbnailResolver {
         if (!Files.isRegularFile(imagePath)) {
             return null;
         }
-        if (!isReadablePng(imagePath)) {
-            return null;
-        }
         try (InputStream input = Files.newInputStream(imagePath)) {
-            NativeImage image = NativeImage.read(input);
-            Identifier id = dynamicTextureId(fileStem);
-            minecraft.getTextureManager().register(id, new DynamicTexture(() -> fileStem, image));
-            dynamicCustomTextures.add(id);
-            return id;
+            return registerThumbnail(minecraft, "custom/" + fileStem, input);
         } catch (IOException ignored) {
             return null;
         }
@@ -97,7 +93,17 @@ public final class PresetThumbnailResolver {
         }
 
         Path folder = customBasePath.getParent();
-        if (folder == null || !Files.isDirectory(folder)) {
+        // The shared custom directory holds unrelated works. Only a preset's own subfolder
+        // may use a folder-level fallback when the same-name image is absent.
+        if (folder == null || !Files.isDirectory(folder)
+                || folder.equals(ParticlePresetManager.getCustomPresetDir().toAbsolutePath().normalize())) {
+            return sameName;
+        }
+
+        try (var files = Files.list(folder)) {
+            if (files.filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".pvic"))
+                    .limit(2).count() != 1) return sameName;
+        } catch (IOException ignored) {
             return sameName;
         }
 
@@ -118,14 +124,33 @@ public final class PresetThumbnailResolver {
         }
     }
 
-    private static boolean isReadablePng(Path imagePath) {
-        if (!imagePath.getFileName().toString().toLowerCase().endsWith(".png")) {
-            return false;
-        }
-        try (InputStream input = Files.newInputStream(imagePath)) {
-            return ImageIO.read(input) != null;
-        } catch (IOException ignored) {
-            return false;
+    // Older .png previews include JPEG data. Identify the codec by its header and decode once.
+    private Identifier registerThumbnail(Minecraft minecraft, String key, InputStream input) throws IOException {
+        try (var stream = new javax.imageio.stream.MemoryCacheImageInputStream(input)) {
+            var readers = ImageIO.getImageReaders(stream);
+            if (!readers.hasNext()) return null;
+            var reader = readers.next();
+            try {
+                reader.setInput(stream, true, true);
+                int edge = Math.max(reader.getWidth(0), reader.getHeight(0));
+                if (edge <= 0 || edge > 8192) return null;
+                var parameters = reader.getDefaultReadParam();
+                int stride = Math.ceilDiv(edge, 128);
+                parameters.setSourceSubsampling(stride, stride, 0, 0);
+                var source = reader.read(0, parameters);
+                NativeImage image = new NativeImage(source.getWidth(), source.getHeight(), false);
+                for (int y = 0; y < image.getHeight(); y++) {
+                    for (int x = 0; x < image.getWidth(); x++) {
+                        image.setPixel(x, y, source.getRGB(x, y));
+                    }
+                }
+                Identifier id = dynamicTextureId(key);
+                minecraft.getTextureManager().register(id, new DynamicTexture(() -> key, image));
+                dynamicTextures.add(id);
+                return id;
+            } finally {
+                reader.dispose();
+            }
         }
     }
 
@@ -156,10 +181,11 @@ public final class PresetThumbnailResolver {
         if (normalizedStem.startsWith("/")) {
             return null;
         }
-        Path basePath = customRoot.resolve(normalizedStem).normalize();
-        if (!basePath.startsWith(customRoot)) {
+        try {
+            Path basePath = customRoot.resolve(normalizedStem).normalize();
+            return basePath.startsWith(customRoot) ? basePath : null;
+        } catch (InvalidPathException ignored) {
             return null;
         }
-        return basePath;
     }
 }

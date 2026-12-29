@@ -1,0 +1,290 @@
+{
+  "version": 4,
+  "id": "studio:hypercube",
+  "seed": 4553,
+  "layers": [
+    {
+      "id": "outer",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "tesseract",
+        "color": "#44F5FF",
+        "accent": "#4464FF",
+        "plane": "xy",
+        "radius": 53,
+        "depth": 32,
+        "lobes": 8,
+        "twist": 4,
+        "strands": 1,
+        "spin": 12,
+        "flow": 15,
+        "count": 384,
+        "beads": 32,
+        "width": 0.47,
+        "size": 1.51,
+        "texture": "diamond",
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "47t",
+        "fade": "18t",
+        "life": "256t"
+      },
+      "x-viccolor-title": "外维",
+      "curves": {
+        "yaw": [
+          ["0t", 16],
+          ["256t", 94]
+        ],
+        "pitch": [
+          ["0t", -13],
+          ["256t", 23]
+        ],
+        "scale": [
+          ["0t", 0.04, "smooth"],
+          ["40t", 1.04, "smooth"],
+          ["54t", 1, "smooth"],
+          ["234t", 1, "smooth"],
+          ["256t", 0.8]
+        ]
+      }
+    },
+    {
+      "id": "inner",
+      "template": "viccolor:weave",
+      "start": "9t",
+      "params": {
+        "shape": "tesseract",
+        "color": "#FE9A5C",
+        "accent": "#FF5277",
+        "plane": "xy",
+        "radius": 30,
+        "depth": 30,
+        "lobes": 8,
+        "twist": 3,
+        "strands": 1,
+        "spin": -15,
+        "flow": -23,
+        "count": 320,
+        "beads": 32,
+        "width": 0.32,
+        "size": 1.02,
+        "texture": "diamond",
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "39t",
+        "fade": "18t",
+        "life": "242t"
+      },
+      "x-viccolor-title": "内维",
+      "curves": {
+        "yaw": [
+          ["0t", -13],
+          ["242t", -100]
+        ],
+        "pitch": [
+          ["0t", 26],
+          ["242t", -17]
+        ],
+        "scale": [
+          ["0t", 0.1, "sine"],
+          ["60t", 1, "sine"],
+          ["121t", 0.7, "sine"],
+          ["182t", 0.95, "sine"],
+          ["242t", 0.75]
+        ]
+      }
+    },
+    {
+      "id": "knot",
+      "template": "viccolor:field",
+      "start": "18t",
+      "params": {
+        "color": "#FFE69593",
+        "accent": "#FA3F8384",
+        "radius": 10.2,
+        "depth": 8.7,
+        "shape": "torus",
+        "count": 34816,
+        "plane": "xy",
+        "spin": 11,
+        "flow": 25,
+        "size": 0.127,
+        "arms": 3,
+        "turns": 2,
+        "noise": 0.13,
+        "glow": 1,
+        "reveal": "24t",
+        "fade": "29t",
+        "life": "224t"
+      },
+      "x-viccolor-title": "次元核",
+      "curves": {
+        "pitch": [
+          ["0t", 11, "sine"],
+          ["75t", 62, "sine"],
+          ["149t", 31, "sine"],
+          ["224t", 11]
+        ]
+      }
+    },
+    {
+      "id": "void",
+      "template": "viccolor:field",
+      "start": "15t",
+      "params": {
+        "color": "#59DFFFAB",
+        "accent": "#9C45E984",
+        "radius": 53,
+        "depth": 43,
+        "shape": "shell",
+        "count": 13824,
+        "plane": "xy",
+        "spin": 5,
+        "flow": 7,
+        "size": 0.338,
+        "arms": 25,
+        "turns": 1,
+        "noise": 1.9,
+        "glow": 1,
+        "reveal": "24t",
+        "fade": "29t",
+        "life": "225t"
+      },
+      "x-viccolor-title": "裂隙星尘",
+      "curves": {
+        "yaw": [
+          ["0t", 0],
+          ["225t", 66]
+        ],
+        "alpha": [
+          ["0t", 0.77]
+        ]
+      }
+    },
+    {
+      "id": "poles_0",
+      "template": "viccolor:ring",
+      "start": "8t",
+      "params": {
+        "radius": 47,
+        "count": 160,
+        "size": 1.28,
+        "color": "#39BAFF99",
+        "plane": "xz",
+        "texture": "diamond",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 0.8,
+        "reveal": "16t",
+        "fade": "19t",
+        "life": "235t"
+      },
+      "x-viccolor-title": "极点1",
+      "curves": {
+        "roll": [
+          ["0t", -13],
+          ["235t", 83]
+        ],
+        "pitch": [
+          ["0t", 24]
+        ]
+      }
+    },
+    {
+      "id": "poles_1",
+      "template": "viccolor:ring",
+      "start": "11t",
+      "params": {
+        "radius": 47,
+        "count": 160,
+        "size": 1.28,
+        "color": "#DD84FF99",
+        "plane": "xz",
+        "texture": "diamond",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 0.8,
+        "reveal": "16t",
+        "fade": "19t",
+        "life": "235t"
+      },
+      "x-viccolor-title": "极点2",
+      "curves": {
+        "roll": [
+          ["0t", -123],
+          ["235t", -27]
+        ],
+        "pitch": [
+          ["0t", 24]
+        ]
+      }
+    },
+    {
+      "id": "sparks",
+      "template": "viccolor:burst",
+      "start": "9t",
+      "params": {
+        "count": 603,
+        "speed": 0,
+        "radius": 35,
+        "size": 0.81,
+        "color": "#F9A5FBAF",
+        "material": "neon",
+        "texture": "flare",
+        "blend": "alpha",
+        "fade": "24t",
+        "glow": 1.11,
+        "gravity": 0,
+        "life": "241t"
+      },
+      "x-viccolor-title": "火花",
+      "curves": {
+        "roll": [
+          ["0t", 0],
+          ["241t", -45]
+        ],
+        "alpha": [
+          ["0t", 0, "sine"],
+          ["60t", 1, "sine"],
+          ["120t", 0.89, "sine"],
+          ["181t", 1, "sine"],
+          ["241t", 0.68]
+        ]
+      }
+    },
+    {
+      "id": "heart",
+      "template": "viccolor:burst",
+      "start": "16t",
+      "params": {
+        "count": 1,
+        "speed": 0,
+        "radius": 0,
+        "size": 2.6,
+        "color": "#FFF2D9",
+        "material": "light",
+        "texture": "flare",
+        "blend": "add",
+        "fade": "29t",
+        "glow": 1.72,
+        "gravity": 0,
+        "life": "224t"
+      },
+      "x-viccolor-title": "心跳",
+      "curves": {
+        "size": [
+          ["0t", 0.01, "sine"],
+          ["37t", 1.72, "sine"],
+          ["75t", 1, "sine"],
+          ["112t", 1.76, "sine"],
+          ["149t", 1, "sine"],
+          ["187t", 1.94, "sine"],
+          ["224t", 0.18]
+        ]
+      }
+    }
+  ]
+}

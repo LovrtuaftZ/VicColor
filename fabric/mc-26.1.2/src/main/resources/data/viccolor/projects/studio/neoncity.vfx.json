@@ -1,0 +1,263 @@
+{
+  "version": 4,
+  "id": "studio:neoncity",
+  "seed": 6431,
+  "layers": [
+    {
+      "id": "skyline",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "skyline",
+        "color": "#5DEFFC",
+        "accent": "#2C55E7",
+        "plane": "xy",
+        "radius": 49,
+        "depth": 16,
+        "lobes": 18,
+        "twist": 4,
+        "strands": 5,
+        "spin": 0,
+        "flow": 34,
+        "count": 432,
+        "beads": 24,
+        "width": 0.28,
+        "size": 0.79,
+        "texture": "diamond",
+        "material": "neon",
+        "glow": 1.38,
+        "blend": "add",
+        "reveal": "45t",
+        "fade": "18t",
+        "life": "238t"
+      },
+      "x-viccolor-title": "流光大厦",
+      "curves": {
+        "y": [
+          ["0t", -8]
+        ]
+      }
+    },
+    {
+      "id": "roofs",
+      "template": "viccolor:weave",
+      "start": "9t",
+      "params": {
+        "shape": "skyline",
+        "color": "#FB2789",
+        "accent": "#FFA547",
+        "plane": "xy",
+        "radius": 38,
+        "depth": 8,
+        "lobes": 12,
+        "twist": 2,
+        "strands": 2,
+        "spin": 0,
+        "flow": -25,
+        "count": 336,
+        "beads": 12,
+        "width": 0.23,
+        "size": 0.92,
+        "texture": "star",
+        "material": "neon",
+        "glow": 1.6,
+        "blend": "add",
+        "reveal": "63t",
+        "fade": "18t",
+        "life": "217t"
+      },
+      "x-viccolor-title": "楼顶霓虹",
+      "curves": {
+        "y": [
+          ["0t", -15]
+        ],
+        "z": [
+          ["0t", -15]
+        ]
+      }
+    },
+    {
+      "id": "drones",
+      "template": "viccolor:burst",
+      "start": "4t",
+      "params": {
+        "count": 1,
+        "speed": 0,
+        "radius": 0,
+        "size": 0.82,
+        "color": "#54EEFF",
+        "material": "neon",
+        "texture": "diamond",
+        "blend": "add",
+        "fade": "24t",
+        "glow": 1.7,
+        "gravity": 0,
+        "copies": 256,
+        "spacing": 5.3,
+        "layout": "wall",
+        "life": "232t"
+      },
+      "x-viccolor-title": "无人机灯阵",
+      "curves": {
+        "z": [
+          ["0t", 26]
+        ],
+        "y": [
+          ["0t", 6]
+        ],
+        "tint": [
+          ["0t", "#00EEFF", "smooth"],
+          ["96t", "#FFFFFF", "smooth"],
+          ["165t", "#FFA4F6", "smooth"],
+          ["232t", "#00DAFF"]
+        ],
+        "size": [
+          ["0t", 0.03, "sine"],
+          ["33t", 0.91, "sine"],
+          ["66t", 0.35, "sine"],
+          ["99t", 0.84, "sine"],
+          ["133t", 0.28, "sine"],
+          ["166t", 0.83, "sine"],
+          ["199t", 0.65, "sine"],
+          ["232t", 0.22]
+        ]
+      }
+    },
+    {
+      "id": "night",
+      "template": "viccolor:field",
+      "start": "16t",
+      "params": {
+        "color": "#189AD981",
+        "accent": "#F712AF5B",
+        "radius": 58,
+        "depth": 14,
+        "shape": "curtain",
+        "count": 81152,
+        "plane": "xy",
+        "spin": 0,
+        "flow": 21,
+        "size": 0.203,
+        "arms": 4,
+        "turns": 1.2,
+        "noise": 0.33,
+        "glow": 1,
+        "reveal": "24t",
+        "fade": "29t",
+        "life": "212t"
+      },
+      "x-viccolor-title": "极光天幕",
+      "curves": {
+        "y": [
+          ["0t", 25]
+        ],
+        "z": [
+          ["0t", 27]
+        ]
+      }
+    },
+    {
+      "id": "moon",
+      "template": "viccolor:sigil",
+      "start": "31t",
+      "params": {
+        "color": "#FF416E",
+        "accent": "#FD8345",
+        "radius": 17,
+        "shape": "eclipse",
+        "plane": "xy",
+        "lobes": 7,
+        "runes": 0,
+        "spin": 4,
+        "flow": -14,
+        "size": 0.799,
+        "width": 0.1496,
+        "material": "light",
+        "texture": "star",
+        "glow": 1.62,
+        "blend": "add",
+        "reveal": "29t",
+        "fade": "23t",
+        "life": "179t"
+      },
+      "x-viccolor-title": "人造月亮",
+      "curves": {
+        "y": [
+          ["0t", 27]
+        ],
+        "z": [
+          ["0t", 17]
+        ]
+      }
+    },
+    {
+      "id": "disc",
+      "template": "viccolor:field",
+      "start": "27t",
+      "params": {
+        "color": "#FF942A",
+        "accent": "#E1175B",
+        "radius": 12,
+        "depth": 4,
+        "shape": "shell",
+        "count": 32768,
+        "plane": "xy",
+        "spin": 0,
+        "flow": 9,
+        "size": 0.134,
+        "arms": 16,
+        "turns": 1.12,
+        "noise": 1,
+        "glow": 1,
+        "reveal": "24t",
+        "fade": "29t",
+        "life": "185t"
+      },
+      "x-viccolor-title": "落日",
+      "curves": {
+        "y": [
+          ["0t", 27]
+        ],
+        "z": [
+          ["0t", 17]
+        ],
+        "scale": [
+          ["0t", 0.04, "smooth"],
+          ["29t", 1.04, "smooth"],
+          ["43t", 1, "smooth"],
+          ["163t", 1, "smooth"],
+          ["185t", 0.8]
+        ]
+      }
+    },
+    {
+      "id": "floor",
+      "template": "viccolor:ring",
+      "start": "10t",
+      "params": {
+        "radius": 48,
+        "count": 196,
+        "size": 0.91,
+        "color": "#285CEF",
+        "plane": "xz",
+        "texture": "hex",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 1.87,
+        "reveal": "16t",
+        "fade": "19t",
+        "life": "213t"
+      },
+      "x-viccolor-title": "反射环",
+      "curves": {
+        "y": [
+          ["0t", -39]
+        ],
+        "yaw": [
+          ["0t", 0],
+          ["213t", 31]
+        ]
+      }
+    }
+  ]
+}

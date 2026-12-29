@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "studio:jade_spring",
+  "seed": 7,
+  "layers": [
+    {
+      "id": "pool",
+      "template": "viccolor:ring",
+      "start": "0t",
+      "params": {
+        "radius": 0.9,
+        "count": 48,
+        "color": "#58EEDC",
+        "size": 0.09,
+        "life": "7s",
+        "reveal": "0.6s",
+        "fade": "1s"
+      }
+    },
+    {
+      "id": "water",
+      "template": "viccolor:fountain",
+      "start": "0t",
+      "params": {
+        "rate": 80,
+        "emit": "5s",
+        "life": "2s",
+        "angle": 20,
+        "gravity": 9,
+        "speed": 8,
+        "size": 0.16,
+        "fade": "0.7s",
+        "color": "#21F5CD",
+        "streak": "6t",
+        "tail": "#3261E9"
+      }
+    },
+    {
+      "id": "spray",
+      "template": "viccolor:fountain",
+      "start": "0t",
+      "params": {
+        "rate": 14,
+        "emit": "5s",
+        "life": "2s",
+        "angle": 28,
+        "gravity": 9,
+        "speed": 6.5,
+        "size": 0.29,
+        "fade": "0.5s",
+        "color": "#FFFCD8",
+        "texture": "star",
+        "seed": 29
+      }
+    }
+  ]
+}

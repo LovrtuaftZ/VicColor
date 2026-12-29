@@ -61,11 +61,17 @@ public class VicColorPresetItem extends Item {
         return stack;
     }
 
+    static boolean isPresetStack(ItemStack stack) {
+        return hasMarker(getCustomTag(stack));
+    }
+
+    private static boolean hasMarker(CompoundTag tag) {
+        return tag != null && tag.contains(PRESET_NAME_TAG) && tag.getBoolean(PRESET_MARKER_TAG).orElse(false);
+    }
+
     public static Optional<VicColorPreset> getPreset(ItemStack stack) {
         CompoundTag tag = getCustomTag(stack);
-        if (tag == null
-                || !tag.contains(PRESET_NAME_TAG)
-                || !tag.getBoolean(PRESET_MARKER_TAG).orElse(false)) {
+        if (!hasMarker(tag)) {
             return Optional.empty();
         }
         String presetName = tag.getString(PRESET_NAME_TAG).orElse("");
@@ -80,6 +86,7 @@ public class VicColorPresetItem extends Item {
     public static InteractionResult placePresetFromStack(UseOnContext context) {
         Level level = context.getLevel();
         Player player = context.getPlayer();
+        if (player == null || !player.canUseGameMasterBlocks()) return InteractionResult.FAIL;
         ItemStack heldStack = context.getItemInHand();
         BlockPlaceContext placeContext = new BlockPlaceContext(context);
         Optional<VicColorPreset> optionalPreset = getPreset(heldStack);
@@ -92,13 +99,13 @@ public class VicColorPresetItem extends Item {
                 ? clickedPos
                 : clickedPos.relative(context.getClickedFace());
 
-        if (player != null && !player.mayUseItemAt(placePos, context.getClickedFace(), heldStack)) {
+        if (!player.mayUseItemAt(placePos, context.getClickedFace(), heldStack)) {
             return InteractionResult.FAIL;
         }
         if (!level.getWorldBorder().isWithinBounds(placePos)) {
             return InteractionResult.FAIL;
         }
-        if (player != null && !level.mayInteract(player, placePos)) {
+        if (!level.mayInteract(player, placePos)) {
             return InteractionResult.FAIL;
         }
         if (!level.getBlockState(placePos).canBeReplaced(placeContext)) {
@@ -113,7 +120,7 @@ public class VicColorPresetItem extends Item {
         if (commandBlockState == null) {
             return InteractionResult.FAIL;
         }
-        CollisionContext collisionContext = player == null ? CollisionContext.empty() : CollisionContext.of(player);
+        CollisionContext collisionContext = CollisionContext.of(player);
         if (!level.isUnobstructed(commandBlockState, placePos, collisionContext)) {
             return InteractionResult.FAIL;
         }
@@ -134,9 +141,6 @@ public class VicColorPresetItem extends Item {
             }
         }
 
-        if (player == null || !player.getAbilities().instabuild) {
-            heldStack.shrink(1);
-        }
         return InteractionResult.SUCCESS;
     }
 

@@ -4,21 +4,28 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.viccolor.viccolor.vicparticle.VicParticleCommandDefaults;
 import java.util.Collection;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ParticleArgument;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-/** P8 前缀 {@code particle}：{@code -} 为默认 {@code minecraft:end_rod}；Tab 与原版一致并置顶 end_rod。 */
+/** 只允许无需额外参数的粒子。{@code -} 使用默认的 {@code minecraft:end_rod}。 */
 public final class VicParticleParticleArgumentType implements ArgumentType<Identifier> {
 
     private static final VicParticleParticleArgumentType INSTANCE = new VicParticleParticleArgumentType();
+    private static final SimpleCommandExceptionType NOT_SIMPLE =
+            new SimpleCommandExceptionType(
+                    Component.translatable("commands.viccolor.vicparticle.not_simple"));
 
     private VicParticleParticleArgumentType() {}
 
@@ -30,12 +37,32 @@ public final class VicParticleParticleArgumentType implements ArgumentType<Ident
         return ctx.getArgument(name, Identifier.class);
     }
 
+    /** 在解析、执行和补全时都以本地粒子注册表为准。 */
+    public static Identifier requireSimple(Identifier id) throws CommandSyntaxException {
+        var type = BuiltInRegistries.PARTICLE_TYPE.getValue(id);
+        if (type == null) {
+            throw ParticleArgument.ERROR_UNKNOWN_PARTICLE.create(id);
+        }
+        if (!(type instanceof SimpleParticleType)) {
+            throw NOT_SIMPLE.create();
+        }
+        return id;
+    }
+
     @Override
     public Identifier parse(StringReader reader) throws CommandSyntaxException {
         if (VicParticleDashUtil.tryConsumeDash(reader)) {
             return VicParticleCommandDefaults.DEFAULT_PARTICLE_ID;
         }
-        return net.minecraft.commands.arguments.IdentifierArgument.id().parse(reader);
+        int start = reader.getCursor();
+        Identifier id = Identifier.read(reader);
+        try {
+            return requireSimple(id);
+        } catch (CommandSyntaxException invalid) {
+            reader.setCursor(start);
+            throw new CommandSyntaxException(
+                    invalid.getType(), invalid.getRawMessage(), reader.getString(), start);
+        }
     }
 
     @Override
@@ -45,21 +72,10 @@ public final class VicParticleParticleArgumentType implements ArgumentType<Ident
         if ("-".startsWith(remaining)) {
             builder.suggest("-");
         }
-        String defaultId = VicParticleCommandDefaults.DEFAULT_PARTICLE_ID.toString();
-        if (defaultId.toLowerCase(Locale.ROOT).startsWith(remaining)) {
-            builder.suggest(defaultId);
-        }
-        BuiltInRegistries.PARTICLE_TYPE
-                .keySet()
-                .forEach(
-                        id -> {
-                            String text = id.toString();
-                            if (text.toLowerCase(Locale.ROOT).startsWith(remaining)
-                                    && !text.equalsIgnoreCase(defaultId)) {
-                                builder.suggest(text);
-                            }
-                        });
-        return builder.buildFuture();
+        return SharedSuggestionProvider.suggestResource(
+                BuiltInRegistries.PARTICLE_TYPE.keySet().stream()
+                        .filter(id -> BuiltInRegistries.PARTICLE_TYPE.getValue(id) instanceof SimpleParticleType),
+                builder);
     }
 
     @Override

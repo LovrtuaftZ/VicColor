@@ -38,18 +38,8 @@ public final class VicParticleFontArgumentType implements ArgumentType<String> {
         if (VicParticleDashUtil.tryConsumeDash(reader)) {
             return VicParticleFontPaths.DEFAULT_FONT_ID;
         }
-        reader.skipWhitespace();
-        if (!reader.canRead()) {
-            throw EMPTY.createWithContext(reader);
-        }
-        int start = reader.getCursor();
-        while (reader.canRead() && !Character.isWhitespace(reader.peek())) {
-            reader.skip();
-        }
-        if (reader.getCursor() == start) {
-            throw EMPTY.createWithContext(reader);
-        }
-        return reader.getString().substring(start, reader.getCursor());
+        return VicParticleArgumentStrings.readResource(
+                reader, EMPTY, VicParticleNetworkMessages.VicParticleTextSpawnPacket.MAX_FONT, false);
     }
 
     @Override
@@ -60,7 +50,7 @@ public final class VicParticleFontArgumentType implements ArgumentType<String> {
             builder.suggest("-");
         }
         return VicParticleConfigFileSuggestions.suggestIds(
-                builder, VicParticleFontPaths.DEFAULT_FONT_ID, VicParticleFontPaths.scanFontIds());
+                builder, VicParticleFontPaths.DEFAULT_FONT_ID, VicParticleFontPaths.scanFontIds(), this);
     }
 
     @Override

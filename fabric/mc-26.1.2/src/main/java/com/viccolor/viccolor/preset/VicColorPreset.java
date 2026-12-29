@@ -1,5 +1,6 @@
 package com.viccolor.viccolor.preset;
 
+import com.viccolor.viccolor.vicparticle.VicParticleNetworkMessages;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
@@ -125,8 +126,12 @@ public class VicColorPreset {
 
     public boolean isValid() {
         return !name.isEmpty()
+                && name.length() <= VicParticleNetworkMessages.MAX_EXPR
                 && !command.isEmpty()
+                && command.length() <= VicParticleNetworkMessages.MAX_PRESET_COMMAND
                 && !icon.isEmpty()
+                && icon.length() <= VicParticleNetworkMessages.MAX_EXPR
+                && fileStem.length() <= VicParticleNetworkMessages.MAX_EXPR
                 && ALLOWED_BLOCK_TYPES.contains(blockType);
     }
 

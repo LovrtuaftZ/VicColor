@@ -43,7 +43,7 @@ public final class VicParticleShapeDraw {
         if (signedDuration == 0) {
             return 1d;
         }
-        int duration = Math.abs(signedDuration);
+        long duration = Math.abs((long) signedDuration);
         double p = groupT / (double) duration;
         return clamp01(p);
     }
@@ -55,7 +55,7 @@ public final class VicParticleShapeDraw {
             return 1d;
         }
         boolean reverse = signedDrawDuration < 0;
-        double orderedProgress = reverse ? (1d - pathProgress) : pathProgress;
+        double orderedProgress = reverse ? 1d - feather - pathProgress : pathProgress;
         double drawP = drawProgress(groupT, signedDrawDuration);
         return edgeReveal(drawP, orderedProgress, feather);
     }
@@ -73,8 +73,8 @@ public final class VicParticleShapeDraw {
         if (signedFadeDuration == 0) {
             return 1d;
         }
-        int duration = Math.abs(signedFadeDuration);
-        int fadeStart = lifetime - duration;
+        long duration = Math.abs((long) signedFadeDuration);
+        long fadeStart = lifetime - duration;
         if (groupT < fadeStart) {
             return 1d;
         }
@@ -82,7 +82,7 @@ public final class VicParticleShapeDraw {
             return 0d;
         }
         boolean reverse = signedFadeDuration < 0;
-        double orderedProgress = reverse ? (1d - pathProgress) : pathProgress;
+        double orderedProgress = reverse ? 1d - feather - pathProgress : pathProgress;
         double fadeP = (groupT - fadeStart) / (double) duration;
         return edgeReveal(1d - fadeP, orderedProgress, feather);
     }
@@ -124,10 +124,18 @@ public final class VicParticleShapeDraw {
     }
 
     private static double edgeReveal(double frontProgress, double orderedPathProgress, double feather) {
+        // Path samples occupy intervals [i/N, (i+1)/N). Reverse the whole interval,
+        // and guarantee exact endpoints even when the last sample rounds to 1.
+        if (frontProgress <= 0d) {
+            return 0d;
+        }
+        if (frontProgress >= 1d) {
+            return 1d;
+        }
         if (feather <= 0d) {
             return orderedPathProgress <= frontProgress ? 1d : 0d;
         }
-        return (frontProgress - orderedPathProgress) / feather;
+        return clamp01((frontProgress - Math.max(0d, orderedPathProgress)) / feather);
     }
 
     private static double clamp01(double value) {

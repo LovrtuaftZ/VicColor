@@ -17,6 +17,8 @@ import com.viccolor.viccolor.vicparticle.VicParticleFontArgumentType;
 
 import com.viccolor.viccolor.vicparticle.VicParticleImageArgumentType;
 
+import com.viccolor.viccolor.vicparticle.VicParticleSequenceArgumentType;
+
 import com.viccolor.viccolor.vicparticle.VicParticleModelArgumentType;
 
 import com.viccolor.viccolor.vicparticle.VicParticlePointcloudArgumentType;
@@ -218,6 +220,9 @@ public final class VicParticleDedicatedArgs {
                             VicParticlePointcloudArgumentType.getPointcloudFile(ctx, def.name());
 
                     case IMAGE_FILE -> VicParticleImageArgumentType.getImageFile(ctx, def.name());
+
+                    case SEQUENCE_ID ->
+                            VicParticleSequenceArgumentType.getSequenceId(ctx, def.name());
 
                     case STRING -> VicParticleDedicatedStringArgumentType.getString(ctx, def.name());
 

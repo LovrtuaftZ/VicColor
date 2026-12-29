@@ -1,0 +1,229 @@
+{
+  "version": 4,
+  "id": "studio:mobius",
+  "seed": 5492,
+  "layers": [
+    {
+      "id": "band_0",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "mobius",
+        "color": "#21FFD8D4",
+        "accent": "#4E75FFE1",
+        "plane": "xy",
+        "radius": 48,
+        "depth": 21,
+        "lobes": 5,
+        "twist": 1,
+        "strands": 15,
+        "spin": 6,
+        "flow": 17,
+        "count": 368,
+        "beads": 17,
+        "width": 0.34,
+        "size": 0.64,
+        "texture": "orb",
+        "material": "light",
+        "glow": 1.47,
+        "blend": "add",
+        "reveal": "63t",
+        "fade": "18t",
+        "life": "242t"
+      },
+      "x-viccolor-title": "环带1",
+      "curves": {
+        "pitch": [
+          ["0t", 36, "sine"],
+          ["60t", 69, "sine"],
+          ["121t", 62, "sine"],
+          ["182t", 37, "sine"],
+          ["242t", 72]
+        ],
+        "roll": [
+          ["0t", -24],
+          ["242t", 16]
+        ],
+        "yaw": [
+          ["0t", -15],
+          ["242t", 15]
+        ]
+      }
+    },
+    {
+      "id": "band_1",
+      "template": "viccolor:weave",
+      "start": "5t",
+      "params": {
+        "shape": "mobius",
+        "color": "#FA4478CE",
+        "accent": "#FFB26FC9",
+        "plane": "xy",
+        "radius": 38,
+        "depth": 15,
+        "lobes": 5,
+        "twist": 1,
+        "strands": 8,
+        "spin": 11,
+        "flow": -17,
+        "count": 368,
+        "beads": 17,
+        "width": 0.34,
+        "size": 0.64,
+        "texture": "orb",
+        "material": "light",
+        "glow": 1.47,
+        "blend": "add",
+        "reveal": "63t",
+        "fade": "18t",
+        "life": "236t"
+      },
+      "x-viccolor-title": "环带2",
+      "curves": {
+        "pitch": [
+          ["0t", 36, "sine"],
+          ["59t", 69, "sine"],
+          ["118t", 62, "sine"],
+          ["177t", 37, "sine"],
+          ["236t", 72]
+        ],
+        "roll": [
+          ["0t", -24],
+          ["236t", 16]
+        ],
+        "yaw": [
+          ["0t", -15],
+          ["236t", 15]
+        ]
+      }
+    },
+    {
+      "id": "tide",
+      "template": "viccolor:field",
+      "start": "21t",
+      "params": {
+        "color": "#53C5FF75",
+        "accent": "#57FFEB73",
+        "radius": 28,
+        "depth": 18,
+        "shape": "torus",
+        "count": 114688,
+        "plane": "xy",
+        "spin": 6,
+        "flow": 20,
+        "size": 0.124,
+        "arms": 9,
+        "turns": 0.5,
+        "noise": 0.19,
+        "glow": 1,
+        "reveal": "24t",
+        "fade": "29t",
+        "life": "208t"
+      },
+      "x-viccolor-title": "流砂",
+      "curves": {
+        "pitch": [
+          ["0t", 35, "sine"],
+          ["52t", 59, "sine"],
+          ["104t", 53, "sine"],
+          ["156t", 37, "sine"],
+          ["208t", 60]
+        ],
+        "roll": [
+          ["0t", -20],
+          ["208t", 11]
+        ],
+        "yaw": [
+          ["0t", -13],
+          ["208t", 12]
+        ]
+      }
+    },
+    {
+      "id": "pearl",
+      "template": "viccolor:field",
+      "start": "28t",
+      "params": {
+        "color": "#FFB87199",
+        "accent": "#FE588AA8",
+        "radius": 8,
+        "depth": 8,
+        "shape": "shell",
+        "count": 32768,
+        "plane": "xy",
+        "spin": 8,
+        "flow": 16,
+        "size": 0.093,
+        "arms": 13,
+        "turns": 0.75,
+        "noise": 0.2,
+        "glow": 1,
+        "reveal": "24t",
+        "fade": "29t",
+        "life": "196t"
+      },
+      "x-viccolor-title": "时间胶囊",
+      "curves": {
+        "pitch": [
+          ["0t", 0],
+          ["196t", 175]
+        ],
+        "scale": [
+          ["0t", 0.35, "sine"],
+          ["49t", 1.1, "sine"],
+          ["98t", 0.89, "sine"],
+          ["147t", 1.1, "sine"],
+          ["196t", 0.38]
+        ]
+      }
+    },
+    {
+      "id": "clock",
+      "template": "viccolor:burst",
+      "start": "9t",
+      "params": {
+        "count": 1148,
+        "speed": 0,
+        "radius": 46,
+        "size": 0.54,
+        "color": "#E2D3FFB2",
+        "material": "mist",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "24t",
+        "glow": 0.65,
+        "gravity": 0,
+        "life": "222t"
+      },
+      "x-viccolor-title": "尘粒",
+      "curves": {
+        "roll": [
+          ["0t", -28],
+          ["222t", 18]
+        ]
+      }
+    },
+    {
+      "id": "flash",
+      "template": "viccolor:burst",
+      "start": "42t",
+      "params": {
+        "count": 1,
+        "speed": 0,
+        "radius": 0,
+        "size": 2.83,
+        "color": "#FFF3C0",
+        "material": "light",
+        "texture": "flare",
+        "blend": "add",
+        "fade": "29t",
+        "glow": 1.72,
+        "gravity": 0,
+        "spread": 1.25,
+        "pulse": 0.64,
+        "life": "173t"
+      },
+      "x-viccolor-title": "闪耀"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "local:polar_gate",
+  "seed": 7,
+  "layers": [
+    {
+      "id": "veil",
+      "template": "viccolor:rift",
+      "start": "0t",
+      "params": {
+        "radius": 2.75,
+        "arms": 7,
+        "spin": -72,
+        "turns": 0.55,
+        "color": "#66F5B2",
+        "accent": "#FFC76C",
+        "glow": 1.1,
+        "veil": 0.82,
+        "depth": 1.28,
+        "width": 0.22,
+        "count": 420,
+        "size": 0.13,
+        "plane": "view",
+        "life": "12s",
+        "reveal": "0.8s",
+        "fade": "1s",
+        "texture": "star",
+        "blend": "add",
+        "quality": "full"
+      }
+    },
+    {
+      "id": "halo",
+      "template": "viccolor:ring",
+      "start": "0t",
+      "params": {
+        "radius": 2.98,
+        "plane": "view",
+        "count": 108,
+        "color": "#A6D9FFCC",
+        "life": "12s",
+        "reveal": "1.2s",
+        "direction": "forward",
+        "fade": "1s",
+        "size": 0.055,
+        "material": "light",
+        "texture": "orb",
+        "glow": 1,
+        "blend": "alpha",
+        "quality": "full"
+      }
+    },
+    {
+      "id": "lens",
+      "template": "viccolor:ring",
+      "start": "16t",
+      "params": {
+        "radius": 0.82,
+        "plane": "view",
+        "count": 9,
+        "color": "#DFFBFF",
+        "life": "11.2s",
+        "reveal": "0s",
+        "fade": "1s",
+        "size": 0.16,
+        "material": "light",
+        "texture": "diamond",
+        "glow": 1.2,
+        "blend": "alpha",
+        "quality": "full"
+      }
+    }
+  ]
+}

@@ -95,16 +95,17 @@ public final class VicParticleColorBundles {
             return reader.readString();
         }
         String raw = readWord(reader);
+        // Brigadier 在参数之间自行消费分隔空格。只有匹配旧动画后缀才跨过该空格。
+        int separator = reader.getCursor();
         reader.skipWhitespace();
-        if (reader.canRead()) {
-            int nextStart = reader.getCursor();
-            String next = readWord(reader);
-            if (DRAW_DURATION_WORD.matcher(next).matches()) {
-                raw = raw + " " + next;
-            } else {
-                reader.setCursor(nextStart);
-            }
+        if (!reader.canRead()) {
+            return raw;
         }
+        String next = readWord(reader);
+        if (DRAW_DURATION_WORD.matcher(next).matches()) {
+            return raw + " " + next;
+        }
+        reader.setCursor(separator);
         return raw;
     }
 
@@ -134,13 +135,20 @@ public final class VicParticleColorBundles {
             throws CommandSyntaxException {
         String trimmed = raw.trim();
         if (DRAW_DURATION_GLUED.matcher(trimmed).find()) {
-            throw BAD_DRAW_DURATION_SPACE.createWithContext(reader);
+            throw reader != null
+                    ? BAD_DRAW_DURATION_SPACE.createWithContext(reader)
+                    : BAD_DRAW_DURATION_SPACE.create();
         }
         Matcher matcher = DRAW_DURATION_TAIL.matcher(trimmed);
         if (matcher.find()) {
-            int drawDuration = Integer.parseInt(matcher.group(1));
+            int drawDuration;
+            try {
+                drawDuration = Integer.parseInt(matcher.group(1));
+            } catch (NumberFormatException outOfRange) {
+                throw reader != null ? BAD_DRAW_DURATION.createWithContext(reader) : BAD_DRAW_DURATION.create();
+            }
             if (drawDuration < 1) {
-                throw BAD_DRAW_DURATION.createWithContext(reader);
+                throw reader != null ? BAD_DRAW_DURATION.createWithContext(reader) : BAD_DRAW_DURATION.create();
             }
             String colorRaw = trimmed.substring(0, matcher.start()).trim();
             return new DrawDurationStrip(colorRaw, drawDuration);

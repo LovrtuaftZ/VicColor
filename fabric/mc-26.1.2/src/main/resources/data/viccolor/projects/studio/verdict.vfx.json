@@ -1,0 +1,280 @@
+{
+  "version": 4,
+  "id": "studio:verdict",
+  "seed": 2988,
+  "layers": [
+    {
+      "id": "blood",
+      "template": "viccolor:sigil",
+      "start": "0t",
+      "params": {
+        "color": "#FF4038",
+        "accent": "#FFCA6B",
+        "radius": 24,
+        "shape": "covenant",
+        "plane": "xz",
+        "lobes": 6,
+        "runes": 48,
+        "spin": 11,
+        "flow": -28,
+        "size": 1.128,
+        "width": 0.226,
+        "material": "neon",
+        "texture": "flare",
+        "glow": 1.73,
+        "blend": "add",
+        "reveal": "29t",
+        "fade": "23t",
+        "life": "187t"
+      },
+      "x-viccolor-title": "审判之印",
+      "curves": {
+        "scale": [
+          ["0t", 0.2, "smooth"],
+          ["31t", 1, "smooth"],
+          ["110t", 1, "smooth"],
+          ["160t", 1.1, "smooth"],
+          ["187t", 0.4]
+        ]
+      }
+    },
+    {
+      "id": "gate",
+      "template": "viccolor:sigil",
+      "start": "19t",
+      "params": {
+        "color": "#FF602F",
+        "accent": "#B145FF",
+        "radius": 14.2,
+        "shape": "compass",
+        "plane": "xy",
+        "lobes": 5,
+        "runes": 54,
+        "spin": -21,
+        "flow": 40,
+        "size": 0.6674,
+        "width": 0.12496,
+        "material": "light",
+        "texture": "star",
+        "glow": 2,
+        "blend": "add",
+        "reveal": "34t",
+        "fade": "23t",
+        "life": "149t"
+      },
+      "x-viccolor-title": "裁决之门",
+      "curves": {
+        "y": [
+          ["0t", 1, "smooth"],
+          ["33t", 15, "smooth"],
+          ["106t", 16.5, "smooth"],
+          ["149t", 20]
+        ],
+        "scale": [
+          ["0t", 0.04, "smooth"],
+          ["29t", 1.04, "smooth"],
+          ["43t", 1, "smooth"],
+          ["127t", 1, "smooth"],
+          ["149t", 0.8]
+        ],
+        "pitch": [
+          ["0t", 88, "smooth"],
+          ["36t", 0]
+        ]
+      }
+    },
+    {
+      "id": "breach",
+      "template": "viccolor:field",
+      "start": "28t",
+      "params": {
+        "color": "#FFB045CC",
+        "accent": "#BF0E60C2",
+        "radius": 10.91,
+        "depth": 1.3,
+        "shape": "vortex",
+        "count": 85000,
+        "plane": "xy",
+        "spin": 16,
+        "flow": 47,
+        "size": 0.064,
+        "arms": 6,
+        "turns": 1.1,
+        "noise": 0.23,
+        "glow": 1,
+        "reveal": "24t",
+        "fade": "29t",
+        "life": "134t"
+      },
+      "x-viccolor-title": "红月",
+      "curves": {
+        "y": [
+          ["0t", 15.32]
+        ],
+        "z": [
+          ["0t", 1.2]
+        ],
+        "scale": [
+          ["0t", 0.05, "smooth"],
+          ["42t", 1, "smooth"],
+          ["72t", 1, "smooth"],
+          ["103t", 0.07, "smooth"],
+          ["134t", 0.02]
+        ]
+      }
+    },
+    {
+      "id": "spear_0",
+      "template": "viccolor:bolt",
+      "start": "92t",
+      "params": {
+        "plane": "xy",
+        "reach": 38,
+        "width": 0.23,
+        "count": 68,
+        "forks": 5,
+        "bend": 1.5,
+        "noise": 1.33,
+        "refresh": "3t",
+        "seed": 28,
+        "size": 1.26,
+        "color": "#FFE9C0",
+        "accent": "#FF3427",
+        "glow": 2.15,
+        "reveal": "5t",
+        "fade": "21t",
+        "life": "46t"
+      },
+      "x-viccolor-title": "天击1",
+      "curves": {
+        "y": [
+          ["0t", 19]
+        ],
+        "roll": [
+          ["0t", 16]
+        ]
+      }
+    },
+    {
+      "id": "spear_1",
+      "template": "viccolor:bolt",
+      "start": "98t",
+      "params": {
+        "plane": "xy",
+        "reach": 38,
+        "width": 0.28,
+        "count": 68,
+        "forks": 5,
+        "bend": 0.0,
+        "noise": 1.33,
+        "refresh": "3t",
+        "seed": 29,
+        "size": 1.26,
+        "color": "#FFE9C0",
+        "accent": "#FF873A",
+        "glow": 2.15,
+        "reveal": "5t",
+        "fade": "21t",
+        "life": "46t"
+      },
+      "x-viccolor-title": "天击2",
+      "curves": {
+        "y": [
+          ["0t", 19]
+        ],
+        "roll": [
+          ["0t", -16]
+        ]
+      }
+    },
+    {
+      "id": "spear_2",
+      "template": "viccolor:bolt",
+      "start": "104t",
+      "params": {
+        "plane": "xy",
+        "reach": 38,
+        "width": 0.33,
+        "count": 68,
+        "forks": 5,
+        "bend": -1.5,
+        "noise": 1.33,
+        "refresh": "3t",
+        "seed": 30,
+        "size": 1.26,
+        "color": "#FFE9C0",
+        "accent": "#C922EF",
+        "glow": 2.15,
+        "reveal": "5t",
+        "fade": "21t",
+        "life": "46t"
+      },
+      "x-viccolor-title": "天击3",
+      "curves": {
+        "y": [
+          ["0t", 19]
+        ],
+        "roll": [
+          ["0t", 0]
+        ]
+      }
+    },
+    {
+      "id": "wave",
+      "template": "viccolor:ring",
+      "start": "106t",
+      "params": {
+        "radius": 21,
+        "count": 261,
+        "size": 0.54,
+        "color": "#FF7829",
+        "plane": "xz",
+        "texture": "spark",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 1.53,
+        "reveal": "0t",
+        "fade": "17t",
+        "life": "70t"
+      },
+      "x-viccolor-title": "冲击波",
+      "curves": {
+        "scale": [
+          ["0t", 0.01, "smooth"],
+          ["22t", 1, "smooth"],
+          ["70t", 1.82]
+        ],
+        "y": [
+          ["0t", 0.35]
+        ]
+      }
+    },
+    {
+      "id": "ashes",
+      "template": "viccolor:burst",
+      "start": "111t",
+      "params": {
+        "count": 649,
+        "speed": 8,
+        "radius": 0.01,
+        "size": 0.37,
+        "color": "#FF711B",
+        "material": "neon",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "24t",
+        "glow": 1,
+        "gravity": 3.1,
+        "streak": "7t",
+        "tail": "#FF058548",
+        "life": "66t"
+      },
+      "x-viccolor-title": "余烬",
+      "curves": {
+        "y": [
+          ["0t", 3.4]
+        ]
+      }
+    }
+  ]
+}

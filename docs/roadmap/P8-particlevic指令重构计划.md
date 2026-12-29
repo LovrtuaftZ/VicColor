@@ -2,7 +2,7 @@
 
 > **文档日期：** 2026-07-04（修订：全局前缀与颜色顺序）  
 > **目标版本：** VicColor Fabric 1.4.8+（P8）  
-> **依据：** [GPT对VicColor的长远规划方案建议.md](./GPT对VicColor的长远规划方案建议.md)、[2026-6-29.md](./2026-6-29.md) §产品方向  
+> 早期方向见 [2026-6-29.md](./2026-6-29.md)，现行用法见 [2.0 创作手册](../development/viccolor-2.md)。
 > **范围：** 彻底拆解 `single` / `shape` 子命令，按 Asset 大分类重组指令树；保留 `effect` / 资源加载类命令并纳入同一规范。
 
 ---
@@ -645,9 +645,15 @@ P8 **不再**挂载 `selfRot` / `orbitRot` / `velocity` 等通用变换尾。每
 
 #### `image sequence`
 
+PNG 帧序列 → **贴图面片**播放（1080p 友好，非整图像素点云）。见 `docs/development/image-sequence-video.md`。
+
 ```
-/particlevic image sequence [P] [O] [C] [S] <sequenceId> [maxAge] [fps] [loop] …
+/particlevic image sequence [P] [O] [C] [S] <sequenceId> [fps] [loop] …
 ```
+
+- 资源：`config/viccolor/sequences/<id>/` 或资源包 `assets/<ns>/sequences/<id>/`
+- 默认宽度 = 16 × scale（格）；高度按帧宽高比
+- 客户端流式上传当前帧纹理，上限 1920×1080
 
 ---
 

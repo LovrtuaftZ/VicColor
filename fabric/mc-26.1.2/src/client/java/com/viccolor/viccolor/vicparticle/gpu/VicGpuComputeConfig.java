@@ -101,14 +101,14 @@ public final class VicGpuComputeConfig {
         return enableFrustumCullSodium;
     }
 
-    /** P4-1：tick 热路径不 glGetBufferSubData 全量 particle SSBO（默认 false，验收后改 true）。 */
+    /** Quad 提取读取 Java 实例，必须让每个模拟 tick 的结果对 CPU 可见。 */
     public static boolean enableSimZeroReadback() {
-        return enableCompute && enableSimZeroReadback;
+        return enableCompute && enableSimZeroReadback && !VicGpuRenderRouting.usesQuadState();
     }
 
     /** P4-2：双 SSBO ping-pong；{@link #enableSimZeroReadback()} 为 true 时强制开启。 */
     public static boolean enableSimPingPong() {
-        return enableCompute && (enableSimPingPong || enableSimZeroReadback);
+        return enableCompute && (enableSimPingPong || enableSimZeroReadback());
     }
 
     /**
@@ -118,7 +118,7 @@ public final class VicGpuComputeConfig {
      * Iris 光影须 {@link #enableIrisInstanced()} opt-in（否则 Legacy BufferBuilder）。
      */
     public static boolean useSsboInstancedDraw() {
-        if (!enableCompute()) {
+        if (!enableCompute() || VicGpuRenderRouting.usesQuadState()) {
             return false;
         }
         if (VicGpuShaderPackCompat.isShaderPackInUse()) {
@@ -146,7 +146,7 @@ public final class VicGpuComputeConfig {
     }
 
     public static boolean enableGpuDrawSsboSample() {
-        return enableCompute && enableGpuDrawSsboSample;
+        return enableCompute && enableGpuDrawSsboSample && !VicGpuRenderRouting.usesQuadState();
     }
 
     public static boolean enableAttributeCullSsboInput() {
@@ -258,9 +258,9 @@ public final class VicGpuComputeConfig {
         return enableTripleBuffer;
     }
 
-    /** P2-2：Worker tick 预打包 Refresh/Billboard 实例，渲染线程仅 upload+draw。 */
+    /** 旧快照既无前一帧坐标，也不包含 tick 结束后增删的实例。Quad 路径按帧读取活动列表。 */
     public static boolean enableWorkerRenderPack() {
-        return enableWorkerRenderPack;
+        return enableWorkerRenderPack && !VicGpuRenderRouting.usesQuadState();
     }
 
     /** Iris 光影下粒子 HDR 发光倍率（参考 Nebula EmissiveStrength）。 */
@@ -419,7 +419,7 @@ public final class VicGpuComputeConfig {
                 enableIrisInstanced,
                 enableViewSpaceBillboard,
                 enableTripleBuffer,
-                enableWorkerRenderPack,
+                enableWorkerRenderPack(),
                 irisEmissiveStrength,
                 debug,
                 showParticleHud,
@@ -456,7 +456,7 @@ public final class VicGpuComputeConfig {
                     enable_viewspace_billboard=false
                     # P2：PMB 三重缓冲 + Fence（需 OpenGL 4.4+ PMB；Iris 下自动单缓冲回退）
                     enable_triple_buffer=true
-                    # P2-2：Worker tick 预打包 instance，渲染线程仅 upload+draw
+                    # 旧绘制后端的 tick 快照开关。26.1.2 Quad 后端固定按帧提取实时实例
                     enable_worker_render_pack=true
                     # P3：Sodium 下 opt-in 视锥剔除（与 instanced draw 矩阵同源；默认 false）
                     enable_frustum_cull_sodium=false
@@ -489,7 +489,7 @@ public final class VicGpuComputeConfig {
                     refresh_decimation_stride=2
                     # P5-5：大批量静态 script（bench12k）编译 Refresh GPU，跳过后续 Python
                     enable_script_static_compile=true
-                    # P6-1：Sodium GPU sim SSBO draw + 零读回（跳过 draw-sync readback）
+                    # 旧绘制后端的 SSBO 与零读回开关。26.1.2 Quad 后端在每个模拟 tick 结束后读回
                     enable_sim_zero_readback=true
                     enable_sim_ping_pong=true
                     enable_gpu_draw_ssbo_sample=true

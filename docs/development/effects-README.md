@@ -2,7 +2,7 @@
 
 > 本文档专门说明 **Script Engine**（GraalPy）如何用 Python 编写粒子效果。  
 > 面向：**地图作者、特效作者、以及需要生成/审阅脚本的 AI**。  
-> 公式类 `/particlevic single|shape|text` 见 [README-cn.md](README-cn.md)。
+> [2.0 游戏内创作](viccolor-2.md) · [原有公式与预设指令](viccolor-particles.md#现有公式和外部素材)
 
 ---
 
@@ -500,9 +500,9 @@ quality_preset=balanced
 iris_emissive_strength=3.5
 ```
 
-**公式 single GPU motion preset（1.4.5+）：** 在 `exprCurrentX` 写 `@motion:orbit_y`、`@motion:linear_drift`、`@motion:spiral_xy`（1.4.7）。详见 [计划/P7-effect作者指南.md](计划/P7-effect作者指南.md) 与 [README-cn.md](README-cn.md) §single GPU preset。
+**公式单粒子的 GPU 运动预设**　在 `exprCurrentX` 中填写 `@motion:orbit_y`、`@motion:linear_drift` 或 `@motion:spiral_xy`。参数和示例见 [P7 特效作者指南](../roadmap/P7-effect作者指南.md)。
 
-**P7 深度文档：** [P7-架构白皮书](计划/P7-架构白皮书.md) · [P7-LOD参考](计划/P7-LOD参考.md)
+[P7 架构白皮书](../roadmap/P7-架构白皮书.md) · [P7 LOD 参考](../roadmap/P7-LOD参考.md)
 
 ---
 
@@ -619,9 +619,7 @@ def emit(ctx):
 
 ## 15. 相关文档
 
-- 模组总览与公式粒子：[README-cn.md](../README-cn.md)
-- 英文简版：[README.md](../README.md)
-- 变更记录：[CHANGELOG.md](../CHANGELOG.md)
-- 编译与导出：[编译与导出.md](../编译与导出.md)
-- P7 架构 / LOD / 作者指南：[P7-架构白皮书.md](P7-架构白皮书.md) · [P7-LOD参考.md](P7-LOD参考.md) · [P7-effect作者指南.md](P7-effect作者指南.md)
-- 路线图与压测：[2026-6-29.md](2026-6-29.md) · [benchmarks.md](benchmarks.md)
+- [VicColor 首页](../../README.md) · [英文快速入门](../../README.md#quick-start-in-english) · [变更记录](../../CHANGELOG.md)
+- [构建与安装](build-fabric-mc-26.1.2.md) · [原有粒子与公式](viccolor-particles.md) · [2.0 游戏内创作](viccolor-2.md)
+- [P7 架构白皮书](../roadmap/P7-架构白皮书.md) · [LOD 参考](../roadmap/P7-LOD参考.md) · [特效作者指南](../roadmap/P7-effect作者指南.md)
+- [历史路线图](../roadmap/2026-6-29.md) · [压测记录](../roadmap/benchmarks.md)

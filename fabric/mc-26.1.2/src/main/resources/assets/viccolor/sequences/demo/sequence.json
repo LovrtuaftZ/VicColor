@@ -1,0 +1,5 @@
+{
+  "fps": 8,
+  "loop": true,
+  "frames": ["0001.png", "0002.png", "0003.png", "0004.png"]
+}

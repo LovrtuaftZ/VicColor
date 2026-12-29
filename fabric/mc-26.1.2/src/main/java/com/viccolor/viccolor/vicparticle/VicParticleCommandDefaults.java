@@ -61,6 +61,16 @@ public final class VicParticleCommandDefaults {
     public static final int IMAGE_ROW_SPACING = 1;
     public static final int IMAGE_COL_SPACING = 1;
 
+    /** 图像序列默认帧率（逻辑帧；客户端按 20 TPS 累积推进）。 */
+    public static final double SEQUENCE_FPS = 24.0d;
+    /** 图像序列是否循环（1=循环，0=播完移除）。 */
+    public static final int SEQUENCE_LOOP = 1;
+    /**
+     * 序列面片默认宽度（方块）。{@code scale} 前缀为该宽度；高度按帧宽高比推算。
+     * 1080p 建议 {@code scale} 取 16–32。
+     */
+    public static final double SEQUENCE_DEFAULT_WIDTH_BLOCKS = 16.0d;
+
     private static final String[] SINGLE_COLOR = {"-", "-", "-", "-"};
     private static final String[] SHAPE_COLOR = {"-", "-", "-", "-", "-", "-", "-", "-"};
 

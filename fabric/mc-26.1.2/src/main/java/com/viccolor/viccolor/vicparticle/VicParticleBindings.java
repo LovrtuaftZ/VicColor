@@ -1,5 +1,9 @@
 package com.viccolor.viccolor.vicparticle;
 
+import java.util.Map;
+import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.objecthunter.exp4j.Expression;
 
 /**
@@ -116,87 +120,95 @@ public final class VicParticleBindings {
     /** 路径绘制动画进度 0~1（= groupT / drawDuration，每 tick 更新）。 */
     public double drawProgress;
 
+    /** One registry for compilation, aliases and the binding list of each formula. */
+    record Variable(String name, ToDoubleFunction<VicParticleBindings> reader) {
+        void bind(Expression expression, VicParticleBindings values) {
+            expression.setVariable(name, reader.applyAsDouble(values));
+        }
+    }
+
+    static final Map<String, Variable> VARIABLES = Stream.of(
+            new Variable("worldTick", b -> b.worldTick),
+            new Variable("originX", b -> b.originX),
+            new Variable("originY", b -> b.originY),
+            new Variable("originZ", b -> b.originZ),
+            new Variable("particleType", b -> b.particleType),
+            new Variable("maxAge", b -> b.maxAge),
+            new Variable("speedScale", b -> b.speedScale),
+            new Variable("localT", b -> b.localT),
+            new Variable("startX", b -> b.startX),
+            new Variable("startY", b -> b.startY),
+            new Variable("startZ", b -> b.startZ),
+            new Variable("currentX", b -> b.currentX),
+            new Variable("currentY", b -> b.currentY),
+            new Variable("currentZ", b -> b.currentZ),
+            new Variable("sampleRate", b -> b.sampleRate),
+            new Variable("sampleStart", b -> b.sampleStart),
+            new Variable("sampleEnd", b -> b.sampleEnd),
+            new Variable("sampleStep", b -> b.sampleStep),
+            new Variable("sampleIndex", b -> b.sampleIndex),
+            new Variable("t_sample", b -> b.t_sample),
+            new Variable("shapeX", b -> b.shapeX),
+            new Variable("shapeY", b -> b.shapeY),
+            new Variable("shapeZ", b -> b.shapeZ),
+            new Variable("wholeOffsetX", b -> b.wholeOffsetX),
+            new Variable("wholeOffsetY", b -> b.wholeOffsetY),
+            new Variable("wholeOffsetZ", b -> b.wholeOffsetZ),
+            new Variable("wholeRotX", b -> b.selfRotX),
+            new Variable("wholeRotY", b -> b.selfRotY),
+            new Variable("wholeRotZ", b -> b.selfRotZ),
+            new Variable("rotCenterX", b -> b.selfPivotX),
+            new Variable("rotCenterY", b -> b.selfPivotY),
+            new Variable("rotCenterZ", b -> b.selfPivotZ),
+            new Variable("selfPivotX", b -> b.selfPivotX),
+            new Variable("selfPivotY", b -> b.selfPivotY),
+            new Variable("selfPivotZ", b -> b.selfPivotZ),
+            new Variable("selfRotX", b -> b.selfRotX),
+            new Variable("selfRotY", b -> b.selfRotY),
+            new Variable("selfRotZ", b -> b.selfRotZ),
+            new Variable("selfRotSpeedX", b -> b.selfRotSpeedX),
+            new Variable("selfRotSpeedY", b -> b.selfRotSpeedY),
+            new Variable("selfRotSpeedZ", b -> b.selfRotSpeedZ),
+            new Variable("orbitPivotX", b -> b.orbitPivotX),
+            new Variable("orbitPivotY", b -> b.orbitPivotY),
+            new Variable("orbitPivotZ", b -> b.orbitPivotZ),
+            new Variable("orbitRotX", b -> b.orbitRotX),
+            new Variable("orbitRotY", b -> b.orbitRotY),
+            new Variable("orbitRotZ", b -> b.orbitRotZ),
+            new Variable("orbitRotSpeedX", b -> b.orbitRotSpeedX),
+            new Variable("orbitRotSpeedY", b -> b.orbitRotSpeedY),
+            new Variable("orbitRotSpeedZ", b -> b.orbitRotSpeedZ),
+            new Variable("wholeScale", b -> b.wholeScale),
+            new Variable("wholeVelX", b -> b.wholeVelX),
+            new Variable("wholeVelY", b -> b.wholeVelY),
+            new Variable("wholeVelZ", b -> b.wholeVelZ),
+            new Variable("rotSpeedX", b -> b.selfRotSpeedX),
+            new Variable("rotSpeedY", b -> b.selfRotSpeedY),
+            new Variable("rotSpeedZ", b -> b.selfRotSpeedZ),
+            new Variable("groupT", b -> b.groupT),
+            new Variable("colorR", b -> b.colorR),
+            new Variable("colorG", b -> b.colorG),
+            new Variable("colorB", b -> b.colorB),
+            new Variable("colorA", b -> b.colorA),
+            new Variable("spatialR", b -> b.spatialR),
+            new Variable("spatialG", b -> b.spatialG),
+            new Variable("spatialB", b -> b.spatialB),
+            new Variable("spatialA", b -> b.spatialA),
+            new Variable("globalR", b -> b.globalR),
+            new Variable("globalG", b -> b.globalG),
+            new Variable("globalB", b -> b.globalB),
+            new Variable("globalA", b -> b.globalA),
+            new Variable("particleScale", b -> b.particleScale),
+            new Variable("spatialScale", b -> b.spatialScale),
+            new Variable("globalScale", b -> b.globalScale),
+            new Variable("pathProgress", b -> b.pathProgress),
+            new Variable("drawProgress", b -> b.drawProgress))
+            .collect(Collectors.toUnmodifiableMap(Variable::name, variable -> variable));
+
     public void bindAll(Expression expression) {
-        expression.setVariable("worldTick", worldTick);
-        expression.setVariable("originX", originX);
-        expression.setVariable("originY", originY);
-        expression.setVariable("originZ", originZ);
-        expression.setVariable("particleType", particleType);
-        expression.setVariable("maxAge", maxAge);
-        expression.setVariable("speedScale", speedScale);
-
-        expression.setVariable("localT", localT);
-        expression.setVariable("startX", startX);
-        expression.setVariable("startY", startY);
-        expression.setVariable("startZ", startZ);
-        expression.setVariable("currentX", currentX);
-        expression.setVariable("currentY", currentY);
-        expression.setVariable("currentZ", currentZ);
-
-        expression.setVariable("sampleRate", sampleRate);
-        expression.setVariable("sampleStart", sampleStart);
-        expression.setVariable("sampleEnd", sampleEnd);
-        expression.setVariable("sampleStep", sampleStep);
-        expression.setVariable("sampleIndex", sampleIndex);
-        expression.setVariable("t_sample", t_sample);
-
-        expression.setVariable("shapeX", shapeX);
-        expression.setVariable("shapeY", shapeY);
-        expression.setVariable("shapeZ", shapeZ);
-
-        expression.setVariable("wholeOffsetX", wholeOffsetX);
-        expression.setVariable("wholeOffsetY", wholeOffsetY);
-        expression.setVariable("wholeOffsetZ", wholeOffsetZ);
-        expression.setVariable("wholeRotX", selfRotX);
-        expression.setVariable("wholeRotY", selfRotY);
-        expression.setVariable("wholeRotZ", selfRotZ);
-        expression.setVariable("rotCenterX", selfPivotX);
-        expression.setVariable("rotCenterY", selfPivotY);
-        expression.setVariable("rotCenterZ", selfPivotZ);
-        expression.setVariable("selfPivotX", selfPivotX);
-        expression.setVariable("selfPivotY", selfPivotY);
-        expression.setVariable("selfPivotZ", selfPivotZ);
-        expression.setVariable("selfRotX", selfRotX);
-        expression.setVariable("selfRotY", selfRotY);
-        expression.setVariable("selfRotZ", selfRotZ);
-        expression.setVariable("selfRotSpeedX", selfRotSpeedX);
-        expression.setVariable("selfRotSpeedY", selfRotSpeedY);
-        expression.setVariable("selfRotSpeedZ", selfRotSpeedZ);
-        expression.setVariable("orbitPivotX", orbitPivotX);
-        expression.setVariable("orbitPivotY", orbitPivotY);
-        expression.setVariable("orbitPivotZ", orbitPivotZ);
-        expression.setVariable("orbitRotX", orbitRotX);
-        expression.setVariable("orbitRotY", orbitRotY);
-        expression.setVariable("orbitRotZ", orbitRotZ);
-        expression.setVariable("orbitRotSpeedX", orbitRotSpeedX);
-        expression.setVariable("orbitRotSpeedY", orbitRotSpeedY);
-        expression.setVariable("orbitRotSpeedZ", orbitRotSpeedZ);
-        expression.setVariable("wholeScale", wholeScale);
-        expression.setVariable("wholeVelX", wholeVelX);
-        expression.setVariable("wholeVelY", wholeVelY);
-        expression.setVariable("wholeVelZ", wholeVelZ);
-        expression.setVariable("rotSpeedX", selfRotSpeedX);
-        expression.setVariable("rotSpeedY", selfRotSpeedY);
-        expression.setVariable("rotSpeedZ", selfRotSpeedZ);
-
-        expression.setVariable("groupT", groupT);
-        expression.setVariable("colorR", colorR);
-        expression.setVariable("colorG", colorG);
-        expression.setVariable("colorB", colorB);
-        expression.setVariable("colorA", colorA);
-        expression.setVariable("spatialR", spatialR);
-        expression.setVariable("spatialG", spatialG);
-        expression.setVariable("spatialB", spatialB);
-        expression.setVariable("spatialA", spatialA);
-        expression.setVariable("globalR", globalR);
-        expression.setVariable("globalG", globalG);
-        expression.setVariable("globalB", globalB);
-        expression.setVariable("globalA", globalA);
-        expression.setVariable("particleScale", particleScale);
-        expression.setVariable("spatialScale", spatialScale);
-        expression.setVariable("globalScale", globalScale);
-        expression.setVariable("pathProgress", pathProgress);
-        expression.setVariable("drawProgress", drawProgress);
+        for (Variable variable : VARIABLES.values()) {
+            variable.bind(expression, this);
+        }
     }
 
     /** 并行 tick 时从组级 bindings 复制快照到线程本地副本。 */
@@ -269,6 +281,7 @@ public final class VicParticleBindings {
         particleScale = source.particleScale;
         spatialScale = source.spatialScale;
         globalScale = source.globalScale;
+        pathProgress = source.pathProgress;
         drawProgress = source.drawProgress;
     }
 }

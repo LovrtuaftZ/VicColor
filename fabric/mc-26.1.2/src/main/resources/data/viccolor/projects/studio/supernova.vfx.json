@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "id": "studio:supernova",
+  "seed": 17,
+  "layers": [
+    {
+      "id": "ignition",
+      "template": "viccolor:rift",
+      "start": "0t",
+      "params": {
+        "radius": 0.88,
+        "arms": 3,
+        "spin": 133,
+        "turns": 0.45,
+        "depth": 0.62,
+        "veil": 0.15,
+        "width": 0.11,
+        "count": 110,
+        "texture": "flare",
+        "size": 0.1,
+        "color": "#FFF1C9",
+        "accent": "#FF4C75",
+        "glow": 0.95,
+        "life": "1.6s",
+        "fade": "1.2s",
+        "reveal": ".15s"
+      }
+    },
+    {
+      "id": "gold",
+      "template": "viccolor:burst",
+      "start": "3t",
+      "params": {
+        "radius": 0.28,
+        "speed": 3.6,
+        "gravity": 2.8,
+        "life": "2.4s",
+        "count": 122,
+        "size": 0.2,
+        "texture": "star",
+        "color": "#FFE0A0",
+        "streak": "12t",
+        "tail": "#FE405F",
+        "glow": 1.45,
+        "fade": "1.15s",
+        "seed": 73
+      }
+    },
+    {
+      "id": "ice",
+      "template": "viccolor:burst",
+      "start": "7t",
+      "params": {
+        "radius": 0.31,
+        "speed": 2.55,
+        "gravity": 1.55,
+        "life": "2.1s",
+        "count": 84,
+        "size": 0.15,
+        "texture": "orb",
+        "color": "#96FAFF",
+        "streak": "9t",
+        "tail": "#5A56FB",
+        "glow": 1.35,
+        "fade": "1s",
+        "seed": 27
+      }
+    },
+    {
+      "id": "afterglow",
+      "template": "viccolor:burst",
+      "start": "11t",
+      "params": {
+        "radius": 0.18,
+        "speed": 1.75,
+        "gravity": 0.9,
+        "life": "2s",
+        "count": 46,
+        "size": 0.19,
+        "texture": "diamond",
+        "color": "#FFF6D8",
+        "glow": 1.1,
+        "fade": "1.6s",
+        "seed": 8
+      }
+    }
+  ]
+}

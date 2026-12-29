@@ -1,0 +1,119 @@
+{
+  "version": 3,
+  "id": "studio:mintwell",
+  "seed": 988,
+  "layers": [
+    {
+      "id": "ground",
+      "template": "viccolor:ring",
+      "start": "0t",
+      "params": {
+        "radius": 1.41,
+        "count": 84,
+        "size": 0.136,
+        "color": "#4CFFC4D9",
+        "plane": "xz",
+        "texture": "petal",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 0.8,
+        "reveal": "16t",
+        "fade": "19t",
+        "life": "160t"
+      },
+      "x-viccolor-title": "回春阵",
+      "curves": {
+        "y": [
+          ["0t", 0.07]
+        ],
+        "yaw": [
+          ["0t", 0],
+          ["160t", 144]
+        ],
+        "scale": [
+          ["0t", 0.43, "sine"],
+          ["27t", 1, "sine"],
+          ["53t", 0.96, "sine"],
+          ["80t", 1, "sine"],
+          ["107t", 0.96, "sine"],
+          ["133t", 1, "sine"],
+          ["160t", 1.16]
+        ]
+      }
+    },
+    {
+      "id": "healing",
+      "template": "viccolor:weave",
+      "start": "3t",
+      "params": {
+        "shape": "cross",
+        "color": "#37FC90",
+        "accent": "#DAFFCD",
+        "plane": "view",
+        "radius": 0.5,
+        "depth": 0.08,
+        "lobes": 4,
+        "twist": 2,
+        "strands": 1,
+        "spin": 0,
+        "flow": 50,
+        "count": 120,
+        "beads": 8,
+        "width": 0.084,
+        "size": 0.08,
+        "texture": "star",
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "156t"
+      },
+      "x-viccolor-title": "复苏十字",
+      "curves": {
+        "y": [
+          ["0t", 1.2, "sine"],
+          ["39t", 1.63, "sine"],
+          ["78t", 1.28, "sine"],
+          ["117t", 1.6, "sine"],
+          ["156t", 1.28]
+        ],
+        "scale": [
+          ["0t", 0.55, "sine"],
+          ["26t", 1, "sine"],
+          ["52t", 0.91, "sine"],
+          ["78t", 1, "sine"],
+          ["104t", 0.91, "sine"],
+          ["130t", 1, "sine"],
+          ["156t", 1.24]
+        ]
+      }
+    },
+    {
+      "id": "mist",
+      "template": "viccolor:fountain",
+      "start": "1t",
+      "params": {
+        "emit": "114t",
+        "rate": 44,
+        "speed": 2.66,
+        "angle": 37,
+        "gravity": 1.48,
+        "size": 0.145,
+        "color": "#80FFCCCE",
+        "material": "mist",
+        "texture": "diamond",
+        "blend": "alpha",
+        "glow": 0.95,
+        "fade": "18t",
+        "life": "44t"
+      },
+      "x-viccolor-title": "薄荷泉",
+      "curves": {
+        "y": [
+          ["0t", 0.08]
+        ]
+      }
+    }
+  ]
+}

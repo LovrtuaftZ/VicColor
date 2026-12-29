@@ -154,6 +154,10 @@ public final class ParticlePresetManager {
     public synchronized void replaceAllFromServer(List<VicColorPreset> presets) {
         builtinPresets.clear();
         customPresets.clear();
+        appendFromServer(presets);
+    }
+
+    public synchronized void appendFromServer(List<VicColorPreset> presets) {
         for (VicColorPreset preset : presets) {
             if (preset == null || !preset.isValid()) {
                 continue;
@@ -211,7 +215,7 @@ public final class ParticlePresetManager {
                 data.conditional,
                 data.alwaysActive);
         if (!preset.isValid()) {
-            LOGGER.warn("VicColor preset missing required fields or invalid blockType: {}", source);
+            LOGGER.warn("VicColor preset has missing, oversized or invalid fields: {}", source);
             return Optional.empty();
         }
         return Optional.of(preset);

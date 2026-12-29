@@ -4,6 +4,12 @@
   "package": "com.viccolor.viccolor.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "ClientLevelMixin",
+    "FxFrameTimeMixin",
+    "FxFenceTimeMixin",
+    "FxPresentTimeMixin",
+    "FxLevelRendererMixin",
+    "FxGameRendererMixin",
     "ParticleEngineMixin",
     "MultilineTextFieldAccessor",
     "MultilineTextFieldStringViewAccessor",
@@ -17,6 +23,7 @@
     "ChromaBlockParticleEngineMixin"
   ],
   "mixins": [
+    "FxCommandSourceMixin",
     "TheEndGatewayBlockEntityMixin",
     "EndGatewayBlockMixin",
     "EndGatewayBlockBehaviourMixin",

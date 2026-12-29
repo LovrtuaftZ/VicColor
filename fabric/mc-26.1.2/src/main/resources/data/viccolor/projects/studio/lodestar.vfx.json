@@ -1,0 +1,116 @@
+{
+  "version": 3,
+  "id": "studio:lodestar",
+  "seed": 936,
+  "layers": [
+    {
+      "id": "badge",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "starpath",
+        "color": "#FF8B31",
+        "accent": "#FFF7B2",
+        "plane": "view",
+        "radius": 0.61,
+        "depth": 0.06,
+        "lobes": 5,
+        "twist": 3,
+        "strands": 1,
+        "spin": 0,
+        "flow": 85,
+        "count": 100,
+        "beads": 5,
+        "width": 0.052,
+        "size": 0.18,
+        "texture": "flare",
+        "material": "neon",
+        "glow": 1.17,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "96t"
+      },
+      "x-viccolor-title": "五芒星",
+      "curves": {
+        "roll": [
+          ["0t", -135, "smooth"],
+          ["24t", 12, "smooth"],
+          ["43t", -5, "smooth"],
+          ["77t", 4, "smooth"],
+          ["96t", 74]
+        ],
+        "scale": [
+          ["0t", 0.16, "smooth"],
+          ["15t", 1.16, "smooth"],
+          ["25t", 0.95, "smooth"],
+          ["83t", 1, "smooth"],
+          ["96t", 0.31]
+        ]
+      }
+    },
+    {
+      "id": "halo",
+      "template": "viccolor:ring",
+      "start": "4t",
+      "params": {
+        "radius": 0.73,
+        "count": 28,
+        "size": 0.074,
+        "color": "#FFD58A",
+        "plane": "view",
+        "texture": "diamond",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 0.8,
+        "reveal": "16t",
+        "fade": "19t",
+        "life": "90t"
+      },
+      "x-viccolor-title": "授勋光环",
+      "curves": {
+        "roll": [
+          ["0t", 0],
+          ["90t", -90]
+        ],
+        "scale": [
+          ["0t", 0.4, "sine"],
+          ["22t", 1, "sine"],
+          ["45t", 1.08, "sine"],
+          ["68t", 1, "sine"],
+          ["90t", 1.28]
+        ]
+      }
+    },
+    {
+      "id": "spark",
+      "template": "viccolor:burst",
+      "start": "12t",
+      "params": {
+        "count": 50,
+        "speed": 0.51,
+        "radius": 0.44,
+        "size": 0.085,
+        "color": "#FFF1B0DC",
+        "material": "neon",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "22t",
+        "glow": 1,
+        "gravity": 0.24,
+        "streak": "3t",
+        "tail": "#FF6F55",
+        "life": "44t"
+      },
+      "x-viccolor-title": "金粉",
+      "curves": {
+        "alpha": [
+          ["0t", 0, "smooth"],
+          ["6t", 1, "smooth"],
+          ["30t", 0.8, "smooth"],
+          ["44t", 0]
+        ]
+      }
+    }
+  ]
+}

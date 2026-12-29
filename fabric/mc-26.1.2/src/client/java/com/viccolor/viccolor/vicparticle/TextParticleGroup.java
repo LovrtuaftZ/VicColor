@@ -3,6 +3,7 @@ package com.viccolor.viccolor.vicparticle;
 import com.viccolor.viccolor.vicparticle.cpu.VicParticleGroupTickFrame;
 import com.viccolor.viccolor.vicparticle.cpu.VicParticleObjectPools;
 import com.viccolor.viccolor.vicparticle.cpu.VicParticleTickContext;
+import com.viccolor.viccolor.vicparticle.cpu.VicParticleTickGroup;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuComputeConfig;
 import com.viccolor.viccolor.vicparticle.gpu.VicEffectLodGate;
 import com.viccolor.viccolor.vicparticle.gpu.VicGpuParticleInstance;
@@ -12,7 +13,7 @@ import java.util.List;
 import net.minecraft.core.particles.SimpleParticleType;
 
 /** 由文字栅格点组成的粒子组：局部坐标固定，自转/公转/变色与 shape 一致（GPU 路径）。 */
-public final class TextParticleGroup {
+public final class TextParticleGroup implements VicParticleTickGroup {
 
     private final ArrayList<TextParticle> particles;
     private final VicParticleBindings bindings = new VicParticleBindings();
@@ -111,7 +112,7 @@ public final class TextParticleGroup {
         bindings.particleType = particleTypeHash;
         transform.bindTo(bindings);
 
-        drawFeather = sampleRate > 1 ? 1d / (sampleRate - 1) : 1d;
+        drawFeather = 1d / Math.max(1, sampleRate);
         globalUnity =
                 exprGlobalR.isUnityDefault()
                         && exprGlobalG.isUnityDefault()
@@ -119,12 +120,14 @@ public final class TextParticleGroup {
                         && exprGlobalA.isUnityDefault();
         globalScaleUnity = exprGlobalScale.isUnityDefault();
 
-        for (TextParticle tp : this.particles) {
-            tp.instance.lifetime =
-                    VicParticleAge.usesVicMaxAge(maxAge)
-                            ? VicParticleAge.lifetimeFor(maxAge)
-                            : Integer.MAX_VALUE;
+        // Initialize the visible frame through exactly the same path as later ticks, without aging.
+        prepareFrame();
+        for (int index = 0; index < particles.size(); index++) {
+            particles.get(index).instance.lifetime = VicParticleAge.usesVicMaxAge(maxAge)
+                    ? VicParticleAge.lifetimeFor(maxAge) : Integer.MAX_VALUE;
+            tickParticleAt(index, currentFrame, currentDrawActive);
         }
+        currentFrame = null;
     }
 
     public int liveParticleCount() {
@@ -196,11 +199,19 @@ public final class TextParticleGroup {
         }
 
         groupT++;
+        prepareFrame();
+        return true;
+    }
+
+    private void prepareFrame() {
+        double drawP = VicParticleShapeDraw.drawProgress(groupT, drawDuration);
+        currentDrawActive = drawDuration != 0;
+        bindings.drawProgress = drawP;
         bindings.groupT = groupT;
         bindings.worldTick = VicParticleManager.worldTick();
         bindings.particleType = particleTypeHash;
 
-        transform.tickMotion(
+        transform.updateMotion(
                 bindings.speedScale,
                 exprWholeOffsetX,
                 exprWholeOffsetY,
@@ -208,7 +219,8 @@ public final class TextParticleGroup {
                 exprSelfRotX,
                 exprSelfRotY,
                 exprSelfRotZ,
-                bindings);
+                bindings,
+                groupT == 0);
         transform.bindTo(bindings);
 
         globalR = VicParticleExpressionUtil.evalColorChannel(exprGlobalR, bindings);
@@ -222,10 +234,6 @@ public final class TextParticleGroup {
 
         globalScaleMul = VicParticleExpressionUtil.evalScaleChannel(exprGlobalScale, bindings);
         bindings.globalScale = globalScaleMul;
-
-        double drawP = VicParticleShapeDraw.drawProgress(groupT, drawDuration);
-        currentDrawActive = drawDuration > 0;
-        bindings.drawProgress = drawP;
 
         currentFrame =
                 VicParticleGroupTickFrame.capture(
@@ -250,7 +258,6 @@ public final class TextParticleGroup {
                         drawDuration,
                         0,
                         maxAge);
-        return true;
     }
 
     public void tickGroupParticle(int index) {
@@ -263,10 +270,7 @@ public final class TextParticleGroup {
     public boolean endGroupTick() {
         currentFrame = null;
         compactDeadParticles();
-        if (particles.isEmpty()) {
-            return false;
-        }
-        if (VicParticleAge.usesVicMaxAge(maxAge) && groupT >= maxAge) {
+        if (particles.isEmpty() || (VicParticleAge.usesVicMaxAge(maxAge) && groupT >= maxAge)) {
             releaseToPool();
             return false;
         }
@@ -280,9 +284,11 @@ public final class TextParticleGroup {
             return;
         }
 
-        gpu.advanceAge();
-        if (!gpu.isAlive()) {
-            return;
+        if (frame.groupT != 0) {
+            gpu.advanceAge();
+            if (!gpu.isAlive()) {
+                return;
+            }
         }
 
         VicParticleBindings b = VicParticleTickContext.bindings();
@@ -306,12 +312,17 @@ public final class TextParticleGroup {
                 frame.originZ,
                 posScratch);
 
-        gpu.setWorldPosition(posScratch[0], posScratch[1], posScratch[2]);
+        if (frame.groupT == 0) {
+            gpu.snapWorldPosition(posScratch[0], posScratch[1], posScratch[2]);
+        } else {
+            gpu.setWorldPosition(posScratch[0], posScratch[1], posScratch[2]);
+        }
 
         double reveal =
-                VicParticleShapeDraw.computeReveal(
-                        tp.pathProgress, frame.drawP, frame.drawDuration, frame.drawFeather);
-        if (drawActive && reveal <= 0d) {
+                VicParticleShapeDraw.startReveal(
+                        tp.pathProgress * (1d - frame.drawFeather),
+                        frame.groupT, frame.drawDuration, frame.drawFeather);
+        if (frame.groupT != 0 && drawActive && reveal <= 0d) {
             gpu.hide();
             return;
         }

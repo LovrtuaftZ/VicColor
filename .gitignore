@@ -1,34 +1,98 @@
-# Gradle
+# Gradle, Loom and local builds. Keep the Gradle launchers and their wrapper JARs.
 .gradle/
+**/.gradle/
 build/
 out/
-run/
-run-data/
 bin/
 dist/
+run/
+run-data/
+run-client/
+run-server/
+mcmodsrepo/
+*.class
+*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+gradle-local.properties
+local.properties
 
-# IDE (use ../粒子模组-local/workspace/ for personal settings)
+# Personal workspaces
 .idea/
 *.iml
 .vscode/
 eclipse/
+.settings/
+.classpath
+.project
 *.code-workspace
 *.code-workspace.bak
-
-# OS
 .DS_Store
 Thumbs.db
+Desktop.ini
 
-# Minecraft / mod dev
+# Minecraft instances, player data and local VicColor projects.
+# Public examples live in examples/projects/ and built-ins in src/main/resources/.
+.minecraft/
+saves/
+crash-reports/
+logs/
+screenshots/
+shaderpacks/
+world/
+server.properties
+eula.txt
+ops.json
+whitelist.json
+usercache.json
+banned-*.json
+options.txt
+config/viccolor/
+**/config/viccolor/
+**/config/viccolor*.properties
 *.log
+*.log.gz
 *.cache
 
-# Python / tools (sources live in 粒子模组-local)
+# JVM diagnostics, video masters and local review exports
+*.jfr
+viccolor-frames-*.tsv
+**/viccolor-frames-*.tsv
+*.ffconcat
+*.nvenc
+/benchmarks/local/
+/exports/viccolor-*/
+*.hprof
+*.dmp
+hs_err_pid*.log
+replay_pid*.log
+*.rdc
+*.mp4
+*.mkv
+*.mov
+*.wav
+*.mp3
+*.m4a
+*.aac
+/VicColor-*-验收/
+/粒子模组-local/
+
+# Machine settings, signing credentials and script tools
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.key
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+node_modules/
 
-# Temporary / generated
+# Temporary and generated files
+**/mc-*/CV粒子指令转换器.spec
 tmp/
 temp/
 backup/
@@ -37,10 +101,3 @@ backup/
 *.orig
 *.tmp
 build-client-errors.txt
-
-# Local machine overrides — never commit personal JDK paths
-gradle-local.properties
-**/gradle-local.properties
-
-# Sibling local workspace is outside this repo — do not copy in
-# ../粒子模组-local/

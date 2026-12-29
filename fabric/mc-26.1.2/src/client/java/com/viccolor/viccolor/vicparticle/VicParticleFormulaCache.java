@@ -1,17 +1,27 @@
 package com.viccolor.viccolor.vicparticle;
 
 import com.mojang.logging.LogUtils;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.slf4j.Logger;
 
 /** 循环命令方块重复下发相同公式时复用编译结果，避免 exp4j 重复构建。 */
 public final class VicParticleFormulaCache {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ConcurrentHashMap<String, VicParticleCompiledFormula> MOTION = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<String, VicParticleCompiledFormula> COLOR = new ConcurrentHashMap<>();
-    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
+    private static final Map<String, VicParticleCompiledFormula> MOTION = boundedCache();
+    private static final Map<String, VicParticleCompiledFormula> COLOR = boundedCache();
+
+    // Only the spawn path accesses this map. Live groups retain their own compiled formulas.
+    private static Map<String, VicParticleCompiledFormula> boundedCache() {
+        return Collections.synchronizedMap(new LinkedHashMap<>(128, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, VicParticleCompiledFormula> entry) {
+                return size() > 1024;
+            }
+        });
+    }
 
     private VicParticleFormulaCache() {}
 
@@ -41,15 +51,14 @@ public final class VicParticleFormulaCache {
             return;
         }
         String s = normalize(raw);
-        if (WARNED.add(channel + ":" + s)) {
-            LOGGER.warn("VicColor formula compile failed ({}), using default {}: {}", channel, defaultValue, s);
-        }
+        LOGGER.warn("VicColor formula compile failed ({}), using default {}: {}", channel, defaultValue, s);
+        VicParticleDiagnostics.report("formula_fallback",
+                s.length() > 96 ? s.substring(0, 96) + "…" : s, Double.toString(defaultValue));
     }
 
     public static void clear() {
         MOTION.clear();
         COLOR.clear();
-        WARNED.clear();
     }
 
     private static String normalize(String raw) {

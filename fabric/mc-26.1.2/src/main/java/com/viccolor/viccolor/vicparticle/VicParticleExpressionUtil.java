@@ -8,84 +8,6 @@ import net.objecthunter.exp4j.function.Function;
 /** Compiles and evaluates exp4j formulas against {@link VicParticleBindings}. */
 public final class VicParticleExpressionUtil {
 
-    private static final String[] ALL_VARIABLES = {
-        "worldTick",
-        "originX",
-        "originY",
-        "originZ",
-        "particleType",
-        "maxAge",
-        "speedScale",
-        "localT",
-        "startX",
-        "startY",
-        "startZ",
-        "currentX",
-        "currentY",
-        "currentZ",
-        "sampleRate",
-        "sampleStart",
-        "sampleEnd",
-        "sampleStep",
-        "sampleIndex",
-        "t_sample",
-        "shapeX",
-        "shapeY",
-        "shapeZ",
-        "wholeOffsetX",
-        "wholeOffsetY",
-        "wholeOffsetZ",
-        "wholeRotX",
-        "wholeRotY",
-        "wholeRotZ",
-        "rotCenterX",
-        "rotCenterY",
-        "rotCenterZ",
-        "selfPivotX",
-        "selfPivotY",
-        "selfPivotZ",
-        "selfRotX",
-        "selfRotY",
-        "selfRotZ",
-        "selfRotSpeedX",
-        "selfRotSpeedY",
-        "selfRotSpeedZ",
-        "orbitPivotX",
-        "orbitPivotY",
-        "orbitPivotZ",
-        "orbitRotX",
-        "orbitRotY",
-        "orbitRotZ",
-        "orbitRotSpeedX",
-        "orbitRotSpeedY",
-        "orbitRotSpeedZ",
-        "wholeScale",
-        "wholeVelX",
-        "wholeVelY",
-        "wholeVelZ",
-        "rotSpeedX",
-        "rotSpeedY",
-        "rotSpeedZ",
-        "groupT",
-        "colorR",
-        "colorG",
-        "colorB",
-        "colorA",
-        "spatialR",
-        "spatialG",
-        "spatialB",
-        "spatialA",
-        "globalR",
-        "globalG",
-        "globalB",
-        "globalA",
-        "particleScale",
-        "spatialScale",
-        "globalScale",
-        "pathProgress",
-        "drawProgress"
-    };
-
     private static final Function MIN = new Function("min", 2) {
         @Override
         public double apply(double... args) {
@@ -104,10 +26,9 @@ public final class VicParticleExpressionUtil {
     static Optional<Expression> buildExpression(String raw) {
         try {
             ExpressionBuilder b = new ExpressionBuilder(raw).functions(MIN, MAX);
-            for (String v : ALL_VARIABLES) {
-                b.variable(v);
-            }
-            return Optional.of(b.build());
+            b.variables(VicParticleBindings.VARIABLES.keySet());
+            Expression compiled = b.build();
+            return compiled.validate(false).isValid() ? Optional.of(compiled) : Optional.empty();
         } catch (Exception ex) {
             return Optional.empty();
         }
@@ -127,7 +48,7 @@ public final class VicParticleExpressionUtil {
     }
 
     public static double eval(Expression expression, VicParticleBindings bindings) {
-        // exp4j Expression 非线程安全；VicParticleFormulaCache 全局复用同一实例，并行 tick 须串行求值。
+        // Compatibility path for callers that supply a mutable expression directly.
         synchronized (expression) {
             bindings.bindAll(expression);
             return expression.evaluate();

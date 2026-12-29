@@ -3,9 +3,14 @@
   "id": "viccolor",
   "version": "${version}",
   "name": "VicColor",
-  "description": "Client-side scripted motion and tint for vanilla simple particles (exp4j + Mixin). Server dispatches via /particlevic.",
+  "description": "Compose particles, animated shapes and light in the in-game studio. Start with /vicpreview or play a shared scene with /particlevic.",
+  "icon": "assets/viccolor/icon.png",
   "authors": ["ZhuHongMing"],
-  "contact": {},
+  "contact": {
+    "homepage": "https://github.com/LovrtuaftZ/VicColor",
+    "sources": "https://github.com/LovrtuaftZ/VicColor",
+    "issues": "https://github.com/LovrtuaftZ/VicColor/issues"
+  },
   "license": "MIT",
   "environment": "*",
   "entrypoints": {

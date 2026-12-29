@@ -88,7 +88,7 @@ public final class PresetCommandMultiLineEditBox extends AbstractTextAreaWidget 
 
     public void setValue(String value) {
         this.textField.setValue(value);
-        this.refreshSyntaxState(this.textField.value());
+        this.textField.seekCursorToPoint(0, 0);
     }
 
     public String getValue() {
@@ -250,7 +250,7 @@ public final class PresetCommandMultiLineEditBox extends AbstractTextAreaWidget 
         CommandDispatcher<ClientSuggestionProvider> dispatcher = this.minecraft.player.connection.getCommands();
         ParseResults<ClientSuggestionProvider> parsed =
                 dispatcher.parse(reader, this.minecraft.player.connection.getSuggestionsProvider());
-        if (parsed.getReader().canRead() || !parsed.getExceptions().isEmpty()) {
+        if (parsed.getReader().canRead() || parsed.getContext().getLastChild().getCommand() == null) {
             this.hasError = true;
             return;
         }
@@ -279,7 +279,8 @@ public final class PresetCommandMultiLineEditBox extends AbstractTextAreaWidget 
                 segmentEnd++;
             }
             String segment = fullText.substring(cursor, segmentEnd);
-            int color = style.getColor() != null ? style.getColor().getValue() : TEXT_COLOR;
+            // TextColor contains RGB. GuiGraphicsExtractor requires explicit ARGB in 26.1.2.
+            int color = style.getColor() != null ? 0xFF000000 | style.getColor().getValue() : TEXT_COLOR;
             graphics.text(this.font, segment, x, y, color);
             x += this.font.width(segment);
             cursor = segmentEnd;

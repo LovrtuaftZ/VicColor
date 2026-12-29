@@ -1,14 +1,46 @@
 name: CI
+
 on:
   push:
     branches: [main, development]
   pull_request:
     branches: [main, development]
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Fabric 26.1.2 and common
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: Placeholder
-        run: echo "CI pipeline placeholder — configure JDK and ./gradlew :fabric:mc-26.1.2:build"
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build the mod and run the shared and Fabric tests
+        run: sh ./gradlew --no-daemon :fabric:mc-26.1.2:build :common:test
+
+  legacy:
+    name: ${{ matrix.loader }} 1.20.1
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [fabric, forge]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build with the module wrapper
+        working-directory: ${{ matrix.loader }}/mc-1.20.1
+        run: sh ./gradlew --no-daemon build

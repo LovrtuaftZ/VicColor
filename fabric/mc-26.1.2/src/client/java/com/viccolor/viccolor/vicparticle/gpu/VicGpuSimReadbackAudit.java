@@ -150,7 +150,7 @@ public final class VicGpuSimReadbackAudit {
                         VicGpuTripleBuffer.fenceWaitCount(),
                         VicGpuTripleBuffer.fenceImmediateCount(),
                         VicGpuTripleBuffer.fenceTimeoutCount()));
-        if (gpuSimSingles > 0 && swapCount == 0) {
+        if (VicGpuComputeConfig.enableSimPingPong() && gpuSimSingles > 0 && swapCount == 0) {
             lines.add(" WARN: GPU sim singles exist but no compute swap yet — wait ~1s and retry");
         }
         if (gpuSimSingles == 0 && VicParticleManager.liveSingleCount() > 0) {
@@ -186,7 +186,9 @@ public final class VicGpuSimReadbackAudit {
                 && lastComputeReadBuffer != lastComputeWriteBuffer) {
             lines.add(" pingPong compute: OK (binding 0/4 use different buffers)");
         }
-        if (lastDrawReadBuffer >= 0
+        if (VicGpuRenderRouting.usesQuadState()) {
+            lines.add(" draw: quad-state (live Java instances, GPU simulation read back at tick end)");
+        } else if (lastDrawReadBuffer >= 0
                 && lastComputeWriteBuffer >= 0
                 && lastDrawReadBuffer == lastComputeWriteBuffer) {
             lines.add(" pingPong draw: OK (draw reads post-compute write buffer)");

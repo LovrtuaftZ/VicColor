@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.viccolor.viccolor.vicparticle.VicParticleTextArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -29,6 +30,24 @@ public final class VicParticleSubStyleCommandTrees {
             return literal;
         }
 
+        // Brigadier 同时读完两个分支时优先选择先注册的分支，即使该分支不能执行。
+        // 文件、数字、裸文本都可能也是合法的粒子 ID。短分支先挂载，HUD 另检查完整前缀。
+        if (supportsDedicatedShortcut(params[0])) {
+            var first = params[0];
+            var type = first.kind() == VicParticleDedicatedParamKind.TEXT
+                    ? VicParticleTextArgumentType.Shortcut.INSTANCE
+                    : first.argumentType();
+            var shortcut = Commands.argument(first.name(), type)
+                    .suggests(VicParticleDedicatedSuggestions.forParam(first));
+            if (leadingRequired == 1) {
+                shortcut.executes(execute);
+            }
+            if (params.length > 1) {
+                shortcut.then(attachDedicatedChain(params, 1, params.length, execute, null));
+            }
+            literal.then(shortcut);
+        }
+
         ArgumentBuilder<CommandSourceStack, ?> lateDedicated =
                 attachDedicatedChain(split.late(), 0, split.late().length, execute, null);
 
@@ -43,23 +62,6 @@ public final class VicParticleSubStyleCommandTrees {
                 false,
                 false,
                 VicParticleDedicatedParamSplit.allRequiredInEarlyPrefix(params));
-
-        if (supportsDedicatedShortcut(params[0])) {
-            VicParticleDedicatedParamDef[] shortcutRequired = leadingRequiredParams(params);
-            ArgumentBuilder<CommandSourceStack, ?> optionalLate =
-                    shortcutRequired.length < params.length
-                            ? attachDedicatedChain(
-                                    params,
-                                    shortcutRequired.length,
-                                    params.length,
-                                    execute,
-                                    null)
-                            : null;
-            ArgumentBuilder<CommandSourceStack, ?> shortcut =
-                    attachDedicatedParamsRange(
-                            params, 0, shortcutRequired.length, execute, optionalLate);
-            literal.then(shortcut);
-        }
 
         return literal;
     }
@@ -86,36 +88,16 @@ public final class VicParticleSubStyleCommandTrees {
                 true);
     }
 
-    private static VicParticleDedicatedParamDef[] leadingRequiredParams(
-            VicParticleDedicatedParamDef[] params) {
-        int count = VicParticleDedicatedParamSplit.countLeadingRequired(params);
-        if (count <= 0) {
-            return new VicParticleDedicatedParamDef[0];
-        }
-        VicParticleDedicatedParamDef[] leading = new VicParticleDedicatedParamDef[count];
-        System.arraycopy(params, 0, leading, 0, count);
-        return leading;
-    }
-
-    /** 首个必填专用参数能否与 {@code particle} 在词法上区分（决定是否注册快捷分支）。 */
+    /** 首个必填专用参数是否支持快捷写法。 */
     static boolean supportsDedicatedShortcut(VicParticleDedicatedParamDef firstRequired) {
         return switch (firstRequired.kind()) {
-            case TEXT, MODEL_FILE, POINTCLOUD_FILE, IMAGE_FILE -> true;
+            case TEXT, MODEL_FILE, POINTCLOUD_FILE, IMAGE_FILE, SEQUENCE_ID -> true;
             case STRING, DOUBLE, INTEGER -> firstRequired.required();
             default -> false;
         };
     }
 
     static ArgumentBuilder<CommandSourceStack, ?> attachDedicatedChain(
-            VicParticleDedicatedParamDef[] params,
-            int from,
-            int to,
-            Command<CommandSourceStack> execute,
-            ArgumentBuilder<CommandSourceStack, ?> inner) {
-        return attachDedicatedParamsRange(params, from, to, execute, inner);
-    }
-
-    private static ArgumentBuilder<CommandSourceStack, ?> attachDedicatedParamsRange(
             VicParticleDedicatedParamDef[] params,
             int from,
             int to,

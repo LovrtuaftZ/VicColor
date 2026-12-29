@@ -13,6 +13,7 @@ import com.viccolor.viccolor.vicparticle.VicParticleModelArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticlePointcloudArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticlePrefixShapeColorBundleArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticlePrefixSingleColorBundleArgumentType;
+import com.viccolor.viccolor.vicparticle.VicParticleSequenceArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleShapeColorBundleArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleSingleColorBundleArgumentType;
 import com.viccolor.viccolor.vicparticle.VicParticleTextArgumentType;
@@ -68,6 +69,9 @@ public final class VicColorRegistries {
                 VicParticleLifetimeArgumentType.class,
                 VicParticleLifetimeArgumentType::lifetime);
         registerArgumentType("text_content", VicParticleTextArgumentType.class, VicParticleTextArgumentType::text);
+        registerArgumentType(
+                "hud_shortcut_text", VicParticleTextArgumentType.Shortcut.class,
+                () -> VicParticleTextArgumentType.Shortcut.INSTANCE);
         registerArgumentType("effect_id", VicParticleEffectArgumentType.class, VicParticleEffectArgumentType::effect);
         registerArgumentType(
                 "model_local_vec3", ModelLocalVec3ArgumentType.class, ModelLocalVec3ArgumentType::modelLocalVec3);
@@ -80,6 +84,8 @@ public final class VicColorRegistries {
         registerArgumentType(
                 "pointcloud_file", VicParticlePointcloudArgumentType.class, VicParticlePointcloudArgumentType::pointcloudFile);
         registerArgumentType("image_file", VicParticleImageArgumentType.class, VicParticleImageArgumentType::imageFile);
+        registerArgumentType(
+                "sequence_id", VicParticleSequenceArgumentType.class, VicParticleSequenceArgumentType::sequenceId);
         registerArgumentType(
                 "dedicated_string",
                 VicParticleDedicatedStringArgumentType.class,

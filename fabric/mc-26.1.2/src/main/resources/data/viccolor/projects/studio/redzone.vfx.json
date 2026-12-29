@@ -1,0 +1,257 @@
+{
+  "version": 3,
+  "id": "studio:redzone",
+  "seed": 1014,
+  "layers": [
+    {
+      "id": "boundary",
+      "template": "viccolor:ring",
+      "start": "0t",
+      "params": {
+        "radius": 3.93,
+        "count": 112,
+        "size": 0.24,
+        "color": "#FF4355E0",
+        "plane": "xz",
+        "texture": "hex",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 1.26,
+        "reveal": "12t",
+        "fade": "10t",
+        "life": "105t"
+      },
+      "x-viccolor-title": "危险边界",
+      "curves": {
+        "y": [
+          ["0t", 0.07]
+        ],
+        "yaw": [
+          ["0t", 0],
+          ["105t", -104]
+        ]
+      }
+    },
+    {
+      "id": "clock",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "helix",
+        "color": "#FF4141",
+        "accent": "#FFAE65",
+        "plane": "xz",
+        "radius": 4.11,
+        "depth": 0.03,
+        "lobes": 2,
+        "twist": 1,
+        "strands": 1,
+        "spin": 52,
+        "flow": 112,
+        "count": 160,
+        "beads": 16,
+        "width": 0.087,
+        "size": 0.28,
+        "texture": "star",
+        "material": "neon",
+        "glow": 1.3,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "life": "84t"
+      },
+      "x-viccolor-title": "收缩计时",
+      "curves": {
+        "y": [
+          ["0t", 0.14]
+        ],
+        "scale": [
+          ["0t", 1],
+          ["12t", 1],
+          ["84t", 0.01]
+        ]
+      }
+    },
+    {
+      "id": "warning_0",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "chevron",
+        "color": "#FF3340",
+        "accent": "#FFBD66",
+        "plane": "xz",
+        "radius": 0.7,
+        "depth": 0.022,
+        "lobes": 3,
+        "twist": 2,
+        "strands": 1,
+        "spin": 0,
+        "flow": 120,
+        "count": 72,
+        "beads": 0,
+        "width": 0.125,
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "pulse": 1.5,
+        "life": "82t"
+      },
+      "x-viccolor-title": "警戒箭头1",
+      "curves": {
+        "x": [
+          ["0t", -0.0]
+        ],
+        "z": [
+          ["0t", 2.92]
+        ],
+        "y": [
+          ["0t", 0.16]
+        ],
+        "yaw": [
+          ["0t", 180]
+        ]
+      }
+    },
+    {
+      "id": "warning_1",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "chevron",
+        "color": "#FF3340",
+        "accent": "#FFBD66",
+        "plane": "xz",
+        "radius": 0.7,
+        "depth": 0.022,
+        "lobes": 3,
+        "twist": 2,
+        "strands": 1,
+        "spin": 0,
+        "flow": 120,
+        "count": 72,
+        "beads": 0,
+        "width": 0.125,
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "pulse": 1.5,
+        "life": "82t"
+      },
+      "x-viccolor-title": "警戒箭头2",
+      "curves": {
+        "x": [
+          ["0t", -2.52879]
+        ],
+        "z": [
+          ["0t", -1.46]
+        ],
+        "y": [
+          ["0t", 0.16]
+        ],
+        "yaw": [
+          ["0t", 60]
+        ]
+      }
+    },
+    {
+      "id": "warning_2",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "chevron",
+        "color": "#FF3340",
+        "accent": "#FFBD66",
+        "plane": "xz",
+        "radius": 0.7,
+        "depth": 0.022,
+        "lobes": 3,
+        "twist": 2,
+        "strands": 1,
+        "spin": 0,
+        "flow": 120,
+        "count": 72,
+        "beads": 0,
+        "width": 0.125,
+        "material": "neon",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "16t",
+        "fade": "18t",
+        "pulse": 1.5,
+        "life": "82t"
+      },
+      "x-viccolor-title": "警戒箭头3",
+      "curves": {
+        "x": [
+          ["0t", 2.52879]
+        ],
+        "z": [
+          ["0t", -1.46]
+        ],
+        "y": [
+          ["0t", 0.16]
+        ],
+        "yaw": [
+          ["0t", -60]
+        ]
+      }
+    },
+    {
+      "id": "strike",
+      "template": "viccolor:bolt",
+      "start": "75t",
+      "params": {
+        "reach": 9,
+        "color": "#FFFCB8",
+        "accent": "#FF375F",
+        "width": 0.19,
+        "noise": 0.25,
+        "forks": 6,
+        "reveal": "4t",
+        "fade": "13t",
+        "size": 0.83,
+        "glow": 1.72,
+        "refresh": "3t",
+        "life": "25t"
+      },
+      "x-viccolor-title": "落点",
+      "curves": {
+        "y": [
+          ["0t", 4.52]
+        ]
+      }
+    },
+    {
+      "id": "ash",
+      "template": "viccolor:burst",
+      "start": "81t",
+      "params": {
+        "count": 133,
+        "speed": 3.3,
+        "radius": 0.42,
+        "size": 0.17,
+        "color": "#FF9132",
+        "material": "neon",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "17t",
+        "glow": 1,
+        "gravity": 1.27,
+        "streak": "4t",
+        "tail": "#FF153A",
+        "life": "35t"
+      },
+      "x-viccolor-title": "余烬",
+      "curves": {
+        "y": [
+          ["0t", 0.36]
+        ]
+      }
+    }
+  ]
+}

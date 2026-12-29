@@ -26,6 +26,8 @@ public final class VicGpuParticleSimPool {
     private static boolean cpuBufferDirty;
     /** P6-5：迟 spawn 仅上传脏槽位，避免全量 glBufferData 覆盖 compute 结果。 */
     private static final IntOpenHashSet dirtySlots = new IntOpenHashSet();
+    /** 临时标志位。两个 compute 程序均原样复制未置 ALIVE 的记录。 */
+    private static final int FLAG_DEFERRED = 1 << 2;
 
     private VicGpuParticleSimPool() {}
 
@@ -90,7 +92,7 @@ public final class VicGpuParticleSimPool {
 
     public static void release(int slot) {
         if (releaseInternal(slot)) {
-            compactDeadSlots();
+            trimInactiveTail();
         }
     }
 
@@ -139,6 +141,16 @@ public final class VicGpuParticleSimPool {
 
     public static boolean isSlotActive(int slot) {
         return slot >= 0 && slot < maxSlots && slotUsed[slot];
+    }
+
+    /** 仅适用于每 tick 全量上传、读回的 Quad 后端。在读回时恢复，不额外保留对象引用。 */
+    static void deferNewbornSlot(int slot) {
+        if (!isSlotActive(slot)) {
+            return;
+        }
+        int offset = slot * VicGpuParticleRecordLayout.RECORD_BYTES + VicGpuParticleRecordLayout.FLAGS * 4;
+        ByteBuffer buffer = SSBO.particleCpuBuffer();
+        buffer.putInt(offset, (buffer.getInt(offset) & ~VicGpuParticleRecordLayout.FLAG_ALIVE) | FLAG_DEFERRED);
     }
 
     /** CPU staging 中该槽位仍可绘制。SSBO 零读回路径 CPU FLAG 由 writeRecord/zeroSlotRecord 维护。 */
@@ -286,6 +298,12 @@ public final class VicGpuParticleSimPool {
         if (base + VicGpuParticleRecordLayout.RECORD_BYTES > buffer.capacity()) {
             return;
         }
+        int flagsOffset = base + VicGpuParticleRecordLayout.FLAGS * 4;
+        int flags = buffer.getInt(flagsOffset);
+        if ((flags & FLAG_DEFERRED) != 0) {
+            buffer.putInt(flagsOffset, (flags & ~FLAG_DEFERRED) | VicGpuParticleRecordLayout.FLAG_ALIVE);
+            return;
+        }
         float wx = buffer.getFloat(base + VicGpuParticleRecordLayout.WORLD_POS * 4);
         float wy = buffer.getFloat(base + VicGpuParticleRecordLayout.WORLD_POS * 4 + 4);
         float wz = buffer.getFloat(base + VicGpuParticleRecordLayout.WORLD_POS * 4 + 8);
@@ -293,13 +311,16 @@ public final class VicGpuParticleSimPool {
         float py = buffer.getFloat(base + VicGpuParticleRecordLayout.PREV_WORLD_POS * 4 + 4);
         float pz = buffer.getFloat(base + VicGpuParticleRecordLayout.PREV_WORLD_POS * 4 + 8);
         float quad = buffer.getFloat(base + VicGpuParticleRecordLayout.QUAD_SIZE * 4);
-        int flags = buffer.getInt(base + VicGpuParticleRecordLayout.FLAGS * 4);
         float cr = buffer.getFloat(base + VicGpuParticleRecordLayout.COLOR_CONST * 4);
         float cg = buffer.getFloat(base + VicGpuParticleRecordLayout.COLOR_CONST * 4 + 4);
         float cb = buffer.getFloat(base + VicGpuParticleRecordLayout.COLOR_CONST * 4 + 8);
         float ca = buffer.getFloat(base + VicGpuParticleRecordLayout.COLOR_CONST * 4 + 12);
 
-        if (px == wx && py == wy && pz == wz) {
+        int age = (int) buffer.getFloat(base + VicGpuParticleRecordLayout.AGE * 4);
+        if (VicGpuRenderRouting.usesQuadState() && age == instance.age + 1) {
+            // 连续 tick 直接保留 Java 上一帧的位置，尤其是出生帧的双精度坐标。
+            instance.setWorldPosition(wx, wy, wz);
+        } else if (px == wx && py == wy && pz == wz) {
             instance.snapWorldPosition(wx, wy, wz);
         } else {
             instance.xo = px;
@@ -316,7 +337,6 @@ public final class VicGpuParticleSimPool {
         } else {
             instance.alive = true;
         }
-        int age = (int) buffer.getFloat(base + VicGpuParticleRecordLayout.AGE * 4);
         instance.age = Math.max(0, age);
     }
 
@@ -362,10 +382,15 @@ public final class VicGpuParticleSimPool {
                 }
             }
         }
+        trimInactiveTail();
+        return reclaimed;
+    }
+
+    /** 单槽归还只需收缩尾部，避免集中死亡时每释放一个槽就扫描整个池。 */
+    private static void trimInactiveTail() {
         while (highWaterMark > 0 && !slotUsed[highWaterMark - 1]) {
             highWaterMark--;
         }
-        return reclaimed;
     }
 
     /** 释放槽位时清零整条 CPU 记录，避免 GPU dirty 上传前残留 wholeOffset/velocity。 */
@@ -390,11 +415,12 @@ public final class VicGpuParticleSimPool {
         int baseBytes = slot * VicGpuParticleRecordLayout.RECORD_BYTES;
 
         VicParticleBindings b = particle.bindingsForGpu();
-        float scale = VicParticleExpressionUtil.evalScaleChannel(particle.scaleFormulaForGpu(), b);
-        float cr = VicParticleExpressionUtil.evalColorChannel(particle.colorFormulaRForGpu(), b);
-        float cg = VicParticleExpressionUtil.evalColorChannel(particle.colorFormulaGForGpu(), b);
-        float cb = VicParticleExpressionUtil.evalColorChannel(particle.colorFormulaBForGpu(), b);
-        float ca = VicParticleExpressionUtil.evalColorChannel(particle.colorFormulaAForGpu(), b);
+        // SingleParticle.init 已求过第 0 帧，不能再求一次引用前值的公式。
+        float scale = (float) b.particleScale;
+        float cr = particle.instance().r;
+        float cg = particle.instance().g;
+        float cb = particle.instance().b;
+        float ca = particle.instance().a;
 
         double localX;
         double localY;

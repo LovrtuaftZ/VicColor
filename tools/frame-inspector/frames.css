@@ -1,0 +1,81 @@
+:root {
+  --text: #142637;
+  --muted: #52687c;
+  --line: #d4e1e8;
+  --teal: #086c65;
+  --code: "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: #f1f5f8;
+  color: var(--text);
+  font: 16px/1.65 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, p { margin: 0; }
+h1 { margin: 32px 0 8px; font-size: clamp(28px, 3vw, 38px); line-height: 1.28; }
+h2 { font-size: 22px; }
+small, .filters, #help, .detail, #delta { font-size: 14px; color: var(--muted); }
+code { font: .95em var(--code); overflow-wrap: anywhere; }
+.wrap { max-width: 1220px; margin: auto; padding: 24px clamp(14px, 4vw, 44px); }
+header { background: #0a1521; color: white; }
+header p { color: #c6d5e5; }
+nav { display: flex; justify-content: space-between; gap: 12px; }
+nav a { color: #71ebda; text-decoration: none; font-weight: 600; }
+nav a:hover { text-decoration: underline; }
+.panel, .stats > div { border: 1px solid var(--line); border-radius: 14px; background: white; padding: 22px; }
+.panel, .stats { margin-bottom: 16px; }
+.line, label { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+label { gap: 6px; }
+input { accent-color: var(--teal); }
+.filters { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px; }
+#sourceName { overflow-wrap: anywhere; }
+#fileDetails { margin-right: auto; }
+#ioerror { color: #a74114; margin-top: 12px; }
+button, select { font: inherit; border-radius: 8px; border: 1px solid var(--line); padding: 7px 12px; background: white; color: inherit; }
+button { border-color: var(--teal); background: var(--teal); color: white; cursor: pointer; font-weight: 600; font-size: 14px; }
+.minor { background: #f4faf9; color: var(--teal); border-color: #bddad7; }
+button:disabled { cursor: default; opacity: .45; }
+button:enabled:hover { filter: brightness(.92); }
+:focus-visible { outline: 3px solid #ef9833; outline-offset: 2px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; color: var(--muted); font-size: 14px; }
+.stats > div { padding: 13px 20px; }
+.stats strong { font-size: clamp(22px, 2.8vw, 32px); color: var(--text); line-height: 1.45; display: block; }
+#chart { width: 100%; height: 222px; cursor: crosshair; display: block; margin: 10px 0; }
+.detail { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; margin-top: 22px; }
+#frameTitle { font: 600 24px var(--code); margin: 8px 0; color: var(--text); }
+#frameHint { margin-bottom: 14px; font-size: 16px; color: var(--text); }
+#frameMeters { display: grid; gap: 6px; }
+#frameMeters div { display: grid; grid-template-columns: 80px 1fr 76px; gap: 8px; align-items: center; }
+#frameMeters b { font: 600 14px var(--code); text-align: right; color: var(--text); }
+#frameMeters s { background: #e3ecee; height: 11px; border-radius: 4px; overflow: hidden; }
+#frameMeters i { display: block; height: 100%; background: var(--teal); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; min-width: 100%; font-size: 14px; margin: 10px 0; text-align: right; white-space: nowrap; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); }
+th:first-child,td:first-child { text-align: left; }
+#comparisonRows td:first-child { min-width: 180px; max-width: 360px; white-space: normal; overflow-wrap: anywhere; }
+.chosen { background: #dff9f4; }
+table button { background: none; color: var(--teal); border: none; padding: 4px 6px; text-decoration: underline; }
+#help h2 { color: var(--text); }
+#help ol { padding-left: 1.5em; }
+#help li { margin-top: .7em; }
+@media (max-width: 760px) {
+  .detail { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .panel, .stats > div { padding: 14px; }
+  button, select { padding: 7px 9px; font-size: 13px; }
+  .line { gap: 8px; }
+  h2 { font-size: 20px; }
+  #frameTitle { font-size: 21px; }
+  #fileDetails { width: 100%; }
+}
+@media (max-width: 375px) {
+  .wrap { padding: 15px 9px; }
+  .panel, .stats > div { padding: 10px; }
+  nav { font-size: 14px; }
+  .stats small { font-size: 12px; }
+}

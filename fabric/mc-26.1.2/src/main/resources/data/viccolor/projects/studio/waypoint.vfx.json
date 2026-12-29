@@ -1,0 +1,122 @@
+{
+  "version": 3,
+  "id": "studio:waypoint",
+  "seed": 975,
+  "layers": [
+    {
+      "id": "base",
+      "template": "viccolor:ring",
+      "start": "0t",
+      "params": {
+        "radius": 1.03,
+        "count": 72,
+        "size": 0.098,
+        "color": "#46DBF7D9",
+        "plane": "xz",
+        "texture": "hex",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 0.88,
+        "reveal": "16t",
+        "fade": "19t",
+        "life": "160t"
+      },
+      "x-viccolor-title": "入口光圈",
+      "curves": {
+        "y": [
+          ["0t", 0.07]
+        ],
+        "yaw": [
+          ["0t", 0],
+          ["160t", 90]
+        ]
+      }
+    },
+    {
+      "id": "mark_0",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "chevron",
+        "color": "#26A3FD",
+        "accent": "#A2FFF9",
+        "plane": "view",
+        "radius": 0.59,
+        "depth": 0.04,
+        "lobes": 3,
+        "twist": 1,
+        "strands": 1,
+        "spin": 0,
+        "flow": 64,
+        "count": 96,
+        "beads": 0,
+        "width": 0.087,
+        "material": "neon",
+        "glow": 1.4,
+        "blend": "alpha",
+        "reveal": "5t",
+        "fade": "8t",
+        "life": "34t"
+      },
+      "x-viccolor-title": "上行标记1",
+      "plays": 4,
+      "gap": "2t",
+      "curves": {
+        "y": [
+          ["0t", 0.52],
+          ["34t", 2.14]
+        ],
+        "alpha": [
+          ["0t", 0, "sine"],
+          ["8t", 1, "sine"],
+          ["17t", 1, "sine"],
+          ["26t", 0.85, "sine"],
+          ["34t", 0]
+        ]
+      }
+    },
+    {
+      "id": "mark_1",
+      "template": "viccolor:weave",
+      "start": "14t",
+      "params": {
+        "shape": "chevron",
+        "color": "#26A3FD",
+        "accent": "#A2FFF9",
+        "plane": "view",
+        "radius": 0.59,
+        "depth": 0.04,
+        "lobes": 3,
+        "twist": 1,
+        "strands": 1,
+        "spin": 0,
+        "flow": 64,
+        "count": 96,
+        "beads": 0,
+        "width": 0.087,
+        "material": "neon",
+        "glow": 1.4,
+        "blend": "alpha",
+        "reveal": "5t",
+        "fade": "8t",
+        "life": "34t"
+      },
+      "x-viccolor-title": "上行标记2",
+      "plays": 4,
+      "gap": "2t",
+      "curves": {
+        "y": [
+          ["0t", 0.52],
+          ["34t", 2.14]
+        ],
+        "alpha": [
+          ["0t", 0, "sine"],
+          ["8t", 1, "sine"],
+          ["17t", 1, "sine"],
+          ["26t", 0.85, "sine"],
+          ["34t", 0]
+        ]
+      }
+    }
+  ]
+}

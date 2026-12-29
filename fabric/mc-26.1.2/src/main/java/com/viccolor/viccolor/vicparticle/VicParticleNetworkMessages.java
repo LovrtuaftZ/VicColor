@@ -17,6 +17,8 @@ public final class VicParticleNetworkMessages {
 
 
     public static final int MAX_EXPR = 2048;
+    /** Matches the vanilla command block editor. A preset can contain several independent formulas. */
+    public static final int MAX_PRESET_COMMAND = 32_500;
 
 
 
@@ -42,11 +44,37 @@ public final class VicParticleNetworkMessages {
 
     public record VicParticlePresetReloadPacket(List<VicColorPreset> presets) {
 
+        // Leave room for the custom payload envelope. Each UTF-16 unit costs at most
+        // three UTF-8 bytes. Six length prefixes and three flags fit in 24 bytes.
+        static final int PAGE_BYTES = 512 * 1024;
+
+        public static List<VicParticlePresetReloadPacket> pages(List<VicColorPreset> presets) {
+            List<VicParticlePresetReloadPacket> pages = new ArrayList<>();
+            int first = 0;
+            int used = Integer.BYTES;
+            for (int index = 0; index < presets.size(); index++) {
+                VicColorPreset preset = presets.get(index);
+                int chars = preset.getName().length() + preset.getCommand().length()
+                        + preset.getBlockType().length() + preset.getIcon().length()
+                        + preset.getFileStem().length() + preset.getCategoryTag().length();
+                int bytes = 24 + 3 * chars;
+                if (used + bytes > PAGE_BYTES && first < index) {
+                    pages.add(new VicParticlePresetReloadPacket(presets.subList(first, index)));
+                    first = index;
+                    used = Integer.BYTES;
+                }
+                used += bytes;
+            }
+            // An empty first page also clears stale entries on the client.
+            pages.add(new VicParticlePresetReloadPacket(presets.subList(first, presets.size())));
+            return pages;
+        }
+
         public static void encode(VicParticlePresetReloadPacket msg, FriendlyByteBuf buf) {
             buf.writeInt(msg.presets.size());
             for (VicColorPreset preset : msg.presets) {
                 buf.writeUtf(preset.getName(), MAX_EXPR);
-                buf.writeUtf(preset.getCommand(), MAX_EXPR);
+                buf.writeUtf(preset.getCommand(), MAX_PRESET_COMMAND);
                 buf.writeUtf(preset.getBlockType(), MAX_EXPR);
                 buf.writeUtf(preset.getIcon(), MAX_EXPR);
                 buf.writeBoolean(preset.isBuiltin());
@@ -59,11 +87,15 @@ public final class VicParticleNetworkMessages {
 
         public static VicParticlePresetReloadPacket decode(FriendlyByteBuf buf) {
             int size = buf.readInt();
-            List<VicColorPreset> presets = new ArrayList<>(Math.max(size, 0));
+            // Each entry contains six UTF lengths and three booleans at a minimum.
+            if (size < 0 || size > buf.readableBytes() / 9) {
+                throw new io.netty.handler.codec.DecoderException("Invalid VicColor preset count " + size);
+            }
+            List<VicColorPreset> presets = new ArrayList<>(size);
             for (int i = 0; i < size; i++) {
                 presets.add(new VicColorPreset(
                         buf.readUtf(MAX_EXPR),
-                        buf.readUtf(MAX_EXPR),
+                        buf.readUtf(MAX_PRESET_COMMAND),
                         buf.readUtf(MAX_EXPR),
                         buf.readUtf(MAX_EXPR),
                         buf.readBoolean(),
@@ -290,8 +322,8 @@ public final class VicParticleNetworkMessages {
             double facingPitchRad,
             java.util.UUID facingEntityId) {
 
-        private static final int MAX_TEXT = 512;
-        private static final int MAX_FONT = 64;
+        public static final int MAX_TEXT = 512;
+        public static final int MAX_FONT = 64;
 
         public static void encode(VicParticleTextSpawnPacket msg, FriendlyByteBuf buf) {
             Identifier.STREAM_CODEC.encode(buf, msg.particleId);
@@ -491,7 +523,7 @@ public final class VicParticleNetworkMessages {
             double facingPitchRad,
             java.util.UUID facingEntityId) {}
 
-    private static final int MAX_DATA_FILE = 128;
+    public static final int MAX_DATA_FILE = 128;
 
     private record PointDisplayPacketFields(
             Identifier particleId,
@@ -1124,6 +1156,58 @@ public final class VicParticleNetworkMessages {
         }
     }
 
+    /**
+     * PNG 序列贴图面片播放（1080p 友好：客户端流式解码，不按像素生成粒子）。
+     *
+     * @param widthBlocks 面片世界宽度（方块）；高度按帧宽高比推算
+     * @param fps 目标帧率；客户端按 20 TPS 累积
+     * @param loop 非 0 则循环
+     */
+    public record VicParticleSequenceSpawnPacket(
+            Identifier particleId,
+            double originX,
+            double originY,
+            double originZ,
+            String sequenceId,
+            int maxAge,
+            double widthBlocks,
+            double fps,
+            int loop) {
+
+        public static void encode(VicParticleSequenceSpawnPacket msg, FriendlyByteBuf buf) {
+            Identifier.STREAM_CODEC.encode(buf, msg.particleId);
+            buf.writeDouble(msg.originX);
+            buf.writeDouble(msg.originY);
+            buf.writeDouble(msg.originZ);
+            buf.writeUtf(msg.sequenceId(), MAX_EXPR);
+            buf.writeVarInt(msg.maxAge);
+            buf.writeDouble(msg.widthBlocks);
+            buf.writeDouble(msg.fps);
+            buf.writeVarInt(msg.loop);
+        }
+
+        public static VicParticleSequenceSpawnPacket decode(FriendlyByteBuf buf) {
+            return new VicParticleSequenceSpawnPacket(
+                    Identifier.STREAM_CODEC.decode(buf),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readUtf(MAX_EXPR),
+                    buf.readVarInt(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readVarInt());
+        }
+    }
+
+    public record VicParticleSequenceSpawnMessage(
+            Identifier particleId,
+            double originX,
+            double originY,
+            double originZ,
+            String sequenceId,
+            int maxAge,
+            double widthBlocks,
+            double fps,
+            int loop) {}
 }
-
-

@@ -34,18 +34,8 @@ public final class VicParticleModelArgumentType implements ArgumentType<String> 
 
     @Override
     public String parse(StringReader reader) throws CommandSyntaxException {
-        reader.skipWhitespace();
-        if (!reader.canRead()) {
-            throw EMPTY.createWithContext(reader);
-        }
-        int start = reader.getCursor();
-        while (reader.canRead() && !Character.isWhitespace(reader.peek())) {
-            reader.skip();
-        }
-        if (reader.getCursor() == start) {
-            throw EMPTY.createWithContext(reader);
-        }
-        return reader.getString().substring(start, reader.getCursor());
+        return VicParticleArgumentStrings.readResource(
+                reader, EMPTY, VicParticleNetworkMessages.MAX_DATA_FILE, false);
     }
 
     @Override
@@ -53,9 +43,10 @@ public final class VicParticleModelArgumentType implements ArgumentType<String> 
             CommandContext<S> context, SuggestionsBuilder builder) {
         return VicParticleConfigFileSuggestions.suggestIds(
                 builder,
-                "dragon",
+                null,
                 VicParticleConfigFileSuggestions.scanFileNames(
-                        VicParticleModelPaths.modelsDirectory(), ".obj", ".fbx"));
+                        VicParticleModelPaths.modelsDirectory(), ".obj"),
+                this);
     }
 
     @Override

@@ -17,6 +17,8 @@ public final class VicParticlePrefixShapeColorBundleArgumentType
 
     private static final VicParticlePrefixShapeColorBundleArgumentType INSTANCE =
             new VicParticlePrefixShapeColorBundleArgumentType();
+    // 全局 RGBA 与空间 RGBA 相乘。用默认乘数保留红色及不透明度。
+    private static final String RED = "1|0|0|1|_|_|_|_";
 
     private VicParticlePrefixShapeColorBundleArgumentType() {}
 
@@ -46,14 +48,14 @@ public final class VicParticlePrefixShapeColorBundleArgumentType
         if ("_|_|_|_|_|_|_|_".startsWith(remaining)) {
             builder.suggest("_|_|_|_|_|_|_|_");
         }
-        if ("1|0|0|1|0|0|0|0".startsWith(remaining)) {
-            builder.suggest("1|0|0|1|0|0|0|0");
+        if (RED.startsWith(remaining)) {
+            builder.suggest(RED);
         }
         return builder.buildFuture();
     }
 
     @Override
     public Collection<String> getExamples() {
-        return List.of("default", "_|_|_|_|_|_|_|_", "1|0|0|1|0|0|0|0");
+        return List.of("default", "_|_|_|_|_|_|_|_", RED);
     }
 }

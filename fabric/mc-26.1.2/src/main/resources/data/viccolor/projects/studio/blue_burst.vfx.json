@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "studio:blue_burst",
+  "seed": 7,
+  "layers": [
+    {
+      "id": "anchor",
+      "template": "viccolor:ring",
+      "start": "0t",
+      "params": {
+        "radius": 1.2,
+        "count": 72,
+        "color": "#74D9FF60",
+        "life": "2s",
+        "glow": 0.28,
+        "size": 0.085
+      }
+    },
+    {
+      "id": "sparks",
+      "template": "viccolor:burst",
+      "start": "0t",
+      "params": {
+        "radius": 1,
+        "speed": 3,
+        "gravity": 2,
+        "count": 200,
+        "life": "2s",
+        "color": "#74D9FF"
+      },
+      "curves": {
+        "opacity": [
+          [
+            "0t",
+            1
+          ],
+          [
+            "34t",
+            1
+          ],
+          [
+            "40t",
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

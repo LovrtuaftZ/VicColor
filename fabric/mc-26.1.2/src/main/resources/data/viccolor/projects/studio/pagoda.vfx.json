@@ -1,0 +1,273 @@
+{
+  "version": 4,
+  "id": "studio:pagoda",
+  "seed": 5179,
+  "layers": [
+    {
+      "id": "tower",
+      "template": "viccolor:weave",
+      "start": "0t",
+      "params": {
+        "shape": "spire",
+        "color": "#FFAD36",
+        "accent": "#E24424",
+        "plane": "xy",
+        "radius": 51,
+        "depth": 30,
+        "lobes": 9,
+        "twist": 3,
+        "strands": 13,
+        "spin": 6,
+        "flow": 11,
+        "count": 432,
+        "beads": 12,
+        "width": 0.267,
+        "size": 0.82,
+        "texture": "star",
+        "material": "neon",
+        "glow": 1.3,
+        "blend": "add",
+        "reveal": "82t",
+        "fade": "18t",
+        "life": "246t"
+      },
+      "x-viccolor-title": "金丝塔身",
+      "curves": {
+        "scale": [
+          ["0t", 0.15, "smooth"],
+          ["49t", 0.96, "smooth"],
+          ["70t", 1, "smooth"],
+          ["215t", 1, "smooth"],
+          ["246t", 0.93]
+        ]
+      }
+    },
+    {
+      "id": "inner",
+      "template": "viccolor:weave",
+      "start": "5t",
+      "params": {
+        "shape": "spire",
+        "color": "#30FFDCBB",
+        "accent": "#28A0ADDC",
+        "plane": "xy",
+        "radius": 47.3,
+        "depth": 31,
+        "lobes": 9,
+        "twist": 1,
+        "strands": 8,
+        "spin": -8,
+        "flow": -9,
+        "count": 360,
+        "beads": 21,
+        "width": 0.265,
+        "size": 0.78,
+        "texture": "star",
+        "material": "light",
+        "glow": 1.1,
+        "blend": "alpha",
+        "reveal": "84t",
+        "fade": "18t",
+        "life": "233t"
+      },
+      "x-viccolor-title": "翡翠塔骨"
+    },
+    {
+      "id": "stairs",
+      "template": "viccolor:ring",
+      "start": "6t",
+      "params": {
+        "radius": 17,
+        "count": 97,
+        "size": 0.72,
+        "color": "#FFE6A7D6",
+        "plane": "xz",
+        "texture": "diamond",
+        "material": "neon",
+        "blend": "alpha",
+        "glow": 1.23,
+        "reveal": "16t",
+        "fade": "19t",
+        "copies": 9,
+        "layout": "column",
+        "spacing": 10.95,
+        "stagger": "4t",
+        "life": "204t"
+      },
+      "x-viccolor-title": "九重天阶",
+      "curves": {
+        "yaw": [
+          ["0t", 0],
+          ["204t", 106]
+        ]
+      }
+    },
+    {
+      "id": "mist",
+      "template": "viccolor:field",
+      "start": "21t",
+      "params": {
+        "color": "#E6532673",
+        "accent": "#FFE5708C",
+        "radius": 44,
+        "depth": 32,
+        "shape": "helix",
+        "count": 70000,
+        "plane": "xy",
+        "spin": 0,
+        "flow": -11,
+        "size": 0.264,
+        "arms": 3,
+        "turns": 2.23,
+        "noise": 0.23,
+        "glow": 1.14,
+        "reveal": "24t",
+        "fade": "29t",
+        "life": "208t"
+      },
+      "x-viccolor-title": "盘桓云气",
+      "curves": {
+        "alpha": [
+          ["0t", 0, "sine"],
+          ["52t", 0.68, "sine"],
+          ["104t", 0.85, "sine"],
+          ["156t", 0.71, "sine"],
+          ["208t", 0.38]
+        ]
+      }
+    },
+    {
+      "id": "foot",
+      "template": "viccolor:sigil",
+      "start": "7t",
+      "params": {
+        "color": "#FCBE4F",
+        "accent": "#16EAC8",
+        "radius": 32,
+        "shape": "compass",
+        "plane": "xz",
+        "lobes": 6,
+        "runes": 54,
+        "spin": 6,
+        "flow": 13,
+        "size": 1.504,
+        "width": 0.2816,
+        "material": "light",
+        "texture": "star",
+        "glow": 1.25,
+        "blend": "add",
+        "reveal": "29t",
+        "fade": "23t",
+        "life": "228t"
+      },
+      "x-viccolor-title": "镇守之印",
+      "curves": {
+        "y": [
+          ["0t", -51]
+        ],
+        "scale": [
+          ["0t", 0.04, "smooth"],
+          ["26t", 1.04, "smooth"],
+          ["40t", 1, "smooth"],
+          ["206t", 1, "smooth"],
+          ["228t", 0.8]
+        ]
+      }
+    },
+    {
+      "id": "crest",
+      "template": "viccolor:sigil",
+      "start": "76t",
+      "params": {
+        "color": "#FFAD36",
+        "accent": "#E7F490",
+        "radius": 13.3,
+        "shape": "covenant",
+        "plane": "xz",
+        "lobes": 9,
+        "runes": 27,
+        "spin": -13,
+        "flow": 17,
+        "size": 0.6251,
+        "width": 0.11704,
+        "material": "light",
+        "texture": "star",
+        "glow": 1.22,
+        "blend": "add",
+        "reveal": "29t",
+        "fade": "23t",
+        "life": "158t"
+      },
+      "x-viccolor-title": "塔刹",
+      "curves": {
+        "y": [
+          ["0t", 49.6]
+        ]
+      }
+    },
+    {
+      "id": "dust",
+      "template": "viccolor:burst",
+      "start": "10t",
+      "params": {
+        "count": 925,
+        "speed": 0,
+        "radius": 43,
+        "size": 0.61,
+        "color": "#FFC262CC",
+        "material": "neon",
+        "texture": "star",
+        "blend": "alpha",
+        "fade": "24t",
+        "glow": 0.87,
+        "gravity": 0,
+        "life": "222t"
+      },
+      "x-viccolor-title": "流萤",
+      "curves": {
+        "yaw": [
+          ["0t", 0],
+          ["222t", 68]
+        ],
+        "alpha": [
+          ["0t", 0, "sine"],
+          ["74t", 0.96, "sine"],
+          ["148t", 1, "sine"],
+          ["222t", 0.49]
+        ]
+      }
+    },
+    {
+      "id": "tip",
+      "template": "viccolor:burst",
+      "start": "83t",
+      "params": {
+        "count": 1,
+        "speed": 0,
+        "radius": 0,
+        "size": 3,
+        "color": "#FFF0B3",
+        "material": "light",
+        "texture": "flare",
+        "blend": "add",
+        "fade": "29t",
+        "glow": 1.72,
+        "gravity": 0,
+        "life": "148t"
+      },
+      "x-viccolor-title": "塔尖明珠",
+      "curves": {
+        "y": [
+          ["0t", 52.4]
+        ],
+        "size": [
+          ["0t", 0.12, "sine"],
+          ["37t", 2.5, "sine"],
+          ["74t", 2, "sine"],
+          ["111t", 2.3, "sine"],
+          ["148t", 0.77]
+        ]
+      }
+    }
+  ]
+}

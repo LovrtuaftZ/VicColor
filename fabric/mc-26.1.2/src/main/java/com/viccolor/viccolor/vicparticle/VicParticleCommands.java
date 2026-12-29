@@ -4,35 +4,25 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.viccolor.viccolor.preset.ParticlePresetManager;
+import com.viccolor.viccolor.vfx.FxCommands;
+import com.viccolor.viccolor.vfx.FxServer;
 import com.viccolor.viccolor.vicparticle.command.VicParticleAssetCommandFactory;
 import com.viccolor.viccolor.vicparticle.command.VicParticleAssetCommands;
+import com.viccolor.viccolor.vicparticle.command.VicParticleAuthorCommands;
 import com.viccolor.viccolor.vicparticle.command.VicParticleAssetCategory;
 import com.viccolor.viccolor.vicparticle.command.VicParticleGlobalPrefixBuilder;
 import com.viccolor.viccolor.vicparticle.command.VicParticleLegacyCommands;
+import com.viccolor.viccolor.vicparticle.command.VicParticleParticleArgumentType;
 import com.viccolor.viccolor.vicparticle.command.VicParticleSuggestions;
-import io.netty.buffer.Unpooled;
-import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
-import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public final class VicParticleCommands {
-
-  private static final DynamicCommandExceptionType UNKNOWN_PARTICLE =
-      new DynamicCommandExceptionType(id -> Component.literal("Unknown particle type: " + id));
-  private static final SimpleCommandExceptionType NOT_SIMPLE =
-      new SimpleCommandExceptionType(Component.translatable("commands.viccolor.vicparticle.not_simple"));
 
   private VicParticleCommands() {}
 
@@ -40,12 +30,15 @@ public final class VicParticleCommands {
     LiteralArgumentBuilder<CommandSourceStack> root =
         Commands.literal("particlevic").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
     root.then(Commands.literal("clear").executes(VicParticleCommands::runClear));
+    FxCommands.attach(root);
+    root.then(VicParticleAuthorCommands.buildHelp());
     root.then(
         Commands.literal("preset")
+            .then(VicParticleAuthorCommands.buildPlay(d))
             .then(Commands.literal("reload").executes(VicParticleCommands::runPresetReload)));
     root.then(VicParticleLegacyCommands.buildRootDeprecatedSingleBranch());
     root.then(VicParticleLegacyCommands.buildRootDeprecatedShapeBranch());
-    root.then(VicParticleLegacyCommands.buildLegacyBranch());
+    root.then(VicParticleLegacyCommands.buildLegacyBranch().then(buildTextBranch()));
     root.then(
         VicParticleAssetCommandFactory.buildCategoryBranch(
             VicParticleAssetCategory.EXPLOSION,
@@ -115,7 +108,7 @@ public final class VicParticleCommands {
   private static LiteralArgumentBuilder<CommandSourceStack> buildTextBranch() {
     return Commands.literal("text")
         .then(
-            Commands.argument("particle", IdentifierArgument.id())
+            Commands.argument("particle", VicParticleParticleArgumentType.particle())
                 .then(
                     Commands.argument("origin", Vec3Argument.vec3())
                         .then(
@@ -144,7 +137,7 @@ public final class VicParticleCommands {
   private static LiteralArgumentBuilder<CommandSourceStack> buildPointcloudBranch() {
     return Commands.literal("pointcloud")
         .then(
-            Commands.argument("particle", IdentifierArgument.id())
+            Commands.argument("particle", VicParticleParticleArgumentType.particle())
                 .then(
                     Commands.argument("origin", Vec3Argument.vec3())
                         .then(
@@ -176,7 +169,7 @@ public final class VicParticleCommands {
   private static LiteralArgumentBuilder<CommandSourceStack> buildModelBranch() {
     return Commands.literal("model")
         .then(
-            Commands.argument("particle", IdentifierArgument.id())
+            Commands.argument("particle", VicParticleParticleArgumentType.particle())
                 .then(
                     Commands.argument("origin", Vec3Argument.vec3())
                         .then(
@@ -207,7 +200,7 @@ public final class VicParticleCommands {
   private static LiteralArgumentBuilder<CommandSourceStack> buildImageBranch() {
     return Commands.literal("image")
         .then(
-            Commands.argument("particle", IdentifierArgument.id())
+            Commands.argument("particle", VicParticleParticleArgumentType.particle())
                 .then(
                     Commands.argument("origin", Vec3Argument.vec3())
                         .then(
@@ -236,7 +229,8 @@ public final class VicParticleCommands {
   }
 
   private static int runClear(CommandContext<CommandSourceStack> ctx) {
-    broadcast(
+    FxServer.get(ctx.getSource().getServer()).clear();
+    VicParticleNetworking.broadcast(
         ctx,
         VicParticleNetworking.CLEAR,
         buf ->
@@ -252,13 +246,7 @@ public final class VicParticleCommands {
     int builtin = manager.getBuiltinCount();
     int custom = manager.getCustomCount();
     int total = builtin + custom;
-    broadcast(
-        ctx,
-        VicParticleNetworking.PRESET_RELOAD,
-        buf ->
-            VicParticleNetworkMessages.VicParticlePresetReloadPacket.encode(
-                new VicParticleNetworkMessages.VicParticlePresetReloadPacket(manager.getAllPresets()),
-                buf));
+    VicParticleNetworking.reloadPresets(ctx.getSource().getServer());
     ctx.getSource()
         .sendSystemMessage(
             Component.translatable(
@@ -266,21 +254,14 @@ public final class VicParticleCommands {
     return 1;
   }
 
-  private static SimpleParticleType requireSimpleParticle(CommandContext<CommandSourceStack> ctx)
+  private static Identifier requireSimpleParticle(CommandContext<CommandSourceStack> ctx)
       throws CommandSyntaxException {
-    Identifier id = IdentifierArgument.getId(ctx, "particle");
-    if (!BuiltInRegistries.PARTICLE_TYPE.containsKey(id)) {
-      throw UNKNOWN_PARTICLE.create(id);
-    }
-    if (!(BuiltInRegistries.PARTICLE_TYPE.getValue(id) instanceof SimpleParticleType simple)) {
-      throw NOT_SIMPLE.create();
-    }
-    return simple;
+    return VicParticleParticleArgumentType.requireSimple(
+        VicParticleParticleArgumentType.getParticle(ctx, "particle"));
   }
 
   private static int runSingle(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-    Identifier id = IdentifierArgument.getId(ctx, "particle");
-    requireSimpleParticle(ctx);
+    Identifier id = requireSimpleParticle(ctx);
     Vec3 origin = Vec3Argument.getVec3(ctx, "origin");
     Vec3 start = Vec3Argument.getVec3(ctx, "start");
 
@@ -310,20 +291,19 @@ public final class VicParticleCommands {
             VicParticleCommandArgs.formula(
                 ctx, "exprParticleScale", VicParticleCommandDefaults.FORMULA_DASH),
             VicParticleCommandArgs.readSingleOrbitSpec(ctx));
-    broadcast(
+    VicParticleNetworking.broadcast(
         ctx,
         VicParticleNetworking.SINGLE_SPAWN,
         buf -> VicParticleNetworkMessages.VicParticleSingleSpawnPacket.encode(packet, buf));
 
     ctx.getSource()
         .sendSuccess(
-            () -> Component.translatable("commands.viccolor.vicparticle.single_ok", id), true);
+            () -> Component.translatable("commands.viccolor.vicparticle.single_ok", id.toString()), true);
     return 1;
   }
 
   private static int runShape(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-    Identifier id = IdentifierArgument.getId(ctx, "particle");
-    requireSimpleParticle(ctx);
+    Identifier id = requireSimpleParticle(ctx);
     Vec3 origin = Vec3Argument.getVec3(ctx, "origin");
     ShapeColorBundleParseResult colorBundle = VicParticleCommandArgs.shapeColorBundle(ctx);
     String[] color = colorBundle.channels();
@@ -363,7 +343,7 @@ public final class VicParticleCommands {
             VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotX"),
             VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotY"),
             VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotZ"));
-    broadcast(
+    VicParticleNetworking.broadcast(
         ctx,
         VicParticleNetworking.SHAPE_SPAWN,
         buf -> VicParticleNetworkMessages.VicParticleShapeSpawnPacket.encode(packet, buf));
@@ -373,15 +353,14 @@ public final class VicParticleCommands {
             () ->
                 Component.translatable(
                     "commands.viccolor.vicparticle.shape_ok",
-                    id,
+                    id.toString(),
                     VicParticleCommandArgs.sampleRate(ctx)),
             true);
     return 1;
   }
 
   private static int runText(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-    Identifier id = IdentifierArgument.getId(ctx, "particle");
-    requireSimpleParticle(ctx);
+    Identifier id = requireSimpleParticle(ctx);
     Vec3 origin = Vec3Argument.getVec3(ctx, "origin");
     String textContent = VicParticleTextArgumentType.getText(ctx, "textContent");
     String font = VicParticleFontArgumentType.getFont(ctx, "font");
@@ -425,7 +404,7 @@ public final class VicParticleCommands {
             0d,
             0d,
             null);
-    broadcast(
+    VicParticleNetworking.broadcast(
         ctx,
         VicParticleNetworking.TEXT_SPAWN,
         buf -> VicParticleNetworkMessages.VicParticleTextSpawnPacket.encode(packet, buf));
@@ -434,14 +413,13 @@ public final class VicParticleCommands {
         .sendSuccess(
             () ->
                 Component.translatable(
-                    "commands.viccolor.vicparticle.text_ok", id, textContent),
+                    "commands.viccolor.vicparticle.text_ok", id.toString(), textContent),
             true);
     return 1;
   }
 
   private static int runPointcloud(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-    Identifier id = IdentifierArgument.getId(ctx, "particle");
-    requireSimpleParticle(ctx);
+    Identifier id = requireSimpleParticle(ctx);
     Vec3 origin = Vec3Argument.getVec3(ctx, "origin");
     String pointcloudFile = VicParticlePointcloudArgumentType.getPointcloudFile(ctx, "pointcloudFile");
     sendPointDisplayPacket(ctx, id, origin, pointcloudFile, true);
@@ -450,7 +428,7 @@ public final class VicParticleCommands {
             () ->
                 Component.translatable(
                     "commands.viccolor.vicparticle.pointcloud_ok",
-                    id,
+                    id.toString(),
                     pointcloudFile,
                     VicParticleCommandArgs.modelScale(ctx)),
             true);
@@ -458,8 +436,7 @@ public final class VicParticleCommands {
   }
 
   private static int runModel(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-    Identifier id = IdentifierArgument.getId(ctx, "particle");
-    requireSimpleParticle(ctx);
+    Identifier id = requireSimpleParticle(ctx);
     Vec3 origin = Vec3Argument.getVec3(ctx, "origin");
     String modelFile = VicParticleModelArgumentType.getModelFile(ctx, "modelFile");
     sendPointDisplayPacket(ctx, id, origin, modelFile, false);
@@ -468,7 +445,7 @@ public final class VicParticleCommands {
             () ->
                 Component.translatable(
                     "commands.viccolor.vicparticle.model_ok",
-                    id,
+                    id.toString(),
                     modelFile,
                     VicParticleCommandArgs.modelScale(ctx)),
             true);
@@ -476,8 +453,7 @@ public final class VicParticleCommands {
   }
 
   private static int runImage(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-    Identifier id = IdentifierArgument.getId(ctx, "particle");
-    requireSimpleParticle(ctx);
+    Identifier id = requireSimpleParticle(ctx);
     Vec3 origin = Vec3Argument.getVec3(ctx, "origin");
     String imageFile = VicParticleImageArgumentType.getImageFile(ctx, "imageFile");
     sendImagePacket(ctx, id, origin, imageFile);
@@ -486,7 +462,7 @@ public final class VicParticleCommands {
             () ->
                 Component.translatable(
                     "commands.viccolor.vicparticle.image_ok",
-                    id,
+                    id.toString(),
                     imageFile,
                     VicParticleCommandArgs.modelScale(ctx)),
             true);
@@ -526,7 +502,7 @@ public final class VicParticleCommands {
               VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotX"),
               VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotY"),
               VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotZ"));
-      broadcast(
+      VicParticleNetworking.broadcast(
           ctx,
           VicParticleNetworking.POINTCLOUD_SPAWN,
           buf -> VicParticleNetworkMessages.VicParticlePointcloudSpawnPacket.encode(packet, buf));
@@ -556,7 +532,7 @@ public final class VicParticleCommands {
               VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotX"),
               VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotY"),
               VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotZ"));
-      broadcast(
+      VicParticleNetworking.broadcast(
           ctx,
           VicParticleNetworking.MODEL_SPAWN,
           buf -> VicParticleNetworkMessages.VicParticleModelSpawnPacket.encode(packet, buf));
@@ -597,21 +573,9 @@ public final class VicParticleCommands {
             VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotX"),
             VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotY"),
             VicParticleCommandArgs.selfRotFormula(ctx, "exprSelfRotZ"));
-    broadcast(
+    VicParticleNetworking.broadcast(
         ctx,
         VicParticleNetworking.IMAGE_SPAWN,
         buf -> VicParticleNetworkMessages.VicParticleImageSpawnPacket.encode(packet, buf));
-  }
-
-  private static void broadcast(
-      CommandContext<CommandSourceStack> ctx, int type, Consumer<FriendlyByteBuf> encoder) {
-    FriendlyByteBuf payload = new FriendlyByteBuf(Unpooled.buffer());
-    encoder.accept(payload);
-    ServerPlayer player = ctx.getSource().getPlayer();
-    if (player != null) {
-      VicParticleNetworking.sendToAllPlayers(player, type, payload);
-    } else {
-      VicParticleNetworking.sendToAllPlayers(ctx.getSource().getServer(), type, payload);
-    }
   }
 }
