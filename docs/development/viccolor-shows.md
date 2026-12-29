@@ -2,7 +2,7 @@
 
 [首页](../../README.md) · [46 项工程手册](viccolor-2.md) · [性能实测](viccolor-2-validation.md)
 
-适用版本为 Minecraft Java 26.1.2 与本次 VicColor 2.0.0 Fabric 构建。早期同号测试包缺少 v4 播放通道。多人演出前，请让服务端和观众安装同一份 JAR。
+适用于 VicColor 2.0.0 的 Fabric 26.1.2 和 [Fabric / Forge 1.20.1](viccolor-1201.md)。早期同号测试包缺少 v4 播放通道。多人演出前，请让服务端和观众安装同一份 JAR。
 
 ## 先在本机试演
 

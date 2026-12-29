@@ -4,14 +4,14 @@
 
 ## 先选游戏版本，再选加载器
 
-同一个 `main` 分支保存各条版本线。每个模块独立声明 `mod_version`。下表是源码状态，已发布文件以 [Releases](https://github.com/LovrtuaftZ/VicColor/releases) 为准。
+同一仓库按游戏版本和加载器分目录。每个模块独立声明 `mod_version`。下表是源码状态，已发布文件以 [Releases](https://github.com/LovrtuaftZ/VicColor/releases) 为准。
 
 | Minecraft | 加载器 | 模块与版本 | JDK / Gradle | 状态 |
 | --- | --- | --- | --- | --- |
 | 26.1.2 | Fabric | [fabric/mc-26.1.2](../../fabric/mc-26.1.2) · 2.0.0 | 25 / 9.4.0 | 主开发版，含星芒编辑器与巨构演出 |
 | 26.1.2 | Forge | 预留路径 `forge/mc-26.1.2` | 待适配 | 尚无模块或安装包 |
-| 1.20.1 | Fabric | [fabric/mc-1.20.1](../../fabric/mc-1.20.1) · 1.4.8 | 17 / 8.6 | 独立维护，命令与资源见本模块文档 |
-| 1.20.1 | Forge | [forge/mc-1.20.1](../../forge/mc-1.20.1) · 1.2.2 | 17 / 8.1.1 | 独立维护，使用内嵌 exp4j 的 `-all.jar` |
+| 1.20.1 | Fabric | [fabric/mc-1.20.1](../../fabric/mc-1.20.1) · 2.0.0 | 17 / 8.6 | 本地验收，Fabric API 与客户端、通用 Mixin 分离 |
+| 1.20.1 | Forge | [forge/mc-1.20.1](../../forge/mc-1.20.1) · 2.0.0 | 17 / 8.1.1 | 本地验收，分发含脚本运行库的 `-all.jar` |
 
 ## 构建入口
 
@@ -27,7 +27,9 @@ Windows 在仓库根目录执行下表的脚本。多个 JDK 并存时可分别�
 
 ## 代码和素材放在哪里
 
-- [common](../../common) 以 Java 17 为目标，保存工程模型、几何采样、动画和编解码。26.1.2 Fabric 在构建时将它打进模组。两个 1.20.1 工程目前各自实现运行逻辑。
+- [common](../../common) 以 Java 17 为目标，保存工程模型、几何采样、动画和编解码。三个模组构建均包含这一层。
+- [shared/mc-1.20.1](../../shared/mc-1.20.1) 保存两个加载器共用的命令、播放、序列图、脚本、工作台、渲染器和测试。模块目录保留注册、事件、网络和方块适配。[资源接线](../../shared/mc-1.20.1/studio.gradle)从 26.1.2 读取工程、缩略图、序列图和图标，星场着色器使用 GLSL 1.50。
+- [site/viccolor](../../site/viccolor) 是可独立部署的静态页面，详见 [LovicHome 接入说明](../../site/README.md)。
 - `fabric/mc-26.1.2/src/main` 放指令、网络协议、服务端播放以及可分发资源。客户端渲染、菜单与预览只放在 `src/client`。测试位于对应工程的 `src/test`。
 - [examples/projects](../../examples/projects) 放可公开分享的示例。[使用文档](../development/viccolor-2.md)和[实机记录](../development/viccolor-2-validation.md)可随版本更新。自用工程、游戏实例、编译产物、崩溃报告和视频母版留在本地。
 - `fabric/mc-1.21.10` 与 `neoforge` 是预留位置。引入新目标时先确定游戏 API、加载器和工具链，再建立可独立验证的模块。

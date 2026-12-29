@@ -44,3 +44,16 @@ jobs:
       - name: Build with the module wrapper
         working-directory: ${{ matrix.loader }}/mc-1.20.1
         run: sh ./gradlew --no-daemon build
+      - name: Verify the gallery, bundled dependencies and release files
+        env:
+          LOADER: ${{ matrix.loader }}
+        shell: bash
+        run: |
+          module="$LOADER/mc-1.20.1"
+          version=$(sed -n 's/^mod_version=//p' "$module/gradle.properties")
+          if [[ $LOADER == forge ]]; then
+            jar="viccolor-$version-all.jar"
+          else
+            jar="VicColor-1.20.1-fabric-$version.jar"
+          fi
+          python3 tools/check_viccolor.py "$module/build/libs/$jar"

@@ -1,10 +1,10 @@
-# VicColor
+# VicColor-星芒 2.0.0 · Fabric 1.20.1
 
-Minecraft **Java Edition 1.20.1** mod for **Fabric** (Fabric Loader + Fabric API).
+Open the in-game studio with `]` or `/vicpreview`. Use `/vicpreview menu` for presets and `/vicpreview show celestial` to rehearse a full production. Both 1.20.1 builds include the same 46 projects, four shows, keyframes, materials, geometry, image sequences and Python runtime.
 
-VicColor drives **vanilla simple particles** on the client with formula-based motion (`/particlevic single|shape|text|…`) and **Python script effects** (`/particlevic effect`). The server broadcasts commands; clients render particles with a **GPU compute + instancing** pipeline (Sodium / Iris compatible).
+[Migration and test matrix](../../docs/development/viccolor-1201.md) · [Studio guide](../../docs/development/viccolor-2.md) · [Formula reference](README-cn.md)
 
-**Source version 1.4.8** · [Supported builds](../../docs/architecture/repository-overview.md)
+**Source version 2.0.0** · [Supported builds](../../docs/architecture/repository-overview.md)
 
 **Full user guide (Chinese):** [README-cn.md](README-cn.md)  
 **Python effects API:** [../../docs/development/effects-README.md](../../docs/development/effects-README.md)  
@@ -28,7 +28,7 @@ sh ./gradlew build
 ```
 
 Output (P6+ naming): `build/libs/VicColor-1.20.1-fabric-<version>.jar`  
-Example: **`VicColor-1.20.1-fabric-1.4.8.jar`**
+Example: **`VicColor-1.20.1-fabric-2.0.0.jar`**
 
 See [docs/development/build-fabric-mc-1.20.1.md](../../docs/development/build-fabric-mc-1.20.1.md) for Windows/macOS commands and version bumps.
 
@@ -87,7 +87,23 @@ Detailed plan & benchmarks: [../../docs/roadmap/2026-6-29.md](../../docs/roadmap
 
 ## Commands
 
-### `/particlevic`
+### Studio and world playback
+
+Use `/vicpreview studio:solstice` to open an editable sigil. Save a copy as `local:dial`, then enter `/vicpreview local:dial` to reopen it. To play a custom project on a dedicated server, put a copy in the matching directory under the server's `config/viccolor/projects/`.
+
+Enter one command per line in an open area with command permissions. The tag keeps the controls specific to this show.
+
+```text
+/particlevic show celestial tag=demo
+/particlevic pause tag=demo
+/particlevic seek tag=demo time=130t
+/particlevic resume tag=demo
+/particlevic stop tag=demo
+```
+
+`/vicpreview budget 120000` limits the local point budget. Use `/vicpreview budget full` to restore it. The [gallery](../../site/README.md) has ready-to-copy commands for all 50 works.
+
+### Other `/particlevic` commands
 
 ```text
 /particlevic clear

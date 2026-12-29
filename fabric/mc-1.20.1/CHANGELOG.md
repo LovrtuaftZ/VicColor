@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - Local validation for Fabric 1.20.1
+
+- Add [the shared studio, renderer and stage plans](../../docs/development/viccolor-1201.md), 46 editable projects and four shows. Support legacy formulas, image sequences and Python effects.
+- Add a studio shortcut and a direct preset-menu command. Allow 32,500-character preset commands and warn on overflow.
+- Exercise login, world changes, resource reloads, server-side show recovery and render-thread cleanup.
+
 ## [1.4.7] - 2026-07-03 — P7 封板
 
 ### Added

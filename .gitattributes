@@ -26,3 +26,7 @@ LICENSE text eol=lf
 *.webp binary
 *.jpg binary
 *.gif binary
+*.mp4 binary
+/site/**/*.html text eol=lf
+/site/**/*.css text eol=lf
+/site/**/*.js text eol=lf

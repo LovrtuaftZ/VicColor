@@ -1,0 +1,136 @@
+"""Offline release checks for the static showcase and 1.20.1 mod jars. Python 3.11+."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import tomllib
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site/viccolor"
+MAIN = ROOT / "fabric/mc-26.1.2/src/main"
+RES = MAIN / "resources"
+PKG = "com/viccolor/viccolor"
+SHOWCASE = ("vow", "celestial", "oracle", "fiesta")
+LIBRARY = "data/viccolor/projects/studio/"
+THUMBS = "assets/viccolor/textures/gui/projects/"
+
+
+def require(ok: bool, label: str) -> None:
+    if not ok:
+        raise ValueError(label)
+
+
+def get_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_site() -> None:
+    js = (SITE / "catalog.js").read_text(encoding="utf-8")
+    catalog = json.loads(js.split("window.VicColorWorks = ", 1)[1].strip().removesuffix(";"))
+    work_ids = {p.name.removesuffix(".vfx.json") for p in (RES / LIBRARY).glob("*.vfx.json")}
+    shows = {i["id"] for i in catalog if i.get("show")}
+    ids = {i["id"] for i in catalog}
+    require(len(work_ids) == 46 and len(shows) == 4 and len(ids) == len(catalog) == 50, "catalog size or duplicate ID")
+    require(ids == work_ids | shows, "catalog and project IDs differ")
+    for base in [MAIN, ROOT / "shared/mc-1.20.1/src/main"]:
+        plan = (base / "java" / PKG / "vfx/FxShow.java").read_text(encoding="utf-8")
+        for entry in catalog:
+            if not entry.get("show"):
+                continue
+            key = entry["id"]
+            match = re.search(r'\b[A-Z]+\("' + re.escape(key) + r'",(.*?)\)\)[,;]', plan, re.S)
+            require(match is not None, f"{key}: missing show plan in {base}")
+            parts = re.findall(r'cue\("([a-z0-9_]+)"', match[1])
+            require(len(parts) == entry["number"] and list(dict.fromkeys(parts)) == entry["items"], f"{key}: show cues")
+    langs = [get_json(r / "assets/viccolor/lang/zh_cn.json") for r in (
+        RES, ROOT / "fabric/mc-1.20.1/src/main/resources", ROOT / "forge/mc-1.20.1/src/main/resources")]
+    for item in catalog:
+        key = item["id"]
+        require(re.fullmatch("[a-z0-9_]+", key) is not None, key)
+        require((SITE / "works" / f"{key}.jpg").stat().st_size > 1000, key + ": missing still")
+        require(0 <= item["cue"] < item["ticks"], key + ": time")
+        label = "vfx.viccolor." + ("show." if key in shows else "example.") + key
+        require(all(lang[label] == item["name"] for lang in langs), key + ": translation")
+        if key in shows:
+            require(item["cmd"] == "/particlevic show " + key and set(item["items"]) <= work_ids, key + ": show command")
+            continue
+        path = RES / LIBRARY / (key + ".vfx.json")
+        data = get_json(path)
+        source = hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest()[:16]
+        require(source == item["source"], key + ": project changed, verify the in-game command and thumbnail")
+        require(data["id"] == "studio:" + key and len(data["layers"]) == item["count"], key + ": layer count")
+        require(item["cmd"].startswith("/particlevic play studio:" + key + " ")
+                and re.search(r" hash=[a-f0-9]{12}$", item["cmd"]) is not None, key + ": command")
+    for name in SHOWCASE:
+        for ext in ["mp4", "webp"]:
+            require((SITE / "media" / f"{name}.{ext}").stat().st_size > 1000, f"{name}.{ext}")
+    print("site OK: 46 projects, 4 show plans, 50 thumbnails, 4 videos")
+
+
+def check_jar(path: Path) -> None:
+    with zipfile.ZipFile(path) as z:
+        names = set(z.namelist())
+        require(len(names) == len(z.infolist()) and z.testzip() is None, "duplicate or corrupt entry")
+        require("Lab.class" not in names and not any(n.startswith(("config/", "logs/", "saves/")) for n in names),
+                "local files in release")
+        require(z.read("LICENSE") == (ROOT / "LICENSE").read_bytes(), "Missing or stale VicColor license")
+        fabric = "fabric.mod.json" in names
+        loader = "fabric" if fabric else "forge"
+        props = ROOT / loader / "mc-1.20.1/gradle.properties"
+        version = re.search(r"(?m)^mod_version=(.+)$", props.read_text(encoding="utf-8"))[1].strip()
+        if fabric:
+            meta = json.loads(z.read("fabric.mod.json"))
+            require(meta["id"] == "viccolor" and meta["version"] == version, "Fabric version")
+            require(meta["depends"]["minecraft"] == "1.20.1", "Fabric game version")
+            configs = [m if isinstance(m, str) else m["config"] for m in meta["mixins"]]
+            require(any(isinstance(m, dict) and m["environment"] == "client" for m in meta["mixins"]), "client mixin scope")
+        else:
+            meta = tomllib.loads(z.read("META-INF/mods.toml").decode())
+            require(meta["mods"][0]["version"] == version and meta["mods"][0]["modId"] == "viccolor", "Forge version")
+            require(any(d["modId"] == "minecraft" and d["versionRange"] == "[1.20.1]"
+                        for d in meta["dependencies"]["viccolor"]), "Forge game version")
+            configs = ["viccolor.mixins.json"]
+            require("META-INF/jarjar/metadata.json" in names, "Use the full Forge -all.jar")
+        for config in configs:
+            mix = json.loads(z.read(config))
+            require(mix["refmap"] in names, f"{config}: missing refmap")
+            for side in ("mixins", "client", "server"):
+                for cls in mix.get(side, []):
+                    name = (mix["package"] + "." + cls).replace(".", "/") + ".class"
+                    require(name in names, name)
+                    if fabric and side != "client":
+                        body = z.read(name)
+                        require(not (b"Lnet/fabricmc/api/Environment;" in body and b"CLIENT" in body),
+                                f"server cannot load {name}")
+        for component in ("python-resources", "python-language", "truffle-api", "exp4j"):
+            require(any("/" + component + "-" in x and x.endswith(".jar") for x in names), component)
+        for part in ("FxClient", "FxServer", "FxShowScreen", "FxStudioScreen", "FxFieldPass"):
+            body = z.read(f"{PKG}/vfx/{part}.class")
+            require(int.from_bytes(body[6:8], "big") == 61, part + ": expected Java 17")
+        expected = [RES / "assets/viccolor/icon.png"]
+        for prefix in (LIBRARY, THUMBS, "assets/viccolor/sequences/"):
+            files = [f for f in (RES / prefix).rglob("*") if f.is_file()]
+            require(files and len(files) == sum(x.startswith(prefix) and not x.endswith("/") for x in names), prefix)
+            expected.extend(files)
+        for f in expected:
+            name = f.relative_to(RES).as_posix()
+            require(z.read(name) == f.read_bytes(), f"{name} differs from the authoring assets")
+        for ext in ["vsh", "fsh"]:
+            require(z.read("assets/viccolor/shaders/core/field." + ext).startswith(b"#version 150"), "GLSL version")
+        require(len([x for x in names if x.startswith("data/viccolor/effects/") and x.endswith(".py")]) >= 5, "effects")
+    with path.open("rb") as raw:
+        digest = hashlib.file_digest(raw, "sha256").hexdigest()
+    print(f"{loader} {version} OK: {path.name}  sha256 {digest}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("jars", type=Path, nargs="*", help="1.20.1 Fabric or full Forge JARs")
+    args = parser.parse_args()
+    check_site()
+    for jar in args.jars:
+        check_jar(jar)

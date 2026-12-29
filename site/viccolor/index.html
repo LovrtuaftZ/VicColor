@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fffaf7">
+  <title>VicColor-星芒 · Minecraft 粒子特效与动画工作台</title>
+  <meta name="description" content="走进 VicColor-星芒的 46 个内置工程与 4 场大型合演。浏览实机画面，复制游戏指令，在 Minecraft Java 版里用关键帧、材质和图层编排演出。">
+  <link rel="icon" href="media/vc.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="media/vow.webp" as="image">
+  <script src="catalog.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body id="home">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+  <symbol id="i-north" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="m7 4 13 8L7 20Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="3.8" d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.5 16.5 5 5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13M7 10l5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+<a href="#works" class="skip">跳到作品图鉴</a>
+<header class="bar">
+  <div class="wrap bar-content">
+    <a class="brand" href="#home" aria-label="VicColor-星芒 首页"><img src="media/vc.png" alt="" width="42" height="42"><span>VicColor</span><b>星芒</b></a>
+    <nav id="nav" aria-label="主导航">
+      <a href="#works">作品图鉴</a><a href="#studio">创作教程</a><a href="#versions">版本与安装</a>
+      <a href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub <svg><use href="#i-north"/></svg></a>
+    </nav>
+    <a class="btn dark mini" href="#versions"><svg><use href="#i-download"/></svg> 获取模组</a>
+    <button id="menu" class="round" aria-controls="nav" aria-expanded="false" aria-label="显示导航"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+<main>
+  <section class="intro" aria-labelledby="intro-title">
+    <div class="halo"></div><canvas id="dust" aria-hidden="true"></canvas>
+    <div class="wrap hero">
+      <div class="lead">
+        <p class="eyebrow"><svg><use href="#i-star"/></svg> MINECRAFT JAVA <span></span> VICCOLOR 2.0.0</p>
+        <h1 id="intro-title">在方块之间<br>编排一场<em>星光</em><svg class="flare"><use href="#i-star"/></svg></h1>
+        <p class="dek">在游戏里选材质、调关键帧，把一圈光轨变成整座星系。再邀朋友走进你设计的演出。</p>
+        <div class="actions">
+          <a class="btn dark" href="#works">探索作品 <svg><use href="#i-arrow"/></svg></a>
+          <a class="btn plain" href="#studio">跟做第一个特效</a>
+        </div>
+      </div>
+      <figure class="theatre" aria-label="精选实机演示">
+        <div class="frame" id="stage">
+          <img id="still" src="media/vow.webp" alt="云端誓约，樱花树间亮起粉金色的双翼和光心。" width="800" height="450" fetchpriority="high">
+          <video id="movie" muted playsinline preload="none" hidden aria-label="Minecraft 无声实机演示"></video>
+          <span class="stamp"><i></i> 实机画面</span>
+          <button class="player" id="play" aria-label="播放云端誓约实机演示"><svg><use href="#i-play"/></svg><span>播放演示</span></button>
+          <div class="duration"><span id="elapsed">00:00</span> / <span id="total">00:10</span></div>
+          <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="演示视频进度">
+        </div>
+        <figcaption>
+          <div class="caption"><div class="counter"><strong id="slide-index">01</strong> / 04</div>
+            <button id="featured" aria-label="打开云端誓约作品详情">云端誓约 <svg><use href="#i-north"/></svg></button>
+            <span id="slide-type">庆典舞台</span>
+          </div>
+          <div class="pair"><button id="prev" class="round" aria-label="上一件作品"><svg><use href="#i-back"/></svg></button><button id="next" class="round" aria-label="下一件作品"><svg><use href="#i-next"/></svg></button></div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="wrap section" id="works" aria-labelledby="works-title">
+    <div class="section-title">
+      <div><p class="eyebrow"><svg><use href="#i-star"/></svg> COLLECTION</p><h2 id="works-title">作品图鉴</h2></div>
+      <p>46 个内置工程，4 场大型合演。<br>点开作品，复制指令进游戏试演。</p>
+    </div>
+    <div class="toolbar">
+      <div id="types" class="tabs" role="group" aria-label="作品类型">
+        <button data-kind="all" aria-pressed="true">全部 <b>50</b></button>
+        <button data-kind="show" aria-pressed="false">合演 <b>4</b></button>
+        <button data-kind="work" aria-pressed="false">工程 <b>46</b></button>
+      </div>
+      <div class="filters">
+        <select id="series" aria-label="按系列筛选"><option value="">所有系列</option></select>
+        <select id="range" aria-label="按范围筛选"><option value="">所有范围</option></select>
+        <label class="search"><svg><use href="#i-search"/></svg><input type="search" id="query" aria-label="搜索作品" placeholder="搜索作品、场景或 ID"></label>
+      </div>
+    </div>
+    <noscript><p>作品筛选需要 JavaScript。也可以在游戏内使用 <code>/vicpreview show</code> 进入试演台。</p></noscript>
+    <div id="results" hidden><span role="status"></span><button id="reset">清除筛选</button></div>
+    <div class="gallery" id="gallery"></div>
+    <div class="more"><button class="btn plain" id="more">查看更多作品</button><span id="page-info"></span></div>
+    <p class="notes">图鉴与精选演示录制于 Fabric 26.1.2，部分画面使用光影包。三种版本都能用原生画质播放。</p>
+  </section>
+  <section class="lesson" id="studio" aria-labelledby="studio-title">
+    <div class="wrap">
+      <div class="section-title">
+        <div><p class="eyebrow"><svg><use href="#i-star"/></svg> STUDIO</p><h2 id="studio-title">让第一颗心跳动起来</h2></div>
+        <p>用「怦然」练习关键帧。<br>选作品、调动画、保存，全程在游戏里完成。</p>
+      </div>
+      <div class="guide">
+        <div class="steps" id="steps" role="group" aria-label="切换教程步骤">
+          <button data-step="0" aria-pressed="true"><b>01</b><span>打开工程<small>在聊天栏输入下方指令，直接打开「怦然」。也可在实时创作的「打开」中浏览内置工程。</small></span></button>
+          <button data-step="1" aria-pressed="false"><b>02</b><span>调出呼吸节奏<small>选中「心跳」层，在「材质」选「晶莹」，进入「关键帧」，在「快速动画」里选「呼吸缩放」。拖动时间轴看心形放大和收拢。</small></span></button>
+          <button data-step="2" aria-pressed="false"><b>03</b><span>保存，再组合演出<small>点「另存为」，输入 local:rose。下次可在本地工程里接着改。再用「合演」试演多件作品同台的效果。</small></span></button>
+          <div class="cmdline"><code id="lesson-cmd">/vicpreview studio:blush</code><button class="copy" data-copy="lesson-cmd" aria-label="复制跟练指令"><svg><use href="#i-copy"/></svg>复制</button></div>
+        </div>
+        <figure class="lesson-media"><img id="lesson-img" src="media/library.webp" alt="实时创作的内置工程库" loading="lazy" width="1440" height="810"><figcaption id="lesson-caption">实时创作 · 工程库</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section" id="versions" aria-labelledby="versions-title">
+    <div class="section-title">
+      <div><p class="eyebrow"><svg><use href="#i-star"/></svg> DOWNLOAD</p><h2 id="versions-title">选择你的游戏版本</h2></div>
+      <p>先核对 Minecraft 版本和加载器。<br>同一个实例只放一份 VicColor。</p>
+    </div>
+    <div class="releases">
+      <div id="loaders" role="group" aria-label="选择版本">
+        <button data-loader="current" aria-pressed="true"><strong>26.1.2</strong><span>Fabric</span><small class="released">正式版</small></button>
+        <button data-loader="forge" aria-pressed="false"><strong>1.20.1</strong><span>Forge</span><small>验收中</small></button>
+        <button data-loader="fabric" aria-pressed="false"><strong>1.20.1</strong><span>Fabric</span><small>验收中</small></button>
+      </div>
+      <div id="release" aria-live="polite">
+        <h3>Fabric 26.1.2 · 2.0.0</h3>
+        <p>使用 Java 25、Fabric Loader 0.19.0 或更高版本和对应的 Fabric API。</p>
+        <a class="btn dark" href="https://github.com/LovrtuaftZ/VicColor/releases/tag/mc-26.1.2-fabric-v2.0.0" target="_blank" rel="noopener">前往 GitHub Release <svg><use href="#i-north"/></svg></a>
+        <small>仓库当前为私有，下载需要访问权限。</small>
+      </div>
+    </div>
+    <div class="faq">
+      <details><summary>怎么安装和打开工作台？</summary><p>关闭游戏，先备份实例。把对应版本的 JAR 放进实例的 <code>mods</code>，移出旧版 VicColor，再启动游戏。进入世界后输入 <code>/vicpreview studio:solstice</code>。若按键没有冲突，也可以按反斜杠键 <kbd>\</kbd> 打开菜单，选择「实时创作」。在 1.20.1 中还可按 <kbd>]</kbd> 直达工作台，或输入 <code>/vicpreview menu</code> 打开预设菜单。按键可在「选项 → 控制」中修改。</p></details>
+      <details><summary>试演和世界播放有什么区别？</summary><p><code>/vicpreview</code> 在本机试演，只有自己能看到。<code>/particlevic</code> 在世界中播放，需要命令权限。联机时请让服务端和参与者使用同一游戏版本、加载器和模组版本。自定义工程还需要放在服务端对应的工程目录。</p></details>
+      <details><summary>如何减轻大型演出的负担？</summary><p>在试演台切换画质，或执行 <code>/vicpreview budget 120000</code> 限制本机每帧的星点数，<code>/vicpreview budget full</code> 恢复。使用光影包时，如果远处特效偏暗，可以试试 <code>/vicpreview lighting stage</code>，再用 <code>/vicpreview lighting world</code> 切回。</p></details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><a href="#home" class="brand"><img src="media/vc.png" alt="" width="34" height="34"><span>VicColor</span><b>星芒</b></a><span>© Lovic · Minecraft Java Edition</span><a href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub 仓库 <svg><use href="#i-north"/></svg></a><a href="#home">返回顶部 ↑</a></div></footer>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="dialog-bar"><span id="detail-index"></span><div class="pair">
+    <button class="round" id="d-prev" aria-label="上一件"><svg><use href="#i-back"/></svg></button><button class="round" id="d-next" aria-label="下一件"><svg><use href="#i-next"/></svg></button>
+    <button class="round" id="close" aria-label="关闭详情" autofocus><svg><use href="#i-cross"/></svg></button></div>
+  </div>
+  <div class="dialog-body">
+    <div>
+      <div id="d-art"></div><div id="d-related"></div>
+    </div>
+    <div class="detail-text">
+      <p id="d-en" class="eyebrow"></p><h2 id="detail-title"></h2><p id="d-brief"></p><div id="d-meta"></div>
+      <div class="tabs small" id="mode" role="group" aria-label="指令用途">
+        <button data-mode="preview" aria-pressed="true">本地试演</button>
+        <button data-mode="world" aria-pressed="false">世界播放</button>
+      </div>
+      <div id="instructions"></div>
+    </div>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

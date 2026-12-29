@@ -2,7 +2,7 @@
 
 [返回首页](../../README.md) · [安装与构建](build-fabric-mc-26.1.2.md) · [编辑器操作](viccolor-stage3.md) · [指令参数](viccolor-stage2.md) · [合演、星场与阵列](viccolor-shows.md) · [实机验证](viccolor-2-validation.md)
 
-在 Minecraft Java 26.1.2 的 Fabric 实例中输入 `/vicpreview`。默认打开「月蝶」，拖动鼠标旋转，滚轮缩放。点击「打开」查看内置示例或自己的作品。预览和编辑只发生在本机。
+在 Fabric 26.1.2 或 [1.20.1 的 Fabric / Forge](viccolor-1201.md) 中输入 `/vicpreview`。默认打开「月蝶」，拖动鼠标旋转，滚轮缩放。点击「打开」查看内置示例或自己的作品。预览和编辑只发生在本机。
 
 ![工程库中的缩略图、系列和画面范围筛选](../assets/v2/library.webp)
 

@@ -1,72 +1,61 @@
-# VicColor
+# VicColor-星芒 2.0.0 · Forge 1.20.1
 
-Minecraft **Java Edition 1.20.1** mod for **Forge 47.x**. VicColor adds a small **“Kinetic”** subsystem: server-side command broadcasts a payload so clients spawn **vanilla simple particles** whose motion and tint are driven each tick by **exp4j** formulas (Mixin replaces `Particle#tick` when a driver is attached).
+Open the in-game studio with `]` or `/vicpreview`. Use `/vicpreview menu` for presets and `/vicpreview show celestial` to rehearse a full production. Both 1.20.1 builds include the same 46 projects, four shows, keyframes, materials, geometry, image sequences and Python runtime.
 
-This project is **not** affiliated with any third-party “particle command extension” mod; the implementation is original (Mixin + exp4j + `SimpleChannel`).
+[Migration and test matrix](../../docs/development/viccolor-1201.md) · [Studio guide](../../docs/development/viccolor-2.md) · [Formula reference](README-cn.md)
 
 ## Requirements
 
 - Java **17**
 - Minecraft **1.20.1**
-- Forge **47.2+** (build targets `47.4.2` in `gradle.properties`; any 47.x loader in range should work)
+- Minecraft Forge **47.x**. Build and play tests use **47.4.2**.
 
 ## Build
 
-**Source version 1.2.2** · [Build from the module directory](编译与导出.md) · [Supported builds](../../docs/architecture/repository-overview.md)
+**Source version 2.0.0** · [Build from the module directory](编译与导出.md) · [Supported builds](../../docs/architecture/repository-overview.md)
 
 ```bash
 sh ./gradlew build
 ```
 
-Output: `build/libs/viccolor-<version>-all.jar` (Jar-in-Jar embeds **exp4j**; use this file in `mods`. The plain `viccolor-<version>.jar` without `-all` is the slim mod-only jar and is not enough for a standalone game install.)
+Install `build/libs/viccolor-2.0.0-all.jar`. This full Jar-in-Jar artifact includes GraalPy and exp4j. Its release filename is `VicColor-1.20.1-forge-2.0.0.jar`.
 
-IDE: open this directory as a **Gradle** project (or add it as a module in a multi-root workspace). Use Gradle tasks `runClient` / `runServer`.
+Open this directory as an independent Gradle project to use `runClient` and `runServer`. Keep the full checkout so the build can find common code and assets.
 
-## Usage
+## First rehearsal
 
-Install the jar on **both** client and server if you use the command on a dedicated server (the mod registers networking and a server command).
+Enter `/vicpreview studio:solstice` in chat to edit a sigil locally. Change the radius, try a material, then save a copy as `local:dial`. Reopen it with `/vicpreview local:dial`. Use `/vicpreview show celestial` to inspect a six-instance performance without starting it for other players.
 
-### Command
+## World playback
 
-Permission level **2** (same idea as `/particle`):
-
-```text
-/particlevic spawn <particle> <pos> <vx> <vy> <vz> <count> <lifetime> <time_scale> <dx> <dy> <dz> <r> <g> <b> <a>
-```
-
-- **particle**: resource location, e.g. `minecraft:end_rod`
-- **pos**: coordinates (supports `~` like vanilla)
-- **vx, vy, vz**: initial velocity passed to `ParticleEngine#createParticle`
-- **count**: 1–2048
-- **lifetime**: particle lifetime in ticks
-- **time_scale**: multiplied with the internal driver tick to form variable `t` in expressions
-- **dx, dy, dz**: exp4j expressions for **per-tick world-space displacement** (vanilla physics are skipped while driven)
-- **r, g, b, a**: optional tint expressions; use `-` to keep that channel from the particle’s **spawn** RGBA (captured when the particle is created). When any of these is set, VicColor re-applies tint after vanilla fades (e.g. `minecraft:end_rod` / `SimpleAnimatedParticle`) so the command color stays stable for the whole lifetime. **One spawn packet compiles exp4j once** and shares the plan across all particles in `count` (lower client allocation churn than duplicating per particle). Tint is also **applied once on attach** so the first draw is not a one-frame vanilla white at the origin when looping spawns.
-
-Each formula argument is one **space-delimited token** (so `sin(t)*0.04` works without quotes). Use **double quotes** if you need spaces inside one expression, e.g. `"sin(t) * 0.04"`.
-
-Formula variables: `t`, `age`, `lx`, `ly`, `lz` (offset from spawn origin), `pi`, `e`.
-
-Example (horizontal wobble on end rod, mild upward drift; leave color unchanged):
+Install matching builds on the client and server. Use a world with command permissions (level 2), face an open area and enter one command per line. The tag lets you control this performance separately.
 
 ```text
-/particlevic spawn minecraft:end_rod ~ ~1 ~ 0 0.02 0 24 160 0.1 sin(t)*0.03 0 cos(t)*0.03 - - - -
+/particlevic show celestial tag=demo
+/particlevic pause tag=demo
+/particlevic seek tag=demo time=130t
+/particlevic resume tag=demo
+/particlevic stop tag=demo
 ```
 
-### Limitations
+For a smaller point budget use `/vicpreview budget 120000`. Restore it with `/vicpreview budget full`. This is a local display setting.
 
-- Only **`SimpleParticleType`** particles are accepted (no custom `ParticleOptions` payload in this version).
-- Tint “stability” after vanilla fades is implemented for particles using **`SimpleAnimatedParticle`** (includes **end rod**). Other particle types may still mutate color in their own `tick` after VicColor runs.
-- No image sequencing, particle groups, or file-based paths (by design; can be added later).
+## Existing assets
 
-### Memory / JVM notes
+Keep backups of `config/viccolor/custom`, `config/viccolor/projects` and `config/viccolor/effects`. Run `/particlevic preset reload` after adding a preset. Custom projects must also be present on the server for shared playback.
 
-- VicColor reuses a **single variable map per driven particle** each tick (no `new HashMap` per tick) and **shares one compiled `KineticPlan` per spawn packet** across `count`.
-- If **heap usage stays high after leaving a world**, that is often **G1GC / ZGC not uncommitting RAM to the OS** while live-set is already small—use a profiler’s “heap used” vs “committed” to tell. Fully releasing memory usually only happens when the **JVM process** exits (closing the game). Avoid `-Xmx` far above what you need for the pack so the JVM does not reserve an oversized heap.
+Try the bundled image sequence or [a Python effect](../../docs/development/effects-README.md) in a test world.
+
+```text
+/particlevic image sequence end_rod ~ ~1 ~14 - 1 - - - viccolor:demo 4 1
+/particlevic effect heart minecraft:end_rod ~ ~1 ~7
+```
+
+See `/particlevic help` for formula, preset and asset commands. The [gallery](../../site/README.md) includes ready-to-copy examples.
 
 ## License
 
-See `gradle.properties` (`mod_license`, default MIT in this template).
+[MIT](../../LICENSE)
 
 ## Author
 

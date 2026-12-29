@@ -1,4 +1,10 @@
-# VicColor 使用说明（中文）
+# VicColor-星芒 2.0.0 · Fabric 1.20.1
+
+[安装与迁移](../../docs/development/viccolor-1201.md) · [游戏内创作](../../docs/development/viccolor-2.md) · [合演与星场](../../docs/development/viccolor-shows.md) · [分类指令](../../docs/development/viccolor-particles.md)
+
+此版本处于本地验收阶段。按 `]` 或输入 `/vicpreview` 打开实时创作，用 `/vicpreview show celestial` 试演银河双星。输入 `/vicpreview menu` 可打开预设菜单。46 个工程、四场合演和 Python 特效均可在此版本使用。
+
+以下保留 1.x 的公式与预设参考。新作品可先从 `/particlevic help` 和 `/particlevic help hud` 查看分类示例。原有 single、shape、text 指令仍可读取。
 
 适用于 Minecraft Java **1.20.1**、**Fabric**（需安装 **Fabric Loader** 与 **Fabric API**）。在聊天栏输入 **`/particlevic`** 即可生成可编程轨迹、变色、整体旋转/平移、沿曲线「画出来」的扫光效果，或使用 **Python 脚本** 编写粒子特效。
 
@@ -8,7 +14,7 @@
 
 **模组体积：** 因内置 GraalPy（Python）运行时，发布 JAR 约 **100 MB**，属正常现象。
 
-**源码版本 1.4.8** · [各版本构建入口](../../docs/architecture/repository-overview.md)
+**源码版本 2.0.0** · [各版本构建入口](../../docs/architecture/repository-overview.md)
 
 ---
 
@@ -96,7 +102,7 @@ perf 日志（`enable_perf_logging=true`）含 `path=`、`cpuTick=`、`lodSim=`�
 ### 安装
 
 1. 安装 **Fabric Loader**（1.20.1）与 **Fabric API**。
-2. 将 **`VicColor-1.20.1-fabric-1.4.8.jar`**（约 100 MB）放入实例的 `mods/` 文件夹。
+2. 将 **`VicColor-1.20.1-fabric-2.0.0.jar`**（约 100 MB）放入实例的 `mods/` 文件夹。
 3. 启动游戏；首次运行会在 `config/` 下生成 `viccolor_script.properties` 等配置。
 4. 联机时**服务端与每位玩家的客户端**均需安装相同版本模组。
 

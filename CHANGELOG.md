@@ -5,7 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - Unreleased
+## [2.0.0 for Minecraft 1.20.1] - Local validation
+
+- Fabric and Forge share the editor, timeline, four stage plans, 46 project files, particle commands, sequence playback and embedded Python effects. See [installation and migration](docs/development/viccolor-1201.md).
+- Support OpenGL 3.2 field rendering and safe per-instance attribute selection. Rebuild shows from the server timeline after reconnecting.
+- Add a configurable `]` studio key and `/vicpreview menu`. Keep the existing preset key. Detect overlong command exports and preserve custom scripts.
+- Load dedicated servers without client-only mixins. Check custom argument registration before synchronizing command trees.
+- Add the [offline gallery](site/README.md) with examples and version-specific installation information.
+
+## [2.0.0 for Fabric 26.1.2](https://github.com/LovrtuaftZ/VicColor/releases/tag/mc-26.1.2-fabric-v2.0.0) - 2026-12-29
 
 ### Added
 
