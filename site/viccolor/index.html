@@ -7,10 +7,10 @@
   <title>VicColor-星芒 · Minecraft 粒子特效与动画工作台</title>
   <meta name="description" content="走进 VicColor-星芒的 46 个内置工程与 4 场大型合演。浏览实机画面，复制游戏指令，在 Minecraft Java 版里用关键帧、材质和图层编排演出。">
   <link rel="icon" href="media/vc.png">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="style.css?v=20261230-1">
+  <link rel="stylesheet" href="home.css?v=20261230-1">
   <script src="catalog.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=20261230-1" defer></script>
   <script src="home.js" defer></script>
 </head>
 <body id="home">
@@ -34,7 +34,7 @@
   <div class="wrap bar-content">
     <a class="brand" href="#home" aria-label="VicColor-星芒 首页"><img class="logotype" src="media/home/wordmark.webp" alt="VicColor" width="1296" height="432"><b>星芒</b></a>
     <nav id="nav" aria-label="主导航">
-      <a href="#home">首页</a><a href="#showcase">实机演示</a><a href="#works">作品图鉴</a><a href="#studio">创作教程</a><a href="#films">放映室</a>
+      <a href="#home">首页</a><a href="#showcase">实机演示</a><a href="#works">作品图鉴</a><a href="#studio">创作教程</a><a href="#films">放映室</a><a href="#license">创作与授权</a>
       <a class="repo-link" href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub <svg><use href="#i-north"/></svg></a>
     </nav>
     <a class="btn dark mini" href="#versions"><svg><use href="#i-download"/></svg> 获取模组</a>
@@ -223,6 +223,49 @@
       </a>
     </div>
   </section>
+  <section class="licensing" id="license" aria-labelledby="license-title">
+    <div class="wrap section">
+      <div class="rights-intro">
+        <p class="eyebrow"><svg aria-hidden="true"><use href="#i-star"/></svg> LICENSING</p>
+        <h2 id="license-title">创作与授权</h2>
+        <p class="rights-lead">你的原创作品，由你决定如何分享。</p>
+        <p>从空白工程做出的特效、地图和视频，可以自行选择许可。仅使用编辑器创作，无需公开工程文件。用到他人的素材时，请遵守相应的授权。</p>
+        <p class="rights-current">当前正式版 <strong>2.0.0</strong> 继续采用 <a href="MIT.txt" target="_blank" rel="noopener">MIT 许可</a>。</p>
+        <a class="rights-link" href="https://github.com/LovrtuaftZ/VicColor/blob/main/docs/licensing/README.md" target="_blank" rel="noopener">查看完整授权说明 <svg aria-hidden="true"><use href="#i-north"/></svg></a>
+      </div>
+      <div class="rights-next">
+        <h3>2.1.0 授权预告</h3>
+        <p>2.1.0 尚未发布，以下规则将随该版本生效。</p>
+        <dl>
+          <div>
+            <dt>模组程序</dt>
+            <dd><a href="https://github.com/LovrtuaftZ/VicColor/blob/main/docs/licensing/GPL-3.0-only.txt" target="_blank" rel="noopener">GPLv3 仅本版</a> ＋ <a href="https://github.com/LovrtuaftZ/VicColor/blob/main/docs/licensing/Minecraft-linking-exception.txt" target="_blank" rel="noopener">Minecraft 链接例外</a>。分发修改版时，保留声明、标明改动及日期，并按许可提供对应源码。</dd>
+          </div>
+          <div>
+            <dt>内置作品</dt>
+            <dd>原创工程、预设与合演编排采用 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>。分享原作或改编时请署名，附上来源和许可链接，并说明改动。</dd>
+          </div>
+          <div>
+            <dt>教程与示例</dt>
+            <dd>示例脚本和跟练工程沿用 <a href="MIT.txt" target="_blank" rel="noopener">MIT</a>，独立 API 以文件标注为准。分发 MIT 内容时请保留版权与许可声明。</dd>
+          </div>
+        </dl>
+        <details class="credit">
+          <summary>分享内置作品时，署名怎么写？</summary>
+          <p>用现有图鉴预览 2.1.0 署名。请核对版本，保留原署名与修改记录。</p>
+          <div id="credit-fields" hidden>
+            <label>作品<select id="credit-work"></select></label>
+            <label>改动说明<input id="credit-change" type="text" maxlength="120" placeholder="原样分享可留空" autocomplete="off"></label>
+          </div>
+          <div class="credit-sample">
+            <span id="credit-preview">《银河双星》 · Lovic / VicColor-星芒 · https://github.com/LovrtuaftZ/VicColor · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · 未修改</span>
+            <button type="button" class="copy" data-copy="credit-preview" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg>复制署名</button>
+          </div>
+        </details>
+        <p class="rights-fine">VC 图标、宣传片、截图和音乐另有使用条件。<a href="https://github.com/LovrtuaftZ/VicColor/blob/main/docs/licensing/THIRD-PARTY.md" target="_blank" rel="noopener">第三方组件</a>保留各自许可。</p>
+      </div>
+    </div>
+  </section>
   <section class="wrap section" id="versions" aria-labelledby="versions-title">
     <div class="section-title">
       <div><p class="eyebrow"><svg><use href="#i-star"/></svg> DOWNLOAD</p><h2 id="versions-title">选择你的游戏版本</h2></div>
@@ -238,18 +281,19 @@
         <h3>Fabric 26.1.2 · 2.0.0</h3>
         <p>使用 Java 25、Fabric Loader 0.19.0 或更高版本和对应的 Fabric API。</p>
         <code>VicColor-26.1.2-fabric-2.0.0.jar</code>
-        <a class="btn dark" href="https://github.com/LovrtuaftZ/VicColor/releases" target="_blank" rel="noopener">前往 GitHub Releases <svg><use href="#i-north"/></svg></a>
-        <small>按上方文件名选择安装包。访问私有仓库需要相应权限。</small>
+        <a class="btn dark" href="https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0" target="_blank" rel="noopener">获取 2.0.0 正式版 <svg><use href="#i-north"/></svg></a>
+        <small>在发布页按上方文件名下载 JAR，可用同名 .sha256 文件校验。</small>
       </div>
     </div>
     <div class="faq">
-      <details><summary>怎么安装和打开工作台？</summary><p>关闭游戏，先备份实例。把对应版本的 JAR 放进实例的 <code>mods</code>，移出旧版 VicColor，再启动游戏。进入世界后输入 <code>/vicpreview studio:solstice</code>。按 <kbd>\</kbd> 打开粒子编辑器。三个版本均可选装 Better Command Block 1.2.0。联装后在「指令预设」顶部点「粒子编辑器」，按 Esc 返回原列表。输入 <code>/vicpreview</code> 直达工作台，输入 <code>/vicpreview menu</code> 打开粒子预设。按键可在「选项 → 控制」中修改。</p></details>
+      <details><summary>怎么安装和打开工作台？</summary><p>关闭游戏，先备份实例。把对应版本的 JAR 放进实例的 <code>mods</code>，移出旧版 VicColor，再启动游戏。进入世界后输入 <code>/vicpreview studio:solstice</code>。按 <kbd>\</kbd> 打开粒子编辑器。三个版本均可选装独立的 <a href="https://github.com/LovrtuaftZ/lovicsbettercommandblock" target="_blank" rel="noopener">Better Command Block 1.2.0</a>（MIT）。联装后在「指令预设」顶部点「粒子编辑器」，按 Esc 返回原列表。输入 <code>/vicpreview</code> 直达工作台，输入 <code>/vicpreview menu</code> 打开粒子预设。按键可在「选项 → 控制」中修改。</p></details>
       <details><summary>试演和世界播放有什么区别？</summary><p><code>/vicpreview</code> 在本机试演，只有自己能看到。<code>/particlevic</code> 在世界中播放，需要命令权限。联机时请让服务端和参与者使用同一游戏版本、加载器和模组版本。自定义工程还需要放在服务端对应的工程目录。</p></details>
+      <details><summary>外部 Python 脚本需要授权吗？</summary><p>随包示例可直接使用。额外放入 <code>config/viccolor/effects/</code> 的脚本在加载时就可能执行代码。首次加载或内容变更时，只允许你信任的脚本。拿不准可以拒绝或按 Esc。勾选「对此版本不再显示」会在本机记住本次选择，输入 <code>/vcscript reset</code> 可清除当前实例的选择。运行许可与<a href="#license">作品授权</a>相互独立。</p></details>
       <details><summary>如何减轻大型演出的负担？</summary><p>在试演台切换画质，或执行 <code>/vicpreview budget 120000</code> 限制本机每帧的星点数，<code>/vicpreview budget full</code> 恢复。使用光影包时，如果远处特效偏暗，可以试试 <code>/vicpreview lighting stage</code>，再用 <code>/vicpreview lighting world</code> 切回。</p></details>
     </div>
   </section>
 </main>
-<footer><div class="wrap"><a href="#home" class="brand" aria-label="星芒首页"><img src="media/vc.png" alt="VC" width="34" height="34"></a><span>© Lovic · Minecraft Java Edition</span><a href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub 仓库 <svg><use href="#i-north"/></svg></a><a href="#home">返回顶部 ↑</a></div></footer>
+<footer><div class="wrap"><a href="#home" class="brand" aria-label="星芒首页"><img src="media/vc.png" alt="VC" width="34" height="34"></a><span>© Lovic · Minecraft Java Edition</span><a href="#license">创作与授权</a><a href="MIT.txt" target="_blank" rel="noopener">站点代码 MIT</a><a href="https://github.com/LovrtuaftZ/VicColor" target="_blank" rel="noopener">GitHub 仓库 <svg><use href="#i-north"/></svg></a><a href="#home">返回顶部 ↑</a></div></footer>
 <dialog id="cinema" aria-labelledby="film-title">
   <div class="dialog-bar"><strong id="film-title"></strong>
     <button class="round" id="film-close" aria-label="关闭放映室" autofocus><svg><use href="#i-cross"/></svg></button>

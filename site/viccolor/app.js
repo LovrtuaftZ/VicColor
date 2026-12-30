@@ -222,6 +222,7 @@
     timer = setTimeout(() => toast.hidden = true, 2600);
   }
   async function copy(id) {
+    const credit = id === 'credit-preview';
     const text = $(id).textContent;
     try { await navigator.clipboard.writeText(text); }
     catch {
@@ -232,10 +233,10 @@
       selection.addRange(range);
       let copied = false;
       try { copied = document.execCommand('copy'); } catch { /* selection stays visible */ }
-      if (!copied) { notify('已选中指令，请手动复制。'); return; }
+      if (!copied) { notify(credit ? '已选中署名，请手动复制。' : '已选中指令，请手动复制。'); return; }
       selection.removeAllRanges();
     }
-    notify('已复制，回到游戏粘贴即可。');
+    notify(credit ? '已复制署名，请核对来源和改动。' : '已复制，回到游戏粘贴即可。');
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-copy]');
@@ -429,6 +430,30 @@
     film.removeAttribute('src');
     film.load();
   });
+
+  // The draft is local to the page. Only a deliberate copy action uses the clipboard.
+  const creditWork = $('credit-work');
+  const creditChange = $('credit-change');
+  for (const show of [true, false]) {
+    const group = node('optgroup');
+    group.label = show ? '大型合演' : '内置工程';
+    for (const work of works.filter(w => Boolean(w.show) === show)) {
+      group.append(new Option(work.name, work.id));
+    }
+    creditWork.append(group);
+  }
+  creditWork.value = 'celestial';
+  function refreshCredit() {
+    const work = byId.get(creditWork.value);
+    const change = creditChange.value.trim() || '未修改';
+    $('credit-preview').textContent = '《' + work.name + '》 · Lovic / VicColor-星芒 · ' +
+      'https://github.com/LovrtuaftZ/VicColor · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · ' + change;
+  }
+  creditWork.addEventListener('change', refreshCredit);
+  creditChange.addEventListener('input', refreshCredit);
+  refreshCredit();
+  $('credit-fields').hidden = false;
+  document.querySelector('[data-copy="credit-preview"]').hidden = false;
 
   const release = $('release');
   const packages = {

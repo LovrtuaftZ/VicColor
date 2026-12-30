@@ -69,6 +69,12 @@ def check_site() -> None:
         require(item["cmd"].startswith("/particlevic play studio:" + key + " ")
                 and re.search(r" hash=[a-f0-9]{12}$", item["cmd"]) is not None, key + ": command")
     page = (SITE / "index.html").read_text(encoding="utf-8")
+    require((SITE / "MIT.txt").read_bytes() == (ROOT / "docs/licensing/MIT.txt").read_bytes(),
+            "Missing or changed standalone site license")
+    require('id="license"' in page and 'href="#license"' in page and 'href="MIT.txt"' in page,
+            "Missing site licensing links")
+    require("Minecraft-linking-exception.txt" in page and "creativecommons.org/licenses/by/4.0/" in page,
+            "Missing source or creative license terms")
     # The header owns the wordmark. Keep the opening scene free of repeated logos.
     header = re.search(r"<header\b.*?</header>", page, re.S)
     cover = re.search(r'<section\b[^>]*id="premiere".*?</section>', page, re.S)
@@ -88,8 +94,9 @@ def check_site() -> None:
         for suffix in ["", "-sm"]:
             path = SITE / "media/home" / f"{key}{suffix}.webp"
             require(path.is_file() and path.stat().st_size > 1000, f"home: missing {path.name}")
-    for asset in ["media/home/wordmark.webp", "home.css", "home.js"]:
-        require((SITE / asset).is_file() and f'"{asset}"' in page, f"home: missing {asset}")
+    for asset in ["media/home/wordmark.webp", "style.css", "home.css", "home.js", "catalog.js", "app.js"]:
+        ref = re.escape(asset) + r'(?:\?v=[\w.-]+)?"'
+        require((SITE / asset).is_file() and re.search(r'(?:src|href)="' + ref, page), f"home: missing {asset}")
     for name in (*SHOWCASE, *FILMS):
         for ext in ["mp4", "webp"]:
             require((SITE / "media" / f"{name}.{ext}").stat().st_size > 1000, f"{name}.{ext}")

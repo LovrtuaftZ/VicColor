@@ -177,6 +177,45 @@ nav a[aria-current]::after { content:""; display:block; position:absolute; botto
 #film { width:100%; max-height:calc(90dvh - 76px); aspect-ratio:16/9; background:#100a14; object-fit:contain }
 #film-error { padding:16px }
 #film-error a { text-decoration:underline; color:var(--accent) }
+/* The licensing guide travels with the standalone site. */
+.licensing { background:radial-gradient(ellipse at 4% 100%,#fbdde27a,transparent 55%),linear-gradient(115deg,#fff9f6,#fcf4f1); border-bottom:1px solid var(--line) }
+.licensing .wrap { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:clamp(42px,7vw,116px); align-items:start }
+.rights-intro h2 { font:600 clamp(32px,3.18vw,46px)/1.32 var(--display); letter-spacing:.015em; margin:9px 0 24px }
+.licensing p:not(.eyebrow),.rights-next dd { font-size:15px; line-height:1.95; color:#66515f }
+.licensing .rights-intro .rights-lead { font:600 clamp(18px,1.45vw,23px)/1.65 var(--display); color:var(--ink); margin-bottom:8px }
+.rights-intro .rights-current { margin-top:21px }
+.licensing a,.faq a { color:#912c51; text-decoration:underline; text-underline-offset:.24em; text-decoration-color:#c999aa; text-decoration-thickness:1px }
+.licensing a:hover,.faq a:hover { color:#621732; text-decoration-color:currentColor }
+.licensing .rights-link { display:inline-flex; align-items:center; gap:9px; margin-top:24px; font-size:15px; font-weight:600; text-decoration:none }
+.rights-link svg { width:15px; height:15px }
+.rights-next h3 { margin:0 0 6px; font:600 clamp(22px,1.8vw,28px)/1.4 var(--display) }
+.rights-next dl { margin:22px 0 0; border-top:1px solid #e6d4d7 }
+.rights-next dl div { display:grid; grid-template-columns:6em minmax(0,1fr); gap:14px; padding:17px 0; border-bottom:1px solid #e6d4d7 }
+.rights-next dt { font-weight:600; line-height:1.92 }
+.rights-next dd { margin:0; text-wrap:pretty }
+.rights-fine a { white-space:nowrap }
+.rights-next .rights-fine { margin-top:17px; font-size:13px }
+.credit { border-color:#e6d4d7 }
+.credit summary { padding:17px 0; color:#822849 }
+.credit p { padding-bottom:14px }
+#credit-fields { display:grid; grid-template-columns:1fr 1.6fr; gap:16px }
+#credit-fields label { display:grid; min-width:0; gap:6px; font-size:13px; color:#684c5e }
+#credit-fields select,#credit-fields input { min-width:0; width:100%; height:44px; padding:8px 11px; font-size:15px; color:var(--ink); background:#fffdfb; border-radius:9px; border:1px solid #d5bbc1 }
+#credit-fields select { appearance:auto; -webkit-appearance:menulist }
+.credit-sample { display:grid; gap:8px; margin:17px 0 22px; padding:15px 17px; border-radius:12px; background:#fffdfa; border:1px solid var(--line) }
+.credit-sample span { font-size:14px; line-height:1.85; overflow-wrap:anywhere; color:#68364d; user-select:all }
+.credit-sample .copy { justify-self:end; min-height:36px }
+@media(max-width:880px) {
+  .licensing .wrap { grid-template-columns:minmax(0,1fr); gap:38px }
+  .rights-intro h2 { margin-bottom:16px }
+  .rights-intro .rights-current,.licensing .rights-link { margin-top:14px }
+}
+@media(max-width:570px) {
+  .licensing p:not(.eyebrow),.rights-next dd { font-size:14px }
+  .rights-next dl div { grid-template-columns:1fr; gap:3px; padding:15px 0 }
+  #credit-fields { grid-template-columns:minmax(0,1fr) }
+  #credit-fields select,#credit-fields input { font-size:16px }
+}
 .faq { margin-top:40px }
 details { border-bottom:1px solid var(--line) }
 summary { display:flex; align-items:center; justify-content:space-between; padding:20px 0; font-weight:540; gap:1em; list-style:none }
