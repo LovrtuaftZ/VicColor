@@ -1,4 +1,4 @@
-# Third-party notices for VicColor 2.1
+# Third-party notices for VicColor 2.0.0
 
 VicColor's own license does not replace any third-party terms. This inventory describes the baseline dependency versions for the three supported builds. Apply each notice to the components actually present. Upstream notice collections also mention packages that are not shipped.
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LicenseRef-VicColor-GPL-3.0-only-Minecraft
+// GPL-3.0-only with the additional permission in docs/licensing/Minecraft-linking-exception.txt
 package com.viccolor.viccolor.vicparticle;
 
 /** 自转 + 公转 + 平移的组级变换参数（运行时角度每 tick 累加）。 */

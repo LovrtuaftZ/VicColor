@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LicenseRef-VicColor-GPL-3.0-only-Minecraft
+// GPL-3.0-only with the additional permission in docs/licensing/Minecraft-linking-exception.txt
 package com.viccolor.viccolor.vfx;
 
 /** Column-vector transform. Rotate about local Z, X, Y in order, then move the layer. */

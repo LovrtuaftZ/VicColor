@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LicenseRef-VicColor-GPL-3.0-only-Minecraft
+// GPL-3.0-only with the additional permission in docs/licensing/Minecraft-linking-exception.txt
 package com.viccolor.viccolor.vicparticle;
 
 /** 模型本地 vec3：{@code ~} 表示默认 pivot 分量，{@code ~1} 表示默认 + 偏移，数字表示绝对坐标。 */

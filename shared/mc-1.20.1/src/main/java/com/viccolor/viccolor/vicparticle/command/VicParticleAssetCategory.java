@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LicenseRef-VicColor-GPL-3.0-only-Minecraft
+// GPL-3.0-only with the additional permission in docs/licensing/Minecraft-linking-exception.txt
 package com.viccolor.viccolor.vicparticle.command;
 
 /** P8 Asset 大类（Batch 1 起逐步扩展）。 */

@@ -1,4 +1,6 @@
 #version 430
+// SPDX-License-Identifier: LicenseRef-VicColor-GPL-3.0-only-Minecraft
+// GPL-3.0-only with the additional permission in docs/licensing/Minecraft-linking-exception.txt
 
 layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
 

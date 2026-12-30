@@ -5,11 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 2.1.0 (unreleased)
+## 2.0.0 · Licensing revision · 2026-12-31
 
-- The mod core will use GPL-3.0-only with a [Minecraft linking exception](docs/licensing/Minecraft-linking-exception.txt). The 2.0.0 release keeps its MIT grant.
+- The mod now uses [GPL-3.0-only](LICENSE) with the [Minecraft linking exception](docs/licensing/Minecraft-linking-exception.txt). Existing MIT grants for earlier copies are preserved.
 - [Separate terms](docs/licensing/NOTICE.md) cover MIT examples, CC BY 4.0 built-in creative material, independent creations, and brand assets. Better Command Block remains a separate MIT project.
-- Added release checks for matching mod metadata, license texts, and third-party notices.
+- The version and filenames are unchanged. Use the published checksums to identify this revision. Each mod JAR carries the licensing notice, permission and third-party notices.
 
 ## [2.0.0 · Fabric 26.1.2, Fabric and Forge 1.20.1](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0)
 

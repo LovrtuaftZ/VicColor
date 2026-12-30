@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LicenseRef-VicColor-GPL-3.0-only-Minecraft
+// GPL-3.0-only with the additional permission in docs/licensing/Minecraft-linking-exception.txt
 package com.viccolor.viccolor.vicparticle.gpu;
 
 /** P6-4：GPU 同步点审计（memory barrier / triple-buffer fence 计数）。 */

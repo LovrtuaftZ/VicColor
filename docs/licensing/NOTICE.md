@@ -1,10 +1,12 @@
 # VicColor · Licensing notice
 
-This notice applies to VicColor starting with the 2.1.0 source line when distributed with the GNU GPL v3 in the top-level `LICENSE`. The 2.0.0 line remains under its [original MIT terms](MIT.txt). Nothing here withdraws rights granted for any earlier copy. Existing copyrights and third-party notices are retained.
+**VicColor 2.0.0 · License revision of 2026-12-31.** The program in this source tree and the builds carrying this notice use GPL-3.0-only with the Minecraft linking permission described below. The version number is unchanged. To identify a copy, check its `LICENSE`, this notice and the release checksum.
+
+Copies previously provided under [MIT](MIT.txt) keep that grant. The [earlier license](https://github.com/LovrtuaftZ/VicColor/blob/47113a2536430b189e4bd3502336e72dbd6e1cfc/LICENSE) and original copyright notice are preserved. Existing grants and third-party terms are unaffected.
 
 ## Program
 
-The VicColor copyright holders license the mod under the [GNU General Public License, version 3 only](GPL-3.0-only.txt), with the [VicColor Minecraft Linking Exception 1.0](Minecraft-linking-exception.txt) under section 7 for material carrying that permission. VicColor is supplied without warranty to the extent permitted by law.
+The VicColor copyright holders license the program under the [GNU General Public License, version 3 only](GPL-3.0-only.txt), with the [VicColor Minecraft Linking Exception 1.0](Minecraft-linking-exception.txt) under section 7 for material carrying that permission. VicColor is supplied without warranty to the extent permitted by law.
 
 This covers the VicColor implementation under `common/`, `shared/`, `fabric/` and `forge/`, including the runtime, editor, renderer, shaders, script-engine bindings, commands, integration code, tests and functional resources, except as expressly identified below. It also covers VicColor's own build and test scripts. A public Java class or a class in `common/` does not become a separate API by virtue of its visibility or location.
 

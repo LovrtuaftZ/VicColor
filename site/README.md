@@ -27,7 +27,7 @@
 3. 为 HTML、JavaScript、CSS、文本、WebP 和 MP4 返回正确的 MIME 类型，让视频服务器支持字节范围请求。保留 HTTPS 以使用系统剪贴板。浏览器禁止复制时，仍可手动选取指令。
 4. 用手机和电脑各检查一次。以 `/projects/viccolor/#work-celestial` 直达「银河双星」，检查视频播放与拖动、卡片筛选、时间定位指令和「版本与安装」。发布更新时一起刷新 HTML、样式、脚本和媒体缓存。
 
-只需部署 `viccolor/`。安装包、用户预设、存档、测试记录、高清母版和配乐不随站点分发。版本区列出 26.1.2 Fabric、1.20.1 Forge 和 1.20.1 Fabric 各自的 JAR 文件名和依赖。三个入口均指向 [v2.0.0 正式发布页](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0)。2.1.0 尚未发布。请在实际发布新版本时再更新首页、下载链接、安装包文件名、目录版本与授权提示。
+只需部署 `viccolor/`。安装包、用户预设、存档、测试记录、高清母版和配乐不随站点分发。版本区列出 26.1.2 Fabric、1.20.1 Forge 和 1.20.1 Fabric 各自的 JAR 文件名和依赖。三个入口均指向 [v2.0.0 正式发布页](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0)。更新时请同步核对首页、下载链接、安装包文件名、目录版本与授权提示。
 
 若作为 Halo 主题子页接入，建议将整个 `viccolor/` 放入 `templates/assets/lovic-home/theme-pages/`。从主站导航以普通链接打开独立的 `viccolor/index.html`，使用主题自己的资源路径生成方式。保留相对路径和 `MIT.txt`。不要把子站整段 HTML、脚本或样式注入主站页面。主题授权和模组授权相互独立。
 
@@ -48,7 +48,7 @@ python -m http.server 8090 --directory site --bind 127.0.0.1
 
 ## 展示素材与授权
 
-- 当前下载的 VicColor 2.0.0 与独立站点代码适用 [MIT](viccolor/MIT.txt)。单独部署时请保留此文件。
-- [创作与授权](viccolor/index.html#license)区分现版和下一版。2.1.0 起，程序按 GPL-3.0-only 加 Minecraft 链接例外分发，原创内置工程、预设与合演编排采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，随包示例及教学工程适用 MIT。独立原创作品由创作者决定许可。
-- 署名工具用现有图鉴演示 2.1.0 的格式。选作品、填改动后再复制。页面在本地生成文字，输入内容不上传、不持久保存。复制不可用时可手动选取文本。关闭 JavaScript 仍能查阅许可和静态署名示例。
+- 独立站点代码适用 [MIT](viccolor/MIT.txt)。单独部署时请保留此文件。
+- [创作与授权](viccolor/index.html#license)说明 VicColor 2.0.0 的分层许可。模组程序按 GPL-3.0-only 加 Minecraft 链接例外分发，原创内置工程、预设与合演编排采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，随包示例及教学工程适用 MIT。独立原创作品由创作者决定许可。
+- 署名工具可为每个内置工程和合演生成署名。选作品、填改动后再复制。页面在本地生成文字，输入内容不上传、不持久保存。复制不可用时可手动选取文本。关闭 JavaScript 仍能查阅许可和静态署名示例。
 - 名称和原图标可用于准确标识项目。字标、截图、宣传片、背景图与配乐另有权利边界。详见[授权与品牌规则](https://github.com/LovrtuaftZ/VicColor/blob/main/docs/licensing/README.md)和[第三方声明](https://github.com/LovrtuaftZ/VicColor/blob/main/docs/licensing/THIRD-PARTY.md)。

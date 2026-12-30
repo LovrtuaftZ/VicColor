@@ -1,32 +1,28 @@
-// All three loader modules are two directories below the source root.
-// A version override must never silently put a new license on the old source tree.
+// Every build of this source tree uses the same program license. In particular,
+// the 2.0.0 version string alone cannot distinguish it from earlier MIT copies.
 def repo = file('../..')
 def terms = new File(repo, 'docs/licensing')
-def match = (project.version.toString() =~ /^(\d+)\.(\d+)(?:[.+-].*)?$/)
-if (!match.matches()) throw new GradleException('Expected a numeric VicColor major.minor version')
-def layered = match.group(1).toInteger() > 2 ||
-        (match.group(1).toInteger() == 2 && match.group(2).toInteger() >= 1)
-def reference = new File(terms, layered ? 'GPL-3.0-only.txt' : 'MIT.txt')
-def rootLicense = new File(repo, 'LICENSE')
-def declared = layered ? 'LicenseRef-VicColor-GPL-3.0-only-Minecraft' : 'MIT'
+def declared = 'LicenseRef-VicColor-GPL-3.0-only-Minecraft'
 def fabric = file('src/main/resources/fabric.mod.json')
 def metadata = fabric.isFile() ? new groovy.json.JsonSlurper().parse(fabric).license : project.mod_license
+def gpl = new File(terms, 'GPL-3.0-only.txt')
+def licenses = [new File(repo, 'LICENSE')]
+if (file('LICENSE').isFile()) licenses.add(file('LICENSE'))
 
-if (metadata != declared || rootLicense.getText('UTF-8') != reference.getText('UTF-8')) {
-    throw new GradleException('VicColor version, LICENSE and mod metadata disagree. See docs/licensing/RELEASE.md')
+if (metadata != declared || !gpl.length() || licenses.any { it.getText('UTF-8') != gpl.getText('UTF-8') }) {
+    throw new GradleException('VicColor LICENSE and mod metadata disagree. See docs/licensing/RELEASE.md')
+}
+['NOTICE.md', 'Minecraft-linking-exception.txt', 'THIRD-PARTY.md', 'MIT.txt', 'CC-BY-4.0.txt'].each { name ->
+    if (!new File(terms, name).length()) throw new GradleException("Missing VicColor notice: $name")
 }
 
-if (layered) {
-    ['NOTICE.md', 'Minecraft-linking-exception.txt', 'THIRD-PARTY.md', 'MIT.txt', 'CC-BY-4.0.txt'].each { name ->
-        if (!new File(terms, name).length()) throw new GradleException("Missing VicColor notice: $name")
+// Each loader already packages the root LICENSE. Preserve the shaded library
+// notices and nested JARs when adding the scope, permissions and attributions.
+def attach = { task ->
+    task.from(terms) {
+        include '*.txt', 'NOTICE.md', 'THIRD-PARTY.md', 'third-party/*.txt'
+        into 'docs/licensing'
     }
-    // Preserve the existing root LICENSE, shaded library notices and nested JARs.
-    def attach = { task ->
-        task.from(terms) {
-            include '*.txt', 'NOTICE.md', 'THIRD-PARTY.md', 'third-party/*.txt'
-            into 'docs/licensing'
-        }
-    }
-    tasks.named('processResources').configure { attach(delegate) }
-    tasks.matching { it.name == 'sourcesJar' }.configureEach { attach(delegate) }
 }
+tasks.named('processResources').configure { attach(delegate) }
+tasks.matching { it.name == 'sourcesJar' }.configureEach { attach(delegate) }

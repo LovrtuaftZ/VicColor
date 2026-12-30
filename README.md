@@ -3,9 +3,9 @@
 </h1>
 
 <p align="center"><strong>在 Minecraft 里从一枚法阵开始，编排一场可以走进的粒子演出。</strong></p>
-<p align="center">VicColor · Minecraft Java · Fabric 26.1.2 / 1.20.1 · Forge 1.20.1 · <a href="docs/licensing/README.md">授权与作品使用</a></p>
+<p align="center">VicColor 2.0.0 · Minecraft Java · Fabric 26.1.2 / 1.20.1 · Forge 1.20.1</p>
 
-<p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0">下载 2.0.0 · 三端构建</a> · <a href="docs/development/viccolor-1201.md">1.20.1 安装与迁移</a> · <a href="site/README.md">VicColor 首页、作品图鉴与放映室</a></p>
+<p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0">下载模组</a> · <a href="docs/development/viccolor-1201.md">1.20.1 安装与迁移</a> · <a href="site/README.md">作品图鉴与放映室</a> · <a href="#授权与作品使用">创作与授权</a></p>
 
 ![在游戏内预演整场演出，并选取图层工程继续修改](docs/assets/v2/rehearse.webp)
 
@@ -34,7 +34,7 @@
 3. 在「编排」检查七层的出场时间，另存为 `local:dial`。可[查看跟练成品](examples/projects/local/dial.vfx.json)。
 4. 想让同一层成片出现，可以从 `/vicpreview ring count=48 radius=1 plane=xy` 开始，在「参数 → 阵列」选竖墙，数量填 64，间距填 3，依次延时填 `1t`。
 
-## 从小作品练习关键帧
+## 安装与第一次创作
 
 在 **26.1.2** 上使用 Java 25、Fabric Loader 0.19.0 或更高版本及匹配的 Fabric API。在 **1.20.1** 上使用 Java 17 或更高版本，选择 Forge 47.x 或 Fabric Loader 0.15.0 及以上版本。Fabric 还需要匹配的 Fabric API。[1.20.1 安装与快捷键](docs/development/viccolor-1201.md)
 
@@ -88,7 +88,7 @@ For **Minecraft Java 26.1.2**, install Java 25, Fabric Loader, Fabric API and th
 
 ## 版本与加载器
 
-[下载对应版本的 JAR 和 SHA-256 校验文件](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0)。26.1.2 Fabric 的新旧文件同名，使用联动功能时请替换为本次构建。多人游戏请同步更新客户端与服务端。
+[下载对应版本的 JAR 和 SHA-256 校验文件](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0)。三个构建的版本号和文件名沿用 2.0.0。更新时请关闭游戏，替换旧文件，并用发布页的 SHA-256 核对。多人游戏请同步更新客户端与服务端。
 
 | Minecraft Java | Fabric | Forge |
 | --- | --- | --- |
@@ -123,15 +123,17 @@ sh ./gradlew :fabric:mc-26.1.2:build :common:test
 
 ## 授权与作品使用
 
-**已发布的 [VicColor 2.0.0](https://github.com/LovrtuaftZ/VicColor/tree/v2.0.0) 继续适用 [MIT](docs/licensing/MIT.txt)。** **2.1.0 尚未发布**，下表列出该版本起适用的授权方式。当前检出版本的程序许可见 [LICENSE](LICENSE)。
+**VicColor 2.0.0 的模组程序采用 [GPLv3（仅第 3 版）](LICENSE)，附 [Minecraft 链接例外](docs/licensing/Minecraft-linking-exception.txt)。** 你用编辑器从零创作的特效、地图和视频，原创部分由你决定如何授权。
 
-| 我想做什么 | 2.1.0 起适用的规则 |
+| 你想做什么 | 分享或发布时怎么做 |
 | --- | --- |
-| 从零创作特效、工程、地图或视频 | 原创部分由你决定授权。使用编辑器本身不要求开源作品 |
-| 改编内置工程、预设或合演并分享 | [CC BY 4.0](docs/licensing/CC-BY-4.0.txt) · 署名、附来源与许可链接、说明改动 |
-| 复用示例脚本、教学工程或独立标明 MIT 的 API | [MIT](docs/licensing/MIT.txt) · 保留版权和许可声明 |
-| 修改模组、编辑器或渲染核心后发布 | [GPLv3 仅本版](docs/licensing/GPL-3.0-only.txt) 加 [Minecraft 链接例外](docs/licensing/Minecraft-linking-exception.txt) · 保留声明并提供对应源码 |
+| 修改编辑器、渲染器或其他模组代码 | 分发受许可覆盖的修改版时沿用 GPLv3，保留声明，注明改动和日期。分发 JAR 时提供该构建的完整对应源码 |
+| 在整合包里分发 VicColor | 保留随包声明，并按 GPLv3 提供对应源码。独立模组各自保留原许可 |
+| 改编内置工程、预设或合演编排 | 按 [CC BY 4.0](docs/licensing/CC-BY-4.0.txt) 署名，附来源和许可链接，说明改动 |
+| 复用示例脚本、跟练工程或独立站点代码 | 遵循 [MIT](docs/licensing/MIT.txt)，保留版权和许可声明 |
 
-[作品署名示例、整合包与品牌规则](docs/licensing/README.md) · [第三方许可](docs/licensing/THIRD-PARTY.md)。Better Command Block 保持独立，继续使用 [MIT](https://github.com/LovrtuaftZ/lovicsbettercommandblock/blob/main/LICENSE)。
+[作品署名示例与品牌使用](docs/licensing/README.md) · [第三方声明](docs/licensing/THIRD-PARTY.md) · [分发源码清单](docs/licensing/RELEASE.md) · [Better Command Block 仍采用 MIT](https://github.com/LovrtuaftZ/lovicsbettercommandblock/blob/main/LICENSE)
 
-**Licensing** · VicColor 2.0.0 remains MIT. Starting with the upcoming 2.1.0 release, the mod will use GPL-3.0-only with a Minecraft linking exception. Original creations are yours to license. See the [full scope and attribution guide](docs/licensing/NOTICE.md) for examples, built-ins and artwork.
+本次许可修订沿用版本号 2.0.0。请以所持副本的 `LICENSE` 和随包声明识别许可。此前按 [MIT](https://github.com/LovrtuaftZ/VicColor/blob/47113a2536430b189e4bd3502336e72dbd6e1cfc/LICENSE) 取得的副本继续享有原授权。
+
+**Licensing** · This VicColor 2.0.0 revision uses GPL-3.0-only with the Minecraft linking exception. Original creations are yours to license. See the [licensing notice](docs/licensing/NOTICE.md) for built-ins, examples, artwork and earlier MIT copies.

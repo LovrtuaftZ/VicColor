@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LicenseRef-VicColor-GPL-3.0-only-Minecraft
+// GPL-3.0-only with the additional permission in docs/licensing/Minecraft-linking-exception.txt
 package com.viccolor.viccolor.scriptengine;
 
 /** Python {@code ctx.spawn()} 产生的粒子生成指令，由 Java 运行时消费。 */

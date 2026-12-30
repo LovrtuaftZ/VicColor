@@ -16,4 +16,4 @@ Converter documentation: `../粒子模组-local/docs/tools/`
 
 ## License checks
 
-`python tools/check_licenses.py` checks release metadata against the current source tree. Add one or more installable JAR paths to inspect the embedded notices. The [2.1.0 migration guide](../docs/licensing/RELEASE.md) covers the one-time dry run and source notices. No license change or publication occurs during a check.
+`python tools/check_licenses.py` checks the program license, source notices and loader metadata. Pass the final JARs as additional arguments to inspect their contents. Follow the [release checklist](../docs/licensing/RELEASE.md) for matching source and dependencies. All checks are read-only.

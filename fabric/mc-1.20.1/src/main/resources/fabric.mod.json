@@ -12,7 +12,7 @@
     "sources": "https://github.com/LovrtuaftZ/VicColor",
     "issues": "https://github.com/LovrtuaftZ/VicColor/issues"
   },
-  "license": "MIT",
+  "license": "LicenseRef-VicColor-GPL-3.0-only-Minecraft",
   "environment": "*",
   "entrypoints": {
     "main": [

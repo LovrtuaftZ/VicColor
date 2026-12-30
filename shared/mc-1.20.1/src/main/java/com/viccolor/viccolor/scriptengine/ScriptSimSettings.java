@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LicenseRef-VicColor-GPL-3.0-only-Minecraft
+// GPL-3.0-only with the additional permission in docs/licensing/Minecraft-linking-exception.txt
 package com.viccolor.viccolor.scriptengine;
 
 /** Python Script Engine 仿真频率（与 MC {@code worldTick} 解耦，仅影响 Python 特效路径）。 */

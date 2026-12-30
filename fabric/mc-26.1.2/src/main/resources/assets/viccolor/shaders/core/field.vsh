@@ -1,4 +1,6 @@
 #version 330
+// SPDX-License-Identifier: LicenseRef-VicColor-GPL-3.0-only-Minecraft
+// GPL-3.0-only with the additional permission in docs/licensing/Minecraft-linking-exception.txt
 
 layout(std140) uniform Projection {
     mat4 ProjMat;

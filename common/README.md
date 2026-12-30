@@ -14,4 +14,4 @@ Minecraft entity resolution, Brigadier, file access, server synchronization, ren
 
 ## License scope
 
-`common` is the portable runtime, including its public classes. The 2.0.0 release remains MIT. Starting with 2.1.0 these classes follow the [program terms](../docs/licensing/NOTICE.md), including the Minecraft linking permission where stated. A separately marked MIT API would have its own notice.
+`common` is the portable runtime, including its public classes. These classes follow the [program terms](../docs/licensing/NOTICE.md), including the Minecraft linking permission where stated. A separately marked MIT API would have its own notice.

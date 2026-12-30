@@ -29,4 +29,4 @@ Each loader module ships its built-in game presets under `src/main/resources/dat
 
 ## Reusing the tutorials
 
-The finished tutorial projects in `projects/local/` are [MIT examples](../docs/licensing/MIT.txt), including the project's own material in these tutorial versions. Include the MIT notice when sharing copies or substantial portions. Starting with 2.1.0, the separate library of [built-in projects and arrangements](../docs/licensing/NOTICE.md) uses CC BY 4.0. You choose the terms for original material you create yourself.
+The finished tutorial projects in `projects/local/` are [MIT examples](../docs/licensing/MIT.txt), including the project's own material in these tutorial versions. Include the MIT notice when sharing copies or substantial portions. The separate library of [built-in projects and arrangements](../docs/licensing/NOTICE.md) uses CC BY 4.0. You choose the terms for original material you create yourself.

@@ -1,6 +1,8 @@
 # VicColor · 授权与作品使用
 
-**先看你拿到的版本。** [2.0.0](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0) 继续使用原有的 [MIT 许可](MIT.txt)。**2.1.0 尚未发布。** 从该版本起，VicColor 按下表区分程序、创作素材和品牌。旧版已经授予的权利继续有效。仓库根目录的 [LICENSE](../../LICENSE) 对应当前检出的程序版本。
+**VicColor 2.0.0 采用分层授权。** 模组程序使用 [GNU GPL 第 3 版（仅本版）](../../LICENSE)，含 [Minecraft 链接例外](Minecraft-linking-exception.txt)。内置作品、教学示例和品牌素材按各自条款使用。
+
+本次修订保留原版本号。可用[发布页](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0)的 SHA-256 核对安装包，新包根目录有 GPLv3 全文和 `docs/licensing/NOTICE.md`。此前按 [MIT](https://github.com/LovrtuaftZ/VicColor/blob/47113a2536430b189e4bd3502336e72dbd6e1cfc/LICENSE) 取得的副本继续适用其原有许可，原版权及许可声明保留在 [MIT.txt](MIT.txt)。
 
 [English distribution notice](NOTICE.md) · [Minecraft 链接例外原文](Minecraft-linking-exception.txt) · [第三方声明](THIRD-PARTY.md) · [维护者发布清单](RELEASE.md)
 
@@ -8,7 +10,7 @@
 
 **从空白工程做出的原创特效、地图、脚本、演出和视频，可以自行决定如何发布和授权。** 只因使用了编辑器，无需公开工程源文件。使用他人的音乐、材质、地图、角色或脚本时，仍要遵守相应的许可。
 
-| 你的做法 | 从 2.1.0 起如何处理 |
+| 你的做法 | 公开分享时如何处理 |
 | --- | --- |
 | 从空白工程录制演出，自己编排光轨与关键帧 | 原创部分由你决定授权。欢迎标注工具名 |
 | 从内置「银河双星」另存，调整颜色后公开分享 | 保留原作者、来源和 CC BY 4.0 链接，说明改动。可写在工程说明、视频简介或片尾 |
