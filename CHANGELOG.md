@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0 · Fabric 26.1.2, Fabric and Forge 1.20.1](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0)
 
+- All three builds ask before loading new or edited external Python code. Save an allow or decline choice for that file revision, or use `/vcscript reset` to decide again. Unmodified bundled effects remain available.
+- Reduced identifying details in preset, script and local asset diagnostics. Upgrading leaves edited example files intact.
 - This release includes all three builds. The earlier Fabric 26.1.2 release remains available under its original tag. Replace older files with the build for your game version and loader, even if the filename matches.
 - Press `\` to open Particle Studio. When installed alongside [Better Command Block 1.2.0](https://github.com/LovrtuaftZ/lovicsbettercommandblock), the same key opens Command Presets. Select **Particle Studio** in its toolbar. Escape returns to the same list and search.
 - Use `/vicpreview` for direct access or `/vicpreview menu` for particle presets. Both mods work independently.

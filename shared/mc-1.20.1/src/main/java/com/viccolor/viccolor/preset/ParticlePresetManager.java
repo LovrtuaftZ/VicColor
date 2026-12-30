@@ -87,7 +87,7 @@ public final class ParticlePresetManager {
         try {
             Files.createDirectories(customDir);
         } catch (IOException exception) {
-            LOGGER.error("Failed to create VicColor custom preset directory: {}", customDir, exception);
+            LOGGER.error("Failed to create VicColor custom preset directory: {}", exception.getClass().getSimpleName());
             return;
         }
 
@@ -98,7 +98,7 @@ public final class ParticlePresetManager {
                     .sorted(Comparator.naturalOrder())
                     .forEach(path -> readCustomPreset(path).ifPresent(customPresets::add));
         } catch (IOException exception) {
-            LOGGER.error("Failed to read VicColor custom presets from {}", customDir, exception);
+            LOGGER.error("Cannot read custom presets ({})", exception.getClass().getSimpleName());
         }
     }
 
@@ -193,7 +193,7 @@ public final class ParticlePresetManager {
         try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             return parsePreset(reader, false, path.toString(), getCustomFileStem(path));
         } catch (IOException | JsonParseException exception) {
-            LOGGER.error("Failed to load VicColor custom preset: {}", path, exception);
+            LOGGER.error("Failed to load VicColor custom preset: {}", exception.getClass().getSimpleName());
             return Optional.empty();
         }
     }

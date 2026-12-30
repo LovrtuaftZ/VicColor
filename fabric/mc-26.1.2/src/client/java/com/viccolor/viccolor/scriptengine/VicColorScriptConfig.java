@@ -66,7 +66,7 @@ public final class VicColorScriptConfig {
             try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
                 props.load(reader);
             } catch (IOException ex) {
-                LOGGER.warn("VicColor Script config: failed to read {}", path, ex);
+                LOGGER.warn("VicColor Script config: failed to read {}", path.getFileName());
             }
         } else {
             writeDefaultConfig(path);
@@ -83,7 +83,7 @@ public final class VicColorScriptConfig {
                 maxPendingSpawns,
                 ScriptSimSettings.simHz(),
                 ScriptSimSettings.maxStepsPerFrame(),
-                path);
+                path.getFileName());
     }
 
     public static void reload() {
@@ -103,7 +103,7 @@ public final class VicColorScriptConfig {
             try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
                 props.load(reader);
             } catch (IOException ex) {
-                LOGGER.warn("VicColor Script config: failed to read {} for simhz save", path, ex);
+                LOGGER.warn("VicColor Script config: failed to read {} for simhz save", path.getFileName());
                 return false;
             }
         } else {
@@ -111,7 +111,7 @@ public final class VicColorScriptConfig {
             try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
                 props.load(reader);
             } catch (IOException ex) {
-                LOGGER.warn("VicColor Script config: failed to read {} after create", path, ex);
+                LOGGER.warn("VicColor Script config: failed to read {} after create", path.getFileName());
                 return false;
             }
         }
@@ -120,12 +120,12 @@ public final class VicColorScriptConfig {
         try (var writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             props.store(writer, "VicColor Python Script Engine settings");
         } catch (IOException ex) {
-            LOGGER.warn("VicColor Script config: failed to write {}", path, ex);
+            LOGGER.warn("VicColor Script config: failed to write {}", path.getFileName());
             return false;
         }
 
         ScriptSimSettings.commitConfiguredSimHz(clamped);
-        LOGGER.info("VicColor Script config: persisted script_sim_hz={} (file: {})", clamped, path);
+        LOGGER.info("VicColor Script config: persisted script_sim_hz={} (file: {})", clamped, path.getFileName());
         return true;
     }
 
@@ -208,7 +208,7 @@ public final class VicColorScriptConfig {
                     %s=%d
                     # Pre-warm the engine automatically when entering a world.
                     %s=true
-                    # After warmup, precompile all effect scripts in config/viccolor/effects/ on worker thread.
+                    # Load bundled effects after warmup. External scripts require local consent before their code runs.
                     %s=true
                     # GraalVM disk cache (requires Enterprise; CE builds ignore/fallback automatically).
                     %s=false
@@ -233,7 +233,7 @@ public final class VicColorScriptConfig {
                                     ScriptSimSettings.DEFAULT_MAX_STEPS_PER_FRAME);
             Files.writeString(path, content, StandardCharsets.UTF_8);
         } catch (IOException ex) {
-            LOGGER.warn("VicColor Script config: could not write default {}", path, ex);
+            LOGGER.warn("VicColor Script config: could not write default {}", path.getFileName());
         }
     }
 

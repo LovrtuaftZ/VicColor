@@ -97,7 +97,7 @@ public final class VicParticleSequenceLoader {
                     for (JsonElement el : arr) {
                         Path frame = dir.resolve(el.getAsString()).normalize();
                         if (!frame.startsWith(dir.normalize()) || !Files.isRegularFile(frame)) {
-                            LOGGER.warn("VicColor sequence: missing frame {} in {}", el.getAsString(), dir);
+                            LOGGER.warn("VicColor sequence: missing local frame");
                             continue;
                         }
                         frames.add(new FrameSource(frame, null));
@@ -115,7 +115,7 @@ public final class VicParticleSequenceLoader {
         }
 
         if (frames.isEmpty()) {
-            LOGGER.warn("VicColor sequence: no frames in {}", dir);
+            LOGGER.warn("VicColor sequence: no local frames");
             return Optional.empty();
         }
 

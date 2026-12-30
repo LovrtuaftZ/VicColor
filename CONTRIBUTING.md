@@ -16,3 +16,7 @@ Use the [module and toolchain table](docs/architecture/repository-overview.md) t
 - For changes to rendering or client lifecycle, test a world change, save and quit, rejoin and close the window with an active effect. Include loader and GPU details along with observed results. Redact personal data from any logs.
 
 Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Include the exact commands or manual steps used for verification.
+
+## Privacy before publishing
+
+Run `python tools/check_privacy.py` at the repository root to scan staged files. Review the commit email, images, video and release archives separately. Keep game profiles, worlds, launcher reports and unredacted logs out of Git. Use synthetic test data and crop identifying details from screenshots.

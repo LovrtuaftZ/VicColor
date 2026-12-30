@@ -51,7 +51,7 @@ final class VicParticleTtfAtlas {
         try {
             mtime = Files.getLastModifiedTime(fontFile).toMillis();
         } catch (Exception e) {
-            LOGGER.error("VicColor text: cannot read font mtime {}", fontFile, e);
+            LOGGER.error("VicColor text: cannot read font mtime {}", e.getClass().getSimpleName());
             return null;
         }
 
@@ -64,10 +64,10 @@ final class VicParticleTtfAtlas {
             VicParticleTtfAtlas atlas = load(fontFile);
             atlas.warmupCommonGlyphs();
             CACHE.put(key, new CacheEntry(mtime, atlas));
-            LOGGER.info("VicColor text: loaded TTF {} ({} px)", fontFile.getFileName(), FONT_PX);
+            LOGGER.info("VicColor text: loaded TTF {} ({} px)", "local asset", FONT_PX);
             return atlas;
         } catch (Exception e) {
-            LOGGER.error("VicColor text: failed to load TTF {}", fontFile, e);
+            LOGGER.error("VicColor text: failed to load TTF {}", e.getClass().getSimpleName());
             return null;
         }
     }

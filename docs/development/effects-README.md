@@ -1,10 +1,19 @@
 # VicColor Python 粒子特效编写指南
 
 > 本文档专门说明 **Script Engine**（GraalPy）如何用 Python 编写粒子效果。  
-> 面向：**地图作者、特效作者、以及需要生成/审阅脚本的 AI**。  
 > [2.0 游戏内创作](viccolor-2.md) · [原有公式与预设指令](viccolor-particles.md#现有公式和外部素材)
 
 ---
+
+## 运行前确认
+
+**加载脚本时会执行顶层 Python 代码。** 从整合包、别人分享的工程或网络获得脚本时，先阅读代码并核对来源。授权意味着你已评估并接受运行此文件的风险。主机接口受到限制，脚本仍可能引起卡顿或资源消耗。若不确定，请按 Esc 或拒绝。
+
+- 确认框会显示文件名与 SHA-256 的前 12 位。首次提示可能在进入世界后预载时出现，也可能在首次调用或重载时出现。服务器不能代替本机作出选择。
+- 勾选「对此版本不再显示」可在本机记住允许或拒绝，未勾选时仅本次连接有效。Esc 视为本次拒绝。文件改名或修改后需要重新确认，即使修改时间相同。
+- 选择记录位于用户目录的 `.viccolor/script-consent-v1/`，使用目录、文件名和内容的摘要，不保存路径原文、玩家 UUID 或脚本正文。不要分享此目录。输入 `/vcscript reset` 会停止当前脚本发射器、清除本实例的选择并重新检查。
+- 官方内置脚本及内容相同的副本无需授权。若同名外部脚本被拒绝，会回到随包示例。不会覆盖你修改过的脚本。
+- 如果只希望按需加载，可在 `config/viccolor_script.properties` 将 `preload_effects_on_ready` 设为 `false`。调用和手动重载仍会检查授权。
 
 ## 1. 五分钟上手
 
@@ -18,7 +27,7 @@ def emit(ctx):
     ctx.spawn(0, 1, 0, 0, 0.02, 0, 0xFFFFFF, 0.2, 40)
 ```
 
-3. 进世界，等待 Action Bar「Python 引擎已就绪」（约 3 秒；提前发命令会排队）
+3. 进入世界，等待引擎就绪。在提示中核对 `my_effect.py` 的来源，确定信任后选「允许运行」。
 4. 执行：
 
 ```mcfunction
@@ -42,7 +51,7 @@ def emit(ctx):
 | 特效 ID | 文件名去掉 `.py`，如 `heart.py` → ID `heart` |
 | 命令引用 | `/particlevic effect heart ...`（无需写 `.py`） |
 | 子目录 | **不支持**；请把脚本平铺在 `effects/` 根目录 |
-| 内置示例 | 首次缺失时自动解压 `heart`、`spiral`、`circle`、`beam`；**已存在则不覆盖** |
+| 内置示例 | 首次缺失时自动解压 `heart`、`spiral`、`circle`、`beam`、`bench12k`，**已存在则不覆盖** |
 | 模块隔离 | 每个特效在独立 Python 模块命名空间运行，全局变量互不干扰 |
 
 **加载失败常见原因：** 未定义 `emit(ctx)`、语法错误、文件不在 `effects/` 目录。
@@ -220,7 +229,7 @@ world_z = origin_z + z
 /viccolor reload_effects
 ```
 
-仅重新编译**文件有改动**的脚本（按修改时间）。修改 `.py` 后应执行此命令。
+修改 `.py` 后执行此命令。引擎按实际内容检查变更，外部脚本经过确认后才会加载。
 
 ### 仿真频率（仅 Python 特效）
 
@@ -249,7 +258,7 @@ world_z = origin_z + z
 |----|------|------------------|
 | `warmup_delay_ticks` | `60` | 进世界后延迟预热；测试可设 `0` |
 | `warmup_on_join` | `true` | `false` 时仅首次 `effect` 命令才加载引擎 |
-| `preload_effects_on_ready` | `true` | 预热后后台编译全部 `.py`，减少首次播放延迟 |
+| `preload_effects_on_ready` | `true` | 预热后在后台加载内置与已允许的脚本，其他脚本等待本机确认 |
 | `enable_graal_engine_cache` | `false` | CE 版 GraalVM 不支持磁盘缓存，保持 `false` |
 | `max_pending_spawns` | `64` | 引擎未就绪时命令队列长度 |
 | `script_sim_hz` | `20` | Python 特效仿真频率（Hz）；可用 `/viccolor simhz` 运行时覆盖，`simhz save` 写回 |

@@ -32,6 +32,9 @@ public final class FxLoader {
     }
 
     private static void commands(RegisterClientCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("vcscript")
+                .then(Commands.literal("reset").executes(ctx ->
+                        com.viccolor.viccolor.scriptengine.ScriptConsentClient.reset())));
         event.getDispatcher().register(Commands.literal("vicpreview")
                 .executes(ctx -> FxPreviewCommands.open(""))
                 .then(Commands.argument("template", StringArgumentType.greedyString())

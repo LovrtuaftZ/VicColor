@@ -42,11 +42,11 @@ public final class VicParticlePointcloudLoader {
             } else if (name.endsWith(".csv")) {
                 raw = readCsv(file);
             } else {
-                LOGGER.warn("VicColor pointcloud: unsupported extension {}", file);
+                LOGGER.warn("VicColor pointcloud: unsupported extension {}", "local asset");
                 return List.of();
             }
         } catch (Exception ex) {
-            LOGGER.warn("VicColor pointcloud: failed to read {}", file, ex);
+            LOGGER.warn("VicColor pointcloud: failed to read {}", ex.getClass().getSimpleName());
             return List.of();
         }
 
@@ -59,7 +59,7 @@ public final class VicParticlePointcloudLoader {
         LOGGER.info(
                 "VicColor pointcloud: loaded {} from {} (raw {} points, step {}, scale {})",
                 out.size(),
-                file.getFileName(),
+                "local asset",
                 raw.size(),
                 Math.max(1, pointStep),
                 modelScale == 0d ? 1d : modelScale);

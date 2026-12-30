@@ -17,6 +17,7 @@ public final class ScriptEngineClientSetup {
     }
 
     public static void register() {
+        ScriptManager.getInstance().bindEmitterInvalidation(ScriptEmitterManager.getInstance()::invalidate);
         ScriptSimHzPersistence.bindSaveHandler(VicColorScriptConfig::persistScriptSimHz);
         ScriptManager.getInstance().bindMainThreadScheduler(task -> Minecraft.getInstance().execute(task));
         ScriptManager.getInstance().bindGraalEngineCacheEnabled(VicColorScriptConfig::enableGraalEngineCache);
@@ -39,6 +40,7 @@ public final class ScriptEngineClientSetup {
             return;
         }
 
+        ScriptConsentClient.tick(mc);
         tickWarmupSchedule(mc);
         ScriptEmitterManager.getInstance().tickMaintenance();
     }

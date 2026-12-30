@@ -43,6 +43,7 @@ public final class ScriptEngineClientSetup {
 
 
     public static void register() {
+        ScriptManager.getInstance().bindEmitterInvalidation(ScriptEmitterManager.getInstance()::invalidate);
 
         ClientLifecycleEvents.CLIENT_STARTED.register(
 
@@ -146,6 +147,7 @@ public final class ScriptEngineClientSetup {
 
 
 
+        ScriptConsentClient.tick(mc);
         tickWarmupSchedule(mc);
 
         if (!mc.isPaused()) {

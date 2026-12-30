@@ -387,7 +387,7 @@ public final class VicGpuComputeConfig {
                 }
             }
         } catch (IOException ex) {
-            LOGGER.warn("VicColor: failed to read {}, using defaults", CONFIG_PATH, ex);
+            LOGGER.warn("VicColor: failed to read {}, using defaults", CONFIG_PATH.getFileName());
         }
         enableCompute = fileEnable && VicGpuGlCapabilities.isComputeSupported();
         if (enableIrisHybrid && (VicColorPaths.loaded("sodium") || VicColorPaths.loaded("embeddium"))) {
@@ -497,7 +497,7 @@ public final class VicGpuComputeConfig {
                     enable_iris_pmb_experimental=false
                     """);
         } catch (IOException ex) {
-            LOGGER.warn("VicColor: failed to write default {}", CONFIG_PATH, ex);
+            LOGGER.warn("VicColor: failed to write default {}", CONFIG_PATH.getFileName());
         }
     }
 

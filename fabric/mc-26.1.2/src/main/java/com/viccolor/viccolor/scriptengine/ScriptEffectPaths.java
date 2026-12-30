@@ -1,194 +1,137 @@
 package com.viccolor.viccolor.scriptengine;
 
-import com.viccolor.viccolor.VicColorFabric;
 import com.viccolor.viccolor.platform.VicColorPaths;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.JarURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
+import java.util.TreeSet;
 
-/** Python 特效脚本：优先 {@code config/viccolor/effects/}，否则回退到 jar 内置 {@code data/viccolor/effects/}。 */
+/** Name lookup is also used by the server and tab completion. It must never authorize code. */
 public final class ScriptEffectPaths {
-
-    private static final String BUILTIN_EFFECTS_ROOT = "data/viccolor/effects/";
-
-    /** 随 mod 更新的压测脚本：启动时强制覆盖 config 副本，避免旧版 lifetime/_spawned 残留。 */
-    private static final Set<String> FORCE_SYNC_BUILTIN_FILES = Set.of("bench12k.py");
+    private static final String ROOT = "data/viccolor/effects/";
+    private static final Map<String, String> BUILTINS = readBuiltins();
 
     private ScriptEffectPaths() {}
 
-    /** 已解析的特效脚本来源（配置文件或 jar 内置）。 */
     public record EffectSource(Path path, String source, FileTime lastModified, boolean fromClasspath) {}
 
     public static Path effectsDirectory() {
         return VicColorPaths.configDir().resolve("effects");
     }
 
+    private static Map<String, String> readBuiltins() {
+        Map<String, String> builtins = new LinkedHashMap<>();
+        // An additional file from another mod or resource pack is not a bundled example.
+        for (String id : List.of("beam", "bench12k", "circle", "heart", "spiral")) {
+            try (InputStream in = ScriptEffectPaths.class.getClassLoader().getResourceAsStream(ROOT + id + ".py")) {
+                if (in != null) builtins.put(id, new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            } catch (IOException unavailable) {
+                // Missing resources never make the corresponding local file trusted.
+            }
+        }
+        return Map.copyOf(builtins);
+    }
+
     public static void ensureEffectsDirectory() {
         Path dir = effectsDirectory();
         try {
             Files.createDirectories(dir);
-            extractBuiltinDefaults(dir);
-        } catch (IOException ignored) {
-            // 目录创建失败时由加载器报错
+            if (Files.isSymbolicLink(dir)) return;
+            for (var entry : BUILTINS.entrySet()) {
+                Path file = dir.resolve(entry.getKey() + ".py");
+                if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) continue;
+                try {
+                    Files.writeString(file, entry.getValue(), java.nio.file.StandardOpenOption.CREATE_NEW);
+                } catch (FileAlreadyExistsException race) {
+                    // Integrated server and client can both reach this method. Never replace an edit.
+                }
+            }
+        } catch (IOException | SecurityException readOnly) {
+            // The bundled versions remain usable in a read-only instance.
         }
     }
 
     public static List<String> scanEffectIds() {
         ensureEffectsDirectory();
-        Set<String> ids = new LinkedHashSet<>();
+        var ids = new TreeSet<String>();
+        ids.addAll(BUILTINS.keySet());
         try (var stream = Files.list(effectsDirectory())) {
-            stream.filter(Files::isRegularFile)
-                    .filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".py"))
-                    .map(path -> normalizeId(path.getFileName().toString()))
+            stream.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
+                    .map(path -> path.getFileName().toString())
+                    .filter(name -> name.toLowerCase(Locale.ROOT).endsWith(".py"))
+                    .map(ScriptEffectPaths::normalizeId)
+                    .filter(ScriptEffectPaths::validId)
                     .forEach(ids::add);
-        } catch (IOException ignored) {
-            // 扫描失败时继续尝试 jar 内置列表
+        } catch (IOException | SecurityException ignored) {
+            // Use bundled scripts only.
         }
-        ids.addAll(listClasspathEffectIds());
-        List<String> sorted = new ArrayList<>(ids);
-        sorted.sort(String.CASE_INSENSITIVE_ORDER);
-        return sorted;
+        return List.copyOf(ids);
+    }
+
+    private static boolean validId(String id) {
+        return id != null && !id.isBlank() && id.indexOf(':') < 0
+                && id.indexOf('/') < 0 && id.indexOf('\\') < 0
+                && id.codePoints().noneMatch(c -> Character.isISOControl(c)
+                        || Character.getType(c) == Character.FORMAT);
     }
 
     public static boolean effectExists(String effectId) {
-        if (effectId == null || effectId.isBlank()) {
-            return false;
-        }
         String id = normalizeId(effectId);
-        if (id.isBlank() || id.indexOf(':') >= 0) return false;
-        try {
-            // 解析和补全阶段只检查文件，实际读取留给脚本线程。
-            return Files.isRegularFile(effectsDirectory().resolve(id + ".py"))
-                    || ScriptEffectPaths.class.getClassLoader().getResource(BUILTIN_EFFECTS_ROOT + id + ".py") != null;
-        } catch (java.nio.file.InvalidPathException invalidName) {
-            return false;
-        }
+        if (BUILTINS.containsKey(id)) return true;
+        Path path = resolveEffectFile(id);
+        return path != null && Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS);
     }
 
     public static Path resolveEffectFile(String effectId) {
-        if (effectId == null || effectId.isBlank()) {
+        String id = normalizeId(effectId);
+        if (!validId(id)) return null;
+        try {
+            return effectsDirectory().resolve(id + ".py");
+        } catch (InvalidPathException invalid) {
             return null;
         }
-        String stem = normalizeId(effectId);
-        return effectsDirectory().resolve(stem + ".py");
     }
 
+    static Optional<EffectSource> builtin(String id) {
+        String source = BUILTINS.get(id);
+        return source == null ? Optional.empty()
+                : Optional.of(new EffectSource(resolveEffectFile(id), source, FileTime.fromMillis(0L), true));
+    }
+
+    /** Compare the exact source that will be compiled, including for a local file shadowing a built-in. */
     public static Optional<EffectSource> resolveEffectSource(String effectId) {
-        if (effectId == null || effectId.isBlank()) {
-            return Optional.empty();
-        }
-        String stem = normalizeId(effectId);
-        Path configFile = effectsDirectory().resolve(stem + ".py");
-        if (Files.isRegularFile(configFile)) {
+        String id = normalizeId(effectId);
+        Path file = resolveEffectFile(id);
+        if (file == null) return Optional.empty();
+        if (Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
             try {
-                return Optional.of(
-                        new EffectSource(
-                                configFile,
-                                Files.readString(configFile),
-                                Files.getLastModifiedTime(configFile),
-                                false));
-            } catch (IOException ignored) {
-                return Optional.empty();
+                String text = Files.readString(file);
+                if (!text.equals(BUILTINS.get(id))) {
+                    return Optional.of(new EffectSource(file, text, Files.getLastModifiedTime(file), false));
+                }
+            } catch (IOException | SecurityException ignored) {
+                // Never interpret an unreadable local file as trusted.
             }
         }
-        String resourcePath = BUILTIN_EFFECTS_ROOT + stem + ".py";
-        try (InputStream in =
-                ScriptEffectPaths.class.getClassLoader().getResourceAsStream(resourcePath)) {
-            if (in == null) {
-                return Optional.empty();
-            }
-            return Optional.of(
-                    new EffectSource(
-                            configFile,
-                            new String(in.readAllBytes(), StandardCharsets.UTF_8),
-                            classpathLastModified(resourcePath),
-                            true));
-        } catch (IOException ignored) {
-            return Optional.empty();
-        }
+        return builtin(id);
     }
 
     public static String normalizeId(String fileName) {
+        if (fileName == null) return "";
         String name = fileName.replace('\\', '/');
         int slash = name.lastIndexOf('/');
-        if (slash >= 0) {
-            name = name.substring(slash + 1);
-        }
-        String lower = name.toLowerCase(Locale.ROOT);
-        if (lower.endsWith(".py")) {
-            return name.substring(0, name.length() - 3);
-        }
-        return name;
-    }
-
-    private static List<String> listClasspathEffectIds() {
-        List<String> ids = new ArrayList<>();
-        FabricLoader.getInstance()
-                .getModContainer(VicColorFabric.MOD_ID)
-                .flatMap(container -> container.findPath("data/viccolor/effects"))
-                .ifPresent(
-                        root -> {
-                            try (var walk = Files.walk(root)) {
-                                walk.filter(Files::isRegularFile)
-                                        .filter(
-                                                path ->
-                                                        path.getFileName()
-                                                                .toString()
-                                                                .toLowerCase(Locale.ROOT)
-                                                                .endsWith(".py"))
-                                        .map(path -> normalizeId(path.getFileName().toString()))
-                                        .forEach(ids::add);
-                            } catch (IOException ignored) {
-                                // jar 扫描失败时返回空列表
-                            }
-                        });
-        return ids;
-    }
-
-    private static FileTime classpathLastModified(String resourcePath) {
-        URL url = ScriptEffectPaths.class.getClassLoader().getResource(resourcePath);
-        if (url == null) {
-            return FileTime.fromMillis(0L);
-        }
-        try {
-            if ("jar".equals(url.getProtocol())) {
-                JarURLConnection connection = (JarURLConnection) url.openConnection();
-                return FileTime.fromMillis(connection.getJarEntry().getTime());
-            }
-        } catch (IOException ignored) {
-            // 无法读取 jar entry 时间时使用固定值
-        }
-        return FileTime.fromMillis(0L);
-    }
-
-    private static void extractBuiltinDefaults(Path targetDir) throws IOException {
-        for (String id : listClasspathEffectIds()) {
-            String fileName = id + ".py";
-            Path target = targetDir.resolve(fileName);
-            boolean forceSync = FORCE_SYNC_BUILTIN_FILES.contains(fileName);
-            if (Files.exists(target) && !forceSync) {
-                continue;
-            }
-            String resourcePath = BUILTIN_EFFECTS_ROOT + fileName;
-            try (InputStream in =
-                    ScriptEffectPaths.class.getClassLoader().getResourceAsStream(resourcePath)) {
-                if (in == null) {
-                    continue;
-                }
-                Files.copy(in, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            }
-        }
+        if (slash >= 0) name = name.substring(slash + 1);
+        return name.toLowerCase(Locale.ROOT).endsWith(".py") ? name.substring(0, name.length() - 3) : name;
     }
 }

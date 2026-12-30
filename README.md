@@ -97,6 +97,16 @@ For **Minecraft Java 26.1.2**, install Java 25, Fabric Loader, Fabric API and th
 
 三条已实现的版本线共享 2.0 创作工作台、46 个工程和 4 场合演。请按游戏版本和加载器分别安装。默认按 `\` 打开工作台，输入 `/vicpreview menu` 查看粒子预设。三个版本均支持与 [Better Command Block 1.2.0](https://github.com/LovrtuaftZ/lovicsbettercommandblock/releases/tag/v1.2.0) 可选联动，两个模组共用一个按键。[版本差异与迁移](docs/development/viccolor-1201.md) · [Fabric 公式参考](fabric/mc-1.20.1/README-cn.md) · [Forge 公式参考](forge/mc-1.20.1/README-cn.md)
 
+## 外部 Python 脚本与隐私
+
+内置工程、时间轴和随包示例可直接使用。额外放入 `config/viccolor/effects/` 的 Python 脚本在加载时就可能执行代码。首次加载或修改后，请核对弹窗中的文件名和内容摘要，只允许自己信任的脚本。不确定时选「拒绝」或按 Esc。
+
+默认选择只在本次连接中有效。勾选「对此版本不再显示」后，会在本机记住对这一份脚本的允许或拒绝。文件名、脚本内容或实例目录变更后会重新询问。输入 `/vcscript reset` 可清除当前实例的选择并重新检查脚本。联机时每位玩家独立决定。
+
+反馈问题请只提供脱敏的报错片段。请勿附上启动器报告、玩家资料、存档或完整日志。
+
+**External scripts** can run code when loaded. Review each file before allowing it. Decline or press Esc to keep using built-in effects. Saving a choice applies to the same file and content in this instance. Use `/vcscript reset` to clear these local choices.
+
 ## 构建与文档
 
 在仓库根目录使用 JDK 25。Windows 可运行 `.\scripts\build-fabric-mc-26.1.2.bat`，Linux 和 macOS 可运行以下命令。

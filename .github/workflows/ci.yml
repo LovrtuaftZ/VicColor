@@ -22,6 +22,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - name: Check tracked files for private launcher data
+        run: python3 tools/check_privacy.py
       - name: Build the mod and run the shared and Fabric tests
         run: sh ./gradlew --no-daemon :fabric:mc-26.1.2:build :common:test
 

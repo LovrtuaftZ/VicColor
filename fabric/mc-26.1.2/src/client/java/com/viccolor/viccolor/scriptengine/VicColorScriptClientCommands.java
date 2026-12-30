@@ -17,6 +17,8 @@ public final class VicColorScriptClientCommands {
     private VicColorScriptClientCommands() {}
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
+        dispatcher.register(ClientCommands.literal("vcscript")
+                .then(ClientCommands.literal("reset").executes(ctx -> ScriptConsentClient.reset())));
         dispatcher.register(
                 ClientCommands.literal("viccolor")
                         .then(VicColorScriptSimHzClientBridge.build())

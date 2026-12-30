@@ -109,3 +109,24 @@ backup/
 *.orig
 *.tmp
 build-client-errors.txt
+
+# Do not publish game instances, launcher reports or authoring state.
+错误报告/
+错误报告*.zip
+PCL*.txt
+启动脚本*.bat
+游戏崩溃前的输出*.txt
+crash-*.txt
+launcher_*.json
+servers.dat*
+playerdata/
+stats/*.json
+advancements/*.json
+*.dat_old
+*.zip
+*.7z
+*.rar
+*.bundle
+*.pem
+*.local.properties
+/config/

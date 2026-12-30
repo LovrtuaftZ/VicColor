@@ -37,7 +37,7 @@ public final class VicParticleTextRasterizer {
             }
             LOGGER.warn(
                     "VicColor text: TTF '{}' produced no pixels, falling back to default",
-                    custom.getFileName());
+                    "local asset");
         } else {
             LOGGER.warn(
                     "VicColor text: font '{}' not found under config/viccolor/fonts/, using default",

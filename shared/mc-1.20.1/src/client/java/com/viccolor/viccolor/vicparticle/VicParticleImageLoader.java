@@ -40,7 +40,7 @@ public final class VicParticleImageLoader {
         try {
             BufferedImage image = ImageIO.read(file.toFile());
             if (image == null) {
-                LOGGER.warn("VicColor image: unsupported or unreadable {}", file);
+                LOGGER.warn("VicColor image: unsupported or unreadable {}", "local asset");
                 return List.of();
             }
             int width = image.getWidth();
@@ -51,7 +51,7 @@ public final class VicParticleImageLoader {
             if ((long) width * (long) height > MAX_FILE_PIXELS) {
                 LOGGER.warn(
                         "VicColor image: {} exceeds pixel cap ({} > {})",
-                        file.getFileName(),
+                        "local asset",
                         (long) width * height,
                         MAX_FILE_PIXELS);
                 return List.of();
@@ -70,7 +70,7 @@ public final class VicParticleImageLoader {
                     "VicColor image: loaded {} from {} (sampled pixels {}, step {}, scale {},"
                             + " row/col spacing {}x{} MC px, alpha >= {})",
                     out.size(),
-                    file.getFileName(),
+                    "local asset",
                     raw.size(),
                     Math.max(1, pointStep),
                     modelScale == 0d ? 1d : modelScale,
@@ -79,7 +79,7 @@ public final class VicParticleImageLoader {
                     alphaThreshold);
             return out;
         } catch (Exception ex) {
-            LOGGER.warn("VicColor image: failed to read {}", file, ex);
+            LOGGER.warn("VicColor image: failed to read {}", ex.getClass().getSimpleName());
             return List.of();
         }
     }

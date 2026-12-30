@@ -51,12 +51,19 @@ public final class ScriptEmitterManager {
             emitters.remove(0);
         }
         emitters.add(emitter);
-        LOGGER.debug(
-                "VicColor script emitter started: {} at ({}, {}, {})",
-                emitter.effectId(),
-                emitter.originX(),
-                emitter.originY(),
-                emitter.originZ());
+    }
+
+    /** Forget both the old refresh template and simulated particles when the source changes. */
+    void invalidate(String id, boolean remove) {
+        if (remove) pendingSpawns.removeIf(spawn -> id.equals(ScriptEffectPaths.normalizeId(spawn.effectId())));
+        emitters.removeIf(emitter -> {
+            if (!id.equals(emitter.effectId())) return false;
+            ParticleRuntime.getInstance().removeEmitter(emitter.emitterId());
+            RefreshParticleStore.getInstance().remove(emitter.emitterId());
+            emitter.setEmitMode(ParticleEmitMode.UNKNOWN);
+            emitter.setStaticCompiled(false);
+            return remove;
+        });
     }
 
     public void clearEmitters() {
@@ -166,6 +173,7 @@ public final class ScriptEmitterManager {
         int simHz = ScriptSimSettings.simHz();
         List<EmitterSnapshot> snapshots = new ArrayList<>();
         for (ScriptEmitter emitter : emitters) {
+            if (ScriptManager.getInstance().consent().waiting(emitter.effectId())) continue;
             if (emitter.emitMode() != ParticleEmitMode.SIMULATED || emitter.isStaticCompiled()) {
                 continue;
             }
@@ -213,6 +221,7 @@ public final class ScriptEmitterManager {
         List<EmitterSnapshot> needPython = new ArrayList<>();
 
         for (ScriptEmitter emitter : emitters) {
+            if (ScriptManager.getInstance().consent().waiting(emitter.effectId())) continue;
             if (emitter.emitMode() == ParticleEmitMode.SIMULATED) {
                 continue;
             }
@@ -484,7 +493,7 @@ public final class ScriptEmitterManager {
         pendingSpawns.add(
                 new PendingEffectSpawn(
                         effectId, particleType, originX, originY, originZ, maxTicks));
-        LOGGER.debug("VicColor script effect '{}' queued (engine not ready)", effectId);
+        LOGGER.debug("Queued a script effect for warmup");
     }
 
     private void activateSpawn(
@@ -506,20 +515,6 @@ public final class ScriptEmitterManager {
                         effectId, particleType, originX, originY, originZ, maxTicks, seed));
         ScriptManager.getInstance().preloadEffectAsync(effectId);
 
-        String normalized = ScriptEffectPaths.normalizeId(effectId);
-        int sameEffectActive = 0;
-        for (ScriptEmitter active : emitters) {
-            if (active.effectId().equals(normalized)) {
-                sameEffectActive++;
-            }
-        }
-        LOGGER.info(
-                "VicColor script emitter active: {} at ({}, {}, {}) [{} instance(s) for this effect]",
-                effectId,
-                originX,
-                originY,
-                originZ,
-                sameEffectActive);
     }
 
     private static void notifyWarmingUp() {

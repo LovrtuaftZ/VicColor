@@ -33,7 +33,7 @@ public final class VicParticleMeshModelLoader {
             return List.of();
         }
         if (!name.endsWith(".obj")) {
-            LOGGER.warn("VicColor model: unsupported extension {}", file);
+            LOGGER.warn("VicColor model: unsupported extension {}", "local asset");
             return List.of();
         }
 
@@ -42,7 +42,7 @@ public final class VicParticleMeshModelLoader {
             List<VicParticlePointDisplayPostProcess.RawPoint> raw =
                     VicParticleMeshSampler.sample(parsed, pointStep, maxPoints);
             if (raw.isEmpty()) {
-                LOGGER.warn("VicColor model: no samples from {}", file);
+                LOGGER.warn("VicColor model: no samples from {}", "local asset");
                 return List.of();
             }
             List<VicParticleModelSample> out =
@@ -50,12 +50,12 @@ public final class VicParticleMeshModelLoader {
             LOGGER.info(
                     "VicColor model: sampled {} from {} ({} tris, scale {})",
                     out.size(),
-                    file.getFileName(),
+                    "local asset",
                     parsed.triangles().size(),
                     modelScale == 0d ? 1d : modelScale);
             return out;
         } catch (Exception ex) {
-            LOGGER.warn("VicColor model: failed to load {}", file, ex);
+            LOGGER.warn("VicColor model: failed to load {}", ex.getClass().getSimpleName());
             return List.of();
         }
     }

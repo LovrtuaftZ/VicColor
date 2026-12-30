@@ -42,7 +42,7 @@ public final class VicParticleCpuConfig {
             try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
                 props.load(reader);
             } catch (IOException ex) {
-                LOGGER.warn("VicColor CPU config: failed to read {}", path, ex);
+                LOGGER.warn("VicColor CPU config: failed to read {}", path.getFileName());
             }
         } else {
             writeDefaultConfig(path);
@@ -51,7 +51,7 @@ public final class VicParticleCpuConfig {
         LOGGER.info(
                 "VicColor CPU config: min_parallel_threshold={} (file: {})",
                 minParallelThreshold,
-                path);
+                path.getFileName());
     }
 
     public static void reload() {
@@ -88,7 +88,7 @@ public final class VicParticleCpuConfig {
                             + "\n";
             Files.writeString(path, content, StandardCharsets.UTF_8);
         } catch (IOException ex) {
-            LOGGER.warn("VicColor CPU config: could not write default {}", path, ex);
+            LOGGER.warn("VicColor CPU config: could not write default {}", path.getFileName());
         }
     }
 

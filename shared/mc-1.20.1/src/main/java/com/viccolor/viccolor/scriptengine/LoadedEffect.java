@@ -10,12 +10,14 @@ final class LoadedEffect implements AutoCloseable {
     private final String id;
     private final Path sourcePath;
     private final FileTime lastModified;
+    private final String sourceText;
     private final Value emitFunction;
 
-    LoadedEffect(String id, Path sourcePath, FileTime lastModified, Value emitFunction) {
+    LoadedEffect(String id, Path sourcePath, FileTime lastModified, String sourceText, Value emitFunction) {
         this.id = id;
         this.sourcePath = sourcePath;
         this.lastModified = lastModified;
+        this.sourceText = sourceText;
         this.emitFunction = emitFunction;
     }
 
@@ -29,6 +31,10 @@ final class LoadedEffect implements AutoCloseable {
 
     FileTime lastModified() {
         return lastModified;
+    }
+
+    String sourceText() {
+        return sourceText;
     }
 
     Value emitFunction() {
