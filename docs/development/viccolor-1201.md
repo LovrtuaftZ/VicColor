@@ -1,4 +1,4 @@
-# VicColor-星芒 2.0.0 · Minecraft 1.20.1
+# VicColor 2.0.0 · Minecraft 1.20.1
 
 [工作台与分享](viccolor-2.md) · [合演与画质](viccolor-shows.md) · [作品图鉴](../../site/README.md) · [版本矩阵](../architecture/repository-overview.md)
 

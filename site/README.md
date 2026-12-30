@@ -1,4 +1,4 @@
-# VicColor-星芒 · 子站首页与作品图鉴
+# VicColor · 子站首页与作品图鉴
 
 [页面入口](viccolor/index.html)在本地可以直接双击。浏览器会从同一目录加载作品数据、图片和视频。在 GitHub 上查看 HTML 只会显示源码。
 
@@ -10,13 +10,13 @@
 - 切到后台、滚出首页或打开弹窗时，轮播和粒子波纹自动暂停。键盘焦点进入轮播控件时暂停，方便阅读和选择。系统开启「减少动态效果」或浏览器启用节省流量模式时，默认手动切换。
 - [实机演示](viccolor/index.html#showcase) · [作品图鉴](viccolor/index.html#works) · [创作教程](viccolor/index.html#studio) · [创作与授权](viccolor/index.html#license) · [版本与安装](viccolor/index.html#versions)
 
-## 星芒放映室
+## 放映室
 
 | 定位 | 片名 | 时长 | 内容 |
 | --- | --- | --- | --- |
 | 先导预告 | [花与光](viccolor/media/bloom.mp4) | 30 秒 | 从水庭的锦鲤到樱树间的烟火 |
 | 正式宣传片 | [群星入境](viccolor/media/stage.mp4) | 61 秒 | 法阵创作、巨构和四场合演 |
-| 使用导览 | [星芒图鉴](viccolor/media/tour.mp4) | 61 秒 | 选作品、试演、定位、选择安装包 |
+| 使用导览 | [作品图鉴](viccolor/media/tour.mp4) | 61 秒 | 选作品、试演、定位、选择安装包 |
 
 首页的播放按钮固定打开《群星入境》。网页版本为 1280 × 720、30 fps 的无声 MP4。进入页面只会显示海报。点击放映室的卡片打开播放器，按 Esc 或点击关闭按钮结束播放。浏览器不支持弹窗时，链接可直接打开影片。
 

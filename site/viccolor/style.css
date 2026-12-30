@@ -39,7 +39,6 @@ kbd { padding:.08em .45em; border:1px solid var(--line); border-bottom-width:2px
 .brand { white-space:nowrap; gap:9px }
 .brand img { border-radius:11px; background:#fff8f1 }
 .brand span { font:600 30px/.93 var(--serif); letter-spacing:-.065em; padding-bottom:2px }
-.brand b { font-size:16px; font-weight:550; letter-spacing:.14em; padding-left:2px }
 nav { gap:clamp(19px,3.2vw,52px); font-size:14px; font-weight:520 }
 nav a { padding:10px 0; position:relative }
 nav svg,footer svg { width:14px; height:14px; vertical-align:-2px }
@@ -227,7 +226,6 @@ details code { color:#792a49 }
 footer { border-top:1px solid var(--line); background:#fff8f2 }
 footer .wrap { gap:28px; padding-block:33px; font-size:14px }
 footer .brand span { font-size:26px }
-footer .brand b { font-size:15px }
 footer .wrap>span { margin-right:auto; color:var(--muted); font-size:13px }
 html:has(dialog[open]) { overflow:hidden }
 dialog { width:min(1040px,94vw); max-width:100%; max-height:90dvh; border:1px solid #fff8; padding:0; border-radius:22px; background:var(--paper); color:var(--ink); box-shadow:0 32px 100px #1a08174d; overscroll-behavior:contain }
@@ -323,7 +321,6 @@ dialog::backdrop { background:#1c1129a8; backdrop-filter:blur(7px) }
   .bar-content { gap:10px; min-height:61px }
   .brand img { width:32px; height:32px; border-radius:9px }
   .brand span { font-size:24px }
-  .brand b { font-size:14px; padding-left:0 }
   .btn.mini { font-size:13px; padding-inline:14px; height:35px }
   .btn.mini svg,#slide-type { display:none }
   .hero { padding-block:40px 27px; gap:30px }
@@ -380,7 +377,6 @@ dialog::backdrop { background:#1c1129a8; backdrop-filter:blur(7px) }
   #detail-title { font-size:28px }
 }
 @media(max-width:365px) {
-  .brand b { display:none }
   .btn { padding-inline:13px }
   .lead h2 { font-size:37px }
   .tabs b { display:none }

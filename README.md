@@ -1,11 +1,11 @@
 <h1 align="center">
-  <img src="docs/assets/v2/VicColor-星芒.png" width="432" alt="VicColor-星芒">
+  <img src="docs/assets/v2/VicColor-wordmark.png" width="432" alt="VicColor">
 </h1>
 
 <p align="center"><strong>在 Minecraft 里从一枚法阵开始，编排一场可以走进的粒子演出。</strong></p>
 <p align="center">VicColor · Minecraft Java · Fabric 26.1.2 / 1.20.1 · Forge 1.20.1 · <a href="docs/licensing/README.md">授权与作品使用</a></p>
 
-<p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0">下载 2.0.0 · 三端构建</a> · <a href="docs/development/viccolor-1201.md">1.20.1 安装与迁移</a> · <a href="site/README.md">星芒首页、作品图鉴与放映室</a></p>
+<p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0">下载 2.0.0 · 三端构建</a> · <a href="docs/development/viccolor-1201.md">1.20.1 安装与迁移</a> · <a href="site/README.md">VicColor 首页、作品图鉴与放映室</a></p>
 
 ![在游戏内预演整场演出，并选取图层工程继续修改](docs/assets/v2/rehearse.webp)
 

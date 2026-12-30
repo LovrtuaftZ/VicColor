@@ -1,4 +1,4 @@
-# VicColor-星芒 · Licensing notice
+# VicColor · Licensing notice
 
 This notice applies to VicColor starting with the 2.1.0 source line when distributed with the GNU GPL v3 in the top-level `LICENSE`. The 2.0.0 line remains under its [original MIT terms](MIT.txt). Nothing here withdraws rights granted for any earlier copy. Existing copyrights and third-party notices are retained.
 
@@ -35,7 +35,7 @@ Lovic offers the following original VicColor material under [Creative Commons At
 
 When sharing this material or an adaptation, retain the supplied author credits, copyright and license notices, disclaimer notices and source links as required, link to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and identify changes, including prior changes. Credit may be provided in a suitable credits screen, description or accompanying file. For a collection this notice can accompany the files along with any item-specific credits. Use the applicable version or commit link for the original if available.
 
-> “Celestial” from VicColor-星芒 by Lovic · https://github.com/LovrtuaftZ/VicColor · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · Adapted colors and cue timing.
+> “Celestial” from VicColor by Lovic · https://github.com/LovrtuaftZ/VicColor · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · Adapted colors and cue timing.
 
 ## Your creations
 

@@ -101,7 +101,11 @@ def check_site() -> None:
         for ext in ["mp4", "webp"]:
             require((SITE / "media" / f"{name}.{ext}").stat().st_size > 1000, f"{name}.{ext}")
     probe = shutil.which("ffprobe")
-    links = re.findall(r'<a\b([^>]*href="media/(\w+)\.mp4"[^>]*)>(.*?)</a>', page, re.S)
+    require('<h2 id="works-title">作品图鉴</h2>' in page
+            and '<h2 id="films-title">放映室</h2>' in page
+            and '<strong>作品图鉴</strong>' in page,
+            "site: check the collection and cinema labels")
+    links = re.findall(r'<a\b([^>]*href="media/(\w+)\.mp4(?:\?v=[\d-]+)?"[^>]*)>(.*?)</a>', page, re.S)
     require(len(links) == len(FILMS) and {key for _, key, _ in links} == set(FILMS),
             "cinema: expected one card per film")
     for attributes, name, card in links:
@@ -109,7 +113,7 @@ def check_site() -> None:
         minutes, seconds = divmod(duration, 60)
         require(('id="official-trailer"' in attributes) == (name == "stage"),
                 "cinema: the homepage must open stage")
-        require(f'src="media/{name}.webp"' in card and f"<span>{role}</span>" in card
+        require(re.search(rf'src="media/{name}\.webp(?:\?v=[\d-]+)?"', card) and f"<span>{role}</span>" in card
                 and f"{minutes:02}:{seconds:02}" in card,
                 name + ": wrong poster, film role or duration")
         if probe:

@@ -1,4 +1,4 @@
-# VicColor-星芒 2.0.0 · Fabric 1.20.1
+# VicColor 2.0.0 · Fabric 1.20.1
 
 [安装与迁移](../../docs/development/viccolor-1201.md) · [游戏内创作](../../docs/development/viccolor-2.md) · [合演与星场](../../docs/development/viccolor-shows.md) · [分类指令](../../docs/development/viccolor-particles.md)
 

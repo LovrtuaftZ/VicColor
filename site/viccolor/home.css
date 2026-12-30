@@ -2,7 +2,6 @@
 :root { --display:"Noto Serif SC","Source Han Serif SC","Songti SC","STZhongsong","SimSun",serif }
 .bar .wrap { width:min(89%,1800px) }
 .bar { background:#fffdfbf0; border-bottom-color:#50233212 }
-.bar .brand b { font:600 17px var(--display); letter-spacing:.16em; padding-left:14px; margin-left:6px; border-left:1px solid #dbcdd2 }
 .bar .brand .logotype { width:137px; margin-inline:-6px -3px; background:none; border-radius:0; filter:url(#ink) }
 .bar nav { gap:clamp(22px,2.8vw,54px) }
 .bar nav a { white-space:nowrap; font-size:clamp(14px,.98vw,16px); font-weight:500; letter-spacing:.035em }
@@ -162,14 +161,12 @@
 @media(max-width:1100px) {
   .bar .wrap { width:93%; gap:16px }
   .bar nav { gap:16px }
-  .bar .brand b { display:none }
   .bar .mini { padding-inline:15px }
   .scene-bar { right:5%; left:14%; gap:14px }
   .invitation .btn { padding-inline:1.3em }
 }
 @media(max-width:880px) {
   .bar .wrap { width:89% }
-  .bar .brand b { display:inline }
   .bar nav { gap:12px 22px }
   .scene-count { gap:.45em }
   .scene-bar,.scene-caption { gap:10px }
@@ -214,7 +211,6 @@
 }
 @media(max-width:570px) {
   .bar .brand .logotype { width:115px }
-  .bar .brand b { font-size:13px; padding-left:9px; margin-left:2px }
   .bar .wrap { gap:10px; width:90% }
   .premiere { min-height:calc(100vh - 62px); min-height:calc(100svh - 62px) }
   .scene-options { position:absolute; left:-2px; right:-2px; bottom:100% }
@@ -228,7 +224,6 @@
   .scene-controls button { width:38px }
 }
 @media(max-width:365px) {
-  .bar .brand b { display:none }
   .scene-controls button { width:34px }
   .scene-controls { gap:4px }
   .scene-caption { gap:9px }

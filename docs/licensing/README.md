@@ -1,4 +1,4 @@
-# VicColor-星芒 · 授权与作品使用
+# VicColor · 授权与作品使用
 
 **先看你拿到的版本。** [2.0.0](https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0) 继续使用原有的 [MIT 许可](MIT.txt)。**2.1.0 尚未发布。** 从该版本起，VicColor 按下表区分程序、创作素材和品牌。旧版已经授予的权利继续有效。仓库根目录的 [LICENSE](../../LICENSE) 对应当前检出的程序版本。
 
@@ -19,7 +19,7 @@
 
 ### 可以直接使用的作品署名
 
-> 《银河双星》 · Lovic / [VicColor-星芒](https://github.com/LovrtuaftZ/VicColor) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · 改编了星云颜色与出场时间。
+> 《银河双星》 · Lovic / [VicColor](https://github.com/LovrtuaftZ/VicColor) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · 改编了星云颜色与出场时间。
 
 请换成实际作品名、原始来源与改动。原样分享可写“未修改”。若作品原本附有其他作者、修改记录或许可说明，也请保留。一次性分享整套素材可在清单中统一标注。CC BY 4.0 允许你为自己的新增创作选择许可。原素材的署名要求和其他权利人的条件仍然适用。
 

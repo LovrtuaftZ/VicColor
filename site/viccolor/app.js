@@ -446,7 +446,7 @@
   function refreshCredit() {
     const work = byId.get(creditWork.value);
     const change = creditChange.value.trim() || '未修改';
-    $('credit-preview').textContent = '《' + work.name + '》 · Lovic / VicColor-星芒 · ' +
+    $('credit-preview').textContent = '《' + work.name + '》 · Lovic / VicColor · ' +
       'https://github.com/LovrtuaftZ/VicColor · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · ' + change;
   }
   creditWork.addEventListener('change', refreshCredit);

@@ -1,4 +1,4 @@
-# VicColor-星芒工程与版本
+# VicColor 工程与版本
 
 [项目首页](../../README.md) · [更新记录](../../CHANGELOG.md) · [参与开发](../../CONTRIBUTING.md)
 
@@ -8,7 +8,7 @@
 
 | Minecraft | 加载器 | 模块与版本 | JDK / Gradle | 状态 |
 | --- | --- | --- | --- | --- |
-| 26.1.2 | Fabric | [fabric/mc-26.1.2](../../fabric/mc-26.1.2) · 2.0.0 | 25 / 9.4.0 | 主开发版，含星芒编辑器与巨构演出 |
+| 26.1.2 | Fabric | [fabric/mc-26.1.2](../../fabric/mc-26.1.2) · 2.0.0 | 25 / 9.4.0 | 主开发版，含粒子编辑器与巨构演出 |
 | 26.1.2 | Forge | 预留路径 `forge/mc-26.1.2` | 待适配 | 尚无模块或安装包 |
 | 1.20.1 | Fabric | [fabric/mc-1.20.1](../../fabric/mc-1.20.1) · 2.0.0 | 17 / 8.6 | 使用 Fabric API，客户端与通用 Mixin 分离 |
 | 1.20.1 | Forge | [forge/mc-1.20.1](../../forge/mc-1.20.1) · 2.0.0 | 17 / 8.1.1 | 分发含脚本运行库的 `-all.jar` |
