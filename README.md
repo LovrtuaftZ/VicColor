@@ -34,6 +34,8 @@
 3. 在「编排」检查七层的出场时间，另存为 `local:dial`。可[查看跟练成品](examples/projects/local/dial.vfx.json)。
 4. 想让同一层成片出现，可以从 `/vicpreview ring count=48 radius=1 plane=xy` 开始，在「参数 → 阵列」选竖墙，数量填 64，间距填 3，依次延时填 `1t`。
 
+<a name="从小作品练习关键帧"></a>
+
 ## 安装与第一次创作
 
 在 **26.1.2** 上使用 Java 25、Fabric Loader 0.19.0 或更高版本及匹配的 Fabric API。在 **1.20.1** 上使用 Java 17 或更高版本，选择 Forge 47.x 或 Fabric Loader 0.15.0 及以上版本。Fabric 还需要匹配的 Fabric API。[1.20.1 安装与快捷键](docs/development/viccolor-1201.md)
