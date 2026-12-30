@@ -1,5 +1,7 @@
 # VicColor Python 粒子特效编写指南
 
+随包的 5 个 Python 示例及本页原创示例代码适用 [MIT](../licensing/MIT.txt)。分享副本时保留版权和许可声明。你自行编写的独立脚本可自行选择许可。引用内置作品、复制宿主实现时另见[授权边界](../licensing/README.md)。脚本执行确认只管理本机运行权限。
+
 > 本文档专门说明 **Script Engine**（GraalPy）如何用 Python 编写粒子效果。  
 > [2.0 游戏内创作](viccolor-2.md) · [原有公式与预设指令](viccolor-particles.md#现有公式和外部素材)
 

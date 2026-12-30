@@ -197,3 +197,5 @@ jar {
     // viccolor.mixins.json 等资源会触发 Invalid signature file digest。
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC'
 }
+
+apply from: '../../gradle/viccolor-licensing.gradle'

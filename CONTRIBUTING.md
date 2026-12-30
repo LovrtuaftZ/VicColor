@@ -20,3 +20,13 @@ Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Include the e
 ## Privacy before publishing
 
 Run `python tools/check_privacy.py` at the repository root to scan staged files. Review the commit email, images, video and release archives separately. Keep game profiles, worlds, launcher reports and unredacted logs out of Git. Use synthetic test data and crop identifying details from screenshots.
+
+## Contributing under the right terms
+
+The 2.0.0 line retains its MIT grant. For 2.1.0 and later, check [the licensing map](docs/licensing/NOTICE.md) before contributing. Identify the source, copyright holders, license and modifications of any reused material. Only submit material you have the right to contribute on the applicable terms.
+
+- For new implementation code intended for use with Minecraft, indicate that you grant GPL-3.0-only and the [section 7 permission](docs/licensing/Minecraft-linking-exception.txt) for your contribution. Keep the notice pointing to the exception in covered source files. Leave GLSL `#version` first.
+- Mark a standalone MIT API explicitly. Public members in `common` or the script engine are part of the implementation. Keep sample scripts and tutorial examples separate from built-in creative material.
+- Preserve applicable MIT notices, CC BY 4.0 credits and third-party notices. State any exceptions in the PR so maintainers can review the rights before merging. Do not assume a contributor can extend the Minecraft permission to someone else's code.
+
+The first 2.1.0 transition affects the shared code across all three targets. Follow [the release checklist](docs/licensing/RELEASE.md). Run `python tools/check_licenses.py` and pass the final JARs to the same command before distribution.

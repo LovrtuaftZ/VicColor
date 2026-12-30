@@ -104,3 +104,5 @@ java {
 }
 
 apply from: '../../shared/mc-1.20.1/studio.gradle'
+
+apply from: '../../gradle/viccolor-licensing.gradle'

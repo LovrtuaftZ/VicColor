@@ -1,0 +1,42 @@
+VicColor Minecraft Linking Exception 1.0
+Additional permission under section 7 of the GNU General Public License,
+version 3
+
+This permission applies only to the parts of VicColor for which the copyright
+holders have granted it. Each granting holder gives you the following
+additional permission for the material they control.
+
+You may link or combine the covered VicColor program, including a modified
+version, with the following independently supplied components, and convey
+the resulting combination to the extent permitted by the terms governing
+the components themselves.
+
+  * Minecraft: Java Edition, including its client, dedicated server and
+    libraries supplied with the game.
+  * Fabric Loader, Fabric API and Minecraft Forge, including their loader
+    and compatibility components needed to run the mod.
+
+The GNU GPL does not, solely by reason of that linking or combination,
+require you to license these independent components under the GNU GPL or
+to include their source code in the Corresponding Source for VicColor.
+This permission also covers runtime linking through the named loaders,
+including mixins and the remapping needed for interoperability.
+
+This permission does not exempt VicColor itself, or any covered fork,
+port or modification, from the GNU GPL. Its requirements continue to
+apply to the covered program, including its modifications, interface
+definitions and the scripts needed to build, install and run it.
+Conveying a covered binary still requires compliance with the applicable
+Corresponding Source provisions of the GNU GPL.
+
+This permission grants no rights in Minecraft, a loader, a third-party
+library or anyone else's work. Their own terms continue to apply. In
+particular, it gives no permission to redistribute Minecraft game files
+or a modified game client or server. It creates no general exception for
+unrelated plug-ins or other mods.
+
+Under section 7 you may remove this additional permission from a copy or
+a part of it. If you modify VicColor, you may extend this permission to
+your own contributions where you have the right to do so. You are not
+required to extend it. Check that the permission covers every relevant
+part before relying on it in a combined distribution.

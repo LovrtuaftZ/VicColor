@@ -24,8 +24,16 @@ jobs:
           java-version: '25'
       - name: Check tracked files for private launcher data
         run: python3 tools/check_privacy.py
+      - name: Check version and source licensing
+        run: python3 tools/check_licenses.py
       - name: Build the mod and run the shared and Fabric tests
         run: sh ./gradlew --no-daemon :fabric:mc-26.1.2:build :common:test
+      - name: Verify notices in the Fabric mod and source archive
+        run: |
+          module="fabric/mc-26.1.2"
+          version=$(sed -n 's/^mod_version=//p' "$module/gradle.properties")
+          base="$module/build/libs/VicColor-26.1.2-fabric-$version"
+          python3 tools/check_licenses.py "$base.jar" "$base-sources.jar"
 
   legacy:
     name: ${{ matrix.loader }} 1.20.1
@@ -59,3 +67,8 @@ jobs:
             jar="VicColor-1.20.1-fabric-$version.jar"
           fi
           python3 tools/check_viccolor.py "$module/build/libs/$jar"
+          files=("$module/build/libs/$jar")
+          if [[ $LOADER == fabric ]]; then
+            files+=("$module/build/libs/VicColor-1.20.1-fabric-$version-sources.jar")
+          fi
+          python3 tools/check_licenses.py "${files[@]}"

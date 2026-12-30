@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center"><strong>在 Minecraft 里从一枚法阵开始，编排一场可以走进的粒子演出。</strong></p>
-<p align="center">VicColor 2.0.0 · Minecraft Java · Fabric 26.1.2 / 1.20.1 · Forge 1.20.1 · MIT</p>
+<p align="center">VicColor · Minecraft Java · Fabric 26.1.2 / 1.20.1 · Forge 1.20.1 · <a href="docs/licensing/README.md">授权与作品使用</a></p>
 
 <p align="center"><a href="https://github.com/LovrtuaftZ/VicColor/releases/tag/v2.0.0">下载 2.0.0 · 三端构建</a> · <a href="docs/development/viccolor-1201.md">1.20.1 安装与迁移</a> · <a href="site/README.md">星芒首页、作品图鉴与放映室</a></p>
 
@@ -121,4 +121,17 @@ sh ./gradlew :fabric:mc-26.1.2:build :common:test
 
 根构建只编译 `common` 与 `fabric/mc-26.1.2`，并将 Java 17 共享核心打入模组。两个 1.20.1 模块各自使用 JDK 17 和独立的 Gradle Wrapper。
 
-VicColor 源码遵循 [MIT 许可](LICENSE)。依赖库保留各自的许可和声明。
+## 授权与作品使用
+
+**已发布的 [VicColor 2.0.0](https://github.com/LovrtuaftZ/VicColor/tree/v2.0.0) 继续适用 [MIT](docs/licensing/MIT.txt)。** **2.1.0 尚未发布**，下表列出该版本起适用的授权方式。当前检出版本的程序许可见 [LICENSE](LICENSE)。
+
+| 我想做什么 | 2.1.0 起适用的规则 |
+| --- | --- |
+| 从零创作特效、工程、地图或视频 | 原创部分由你决定授权。使用编辑器本身不要求开源作品 |
+| 改编内置工程、预设或合演并分享 | [CC BY 4.0](docs/licensing/CC-BY-4.0.txt) · 署名、附来源与许可链接、说明改动 |
+| 复用示例脚本、教学工程或独立标明 MIT 的 API | [MIT](docs/licensing/MIT.txt) · 保留版权和许可声明 |
+| 修改模组、编辑器或渲染核心后发布 | [GPLv3 仅本版](docs/licensing/GPL-3.0-only.txt) 加 [Minecraft 链接例外](docs/licensing/Minecraft-linking-exception.txt) · 保留声明并提供对应源码 |
+
+[作品署名示例、整合包与品牌规则](docs/licensing/README.md) · [第三方许可](docs/licensing/THIRD-PARTY.md)。Better Command Block 保持独立，继续使用 [MIT](https://github.com/LovrtuaftZ/lovicsbettercommandblock/blob/main/LICENSE)。
+
+**Licensing** · VicColor 2.0.0 remains MIT. Starting with the upcoming 2.1.0 release, the mod will use GPL-3.0-only with a Minecraft linking exception. Original creations are yours to license. See the [full scope and attribution guide](docs/licensing/NOTICE.md) for examples, built-ins and artwork.

@@ -11,3 +11,7 @@ The Java 17 library in `com.viccolor.viccolor.vfx` contains the portable runtime
 Run `sh ./gradlew :common:test` from the repository root. The main build uses its normal JDK with `--release 17` for this module. All three builds package the classes into their distributable JARs. The 1.20.1 wrappers include this source set via [studio.gradle](../shared/mc-1.20.1/studio.gradle).
 
 Minecraft entity resolution, Brigadier, file access, server synchronization, render passes and editor widgets live in `fabric/mc-26.1.2` and `shared/mc-1.20.1`. The two 1.20.1 loader modules register their own events and network handlers. See the [studio guide](../docs/development/viccolor-stage3.md) and the [command reference](../docs/development/viccolor-stage2.md).
+
+## License scope
+
+`common` is the portable runtime, including its public classes. The 2.0.0 release remains MIT. Starting with 2.1.0 these classes follow the [program terms](../docs/licensing/NOTICE.md), including the Minecraft linking permission where stated. A separately marked MIT API would have its own notice.

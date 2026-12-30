@@ -26,3 +26,7 @@ Copy the desired `.vfx.json` file into `config/viccolor/projects/local/` in the 
 This 2.0.0 build supports v1 through v4. Previous same-version test builds do not support v4. Version 1.7 reads v1 and v2. Version 1.6 reads v1. Run `/vicpreview` to explore the 46 built-in projects without installing any examples.
 
 Each loader module ships its built-in game presets under `src/main/resources/data/viccolor/presets/builtin/`.
+
+## Reusing the tutorials
+
+The finished tutorial projects in `projects/local/` are [MIT examples](../docs/licensing/MIT.txt), including the project's own material in these tutorial versions. Include the MIT notice when sharing copies or substantial portions. Starting with 2.1.0, the separate library of [built-in projects and arrangements](../docs/licensing/NOTICE.md) uses CC BY 4.0. You choose the terms for original material you create yourself.

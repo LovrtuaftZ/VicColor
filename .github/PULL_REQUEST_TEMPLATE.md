@@ -18,5 +18,6 @@
 - [ ] Checked installable JAR names and module versions if packaging changed
 - [ ] Checked save and quit, rejoin and client shutdown if rendering changed
 - [ ] Excluded game data, secrets and generated outputs
+- [ ] Identified third-party sources and confirmed rights for the [affected layer](https://github.com/LovrtuaftZ/VicColor/blob/main/docs/licensing/NOTICE.md), including the Minecraft exception for applicable 2.1+ code
 
 <!-- List test commands, observed results and anything left untested. -->

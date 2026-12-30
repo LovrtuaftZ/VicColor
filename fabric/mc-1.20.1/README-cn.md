@@ -1688,3 +1688,7 @@ JSON **不要**写注释；不要包在数组里（一个文件一个对象）�
 | 命令方块内容为空或截断 | JSON 未转义；`command` 被换行截断 |
 | 语法错误在颜色包附近 | 写出颜色段但未写 ` drawDuration:1`；或 `0default` 粘连；或 `drawDuration` 写在命令末尾 |
 | 效果与试命令时不一致 | `.pvic` 中命令与游戏内测试时不一致 |
+
+## 许可与作品分享
+
+2.0.0 继续使用 [MIT](../../docs/licensing/MIT.txt)。从 2.1.0 起，模组程序采用 GPLv3 仅本版和 Minecraft 链接例外。分享内置作品改编时，请参照[分层授权与署名示例](../../docs/licensing/README.md)。

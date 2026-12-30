@@ -30,3 +30,11 @@ LICENSE text eol=lf
 /site/**/*.html text eol=lf
 /site/**/*.css text eol=lf
 /site/**/*.js text eol=lf
+/site/viccolor/MIT.txt text eol=lf
+
+# Canonical license documents must keep their upstream line endings and spacing.
+/docs/licensing/** text eol=lf
+/docs/licensing/CC-BY-4.0.txt whitespace=-blank-at-eof
+/docs/licensing/third-party/*.txt text eol=lf whitespace=-trailing-space,-space-before-tab
+# Upstream GraalPy uses seven equals signs as heading underlines.
+/docs/licensing/third-party/GraalPy-Third-Party.txt conflict-marker-size=12

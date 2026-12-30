@@ -186,4 +186,4 @@ Individual `enable_*` keys in the same file override preset defaults.
 
 ## License
 
-MIT (see project metadata).
+[2.0.0 stays MIT](../../docs/licensing/MIT.txt). From 2.1.0 the VicColor program uses GPL-3.0-only with a [Minecraft linking exception](../../docs/licensing/Minecraft-linking-exception.txt). [Examples, built-ins, branding and independent works](../../docs/licensing/NOTICE.md) have separate terms.
